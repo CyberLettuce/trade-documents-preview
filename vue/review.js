@@ -5,11 +5,11 @@ import {certificateTypes,ensureCertificateNumber} from '../assets/certificate-nu
 import {fieldHelp} from '../assets/field-help.js?v=2026-11-20-certificate-review-r1';
 import {installReviewMagnifier} from '../assets/review-magnifier.js?v=2026-11-20-pending-review-r1';
 import {readPreference,savePreference} from '../assets/review-preferences.js?v=2026-11-20-pending-review-r1';
-import {copiedDraft} from './applications.js?v=2026-12-08-vue-carnet-preview';
+import {copiedDraft} from './applications.js?v=2026-12-08-vue-step-preview';
 import {eligiblePrintActions,changePrintAccess,printActions} from './approved-actions.js?v=2026-11-20-certificate-review-r1';
 import {h,ref,computed,watch,onMounted,onUnmounted} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {ws,useApp,audit,formatDate,money,download} from './workspace.js?v=2026-11-24-dashboard-image-r1';
-import {DocumentPreview} from './documents.js?v=2026-12-08-vue-carnet-preview';
+import {DocumentPreview} from './documents.js?v=2026-12-08-vue-step-preview';
 import {SupportingFiles} from './form-controls.js?v=2026-12-08-vue-carnet-preview';
 import {StampEditor} from './stamping.js?v=2026-11-24-dashboard-image-r1';
 import {quoteDocuments} from './form-model.js?v=2026-12-08-vue-carnet-preview';

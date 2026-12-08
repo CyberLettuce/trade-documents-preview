@@ -286,6 +286,10 @@
     min-block-size: 44px;
   }
 }
+@media screen and (min-width: 801px) {
+  html[data-sidebar-collapsed="true"] #main .editor-action-bar { inset-inline-start: 80px; }
+}
+
 @media (min-width: 1024px) {
   .full-editor.carnet-editor { --editor-outline-width: 308px; }
 }
