@@ -1,0 +1,287 @@
+/* Exporter Applications toolbar. */
+@media screen {
+  html body #main .tabs-toolbar:has(+ .compact-exporter-list) {
+    margin-block-end: 0;
+    gap: 0;
+  }
+
+  html body #main .tabs-toolbar:has(+ .compact-exporter-list) .status-tabs {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    overflow: visible;
+  }
+
+  html body #main .compact-exporter-list {
+    margin-block: 8px 12px;
+  }
+
+  html body #main .compact-exporter-list .list-options-bar {
+    align-items: center;
+    gap: 6px;
+  }
+
+  html body #main .compact-exporter-list .list-options-search {
+    flex: 1 1 0;
+    min-inline-size: min(148px, 100%);
+  }
+
+  .compact-exporter-list .list-options-search :is(.fui-Label,.field-label),
+  .compact-exporter-list .list-options-search .search-field > span:first-child:not(:has(input)),
+  .compact-exporter-list .list-options-count {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  html body #main .compact-exporter-list .list-options-active {
+    align-self: center;
+    line-height: 1.35;
+  }
+
+  html body #main .compact-exporter-list .list-options-actions {
+    flex: 0 1 auto;
+    align-self: center;
+    inline-size: auto;
+    margin-inline-start: auto;
+  }
+
+  html body #main .compact-exporter-list .list-options-actions > :is(.button-row,.button-group) {
+    gap: 6px;
+  }
+
+  html body #main .compact-exporter-list :is(.list-options-toggle,.list-options-actions button) {
+    align-self: center;
+    gap: 6px;
+    min-block-size: 38px;
+    margin: 0 !important;
+    padding-block: 5px;
+    padding-inline: 9px;
+  }
+
+  html body #main .compact-exporter-list .list-options-search :is(input,.fui-Input,.fui-Combobox,.search-input) {
+    min-block-size: 38px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 480px) {
+  html body #main .compact-exporter-list :is(.list-options-toggle,.list-options-actions button,input,.fui-Input,.search-input) {
+    min-block-size: 44px;
+  }
+}
+
+@media (max-width: 520px) {
+  html body #main .compact-exporter-list .list-options-search {
+    flex-basis: 100%;
+  }
+}
+
+/* Compact the exporter editor controls without scaling the document artwork. */
+@media screen {
+  html body #main .editor-fields {
+    padding: clamp(12px, 2vw, 16px);
+  }
+
+  html body #main .editor-fields .fields-grid {
+    row-gap: 14px;
+    column-gap: 14px;
+  }
+
+  html body #main .editor-step-heading {
+    gap: 6px 12px;
+    margin-block-end: 10px;
+  }
+
+  html body #main .editor-step-heading h2 {
+    font-size: 18px;
+    line-height: 1.35;
+  }
+
+  .application-editor-page > .editor-top.compact-editor-top {
+    margin-block-end: 8px;
+  }
+
+  .application-editor-page .editor-step-description,
+  .application-editor-page .editor-fields .saved-record-picker {
+    margin-block-end: 14px;
+  }
+
+  .application-editor-page .editor-field-section + .editor-field-section {
+    margin-block-start: 16px;
+    padding-block-start: 16px;
+  }
+
+  .application-editor-page .editor-preview-heading {
+    gap: 8px;
+    padding: 10px 12px 2px;
+  }
+
+  .application-editor-page .editor-preview-heading h3 {
+    margin-block-end: 1px;
+    font-size: 15px;
+  }
+
+  .application-editor-page .editor-preview .pdf-controls {
+    gap: 6px;
+    padding: 7px 10px;
+  }
+
+  .application-editor-page .editor-preview .document-page-name {
+    padding-block: 3px 7px;
+  }
+
+  .application-editor-page .editor-preview .paper-space {
+    padding: 8px;
+  }
+
+  html body #main .vue-document-chooser {
+    --choice-art-scale: .83;
+    margin-block: 12px 16px;
+  }
+
+  html body #main .vue-document-chooser .document-choices {
+    gap: 8px;
+    margin-block: 8px 10px;
+  }
+
+  html body #main .vue-document-chooser .vue-document-select {
+    grid-template-columns: 39px minmax(0, 1fr) 44px;
+    align-items: start;
+    gap: 7px;
+    min-block-size: 80px;
+    padding: 8px;
+  }
+
+  html body #main .vue-document-chooser .document-choice-thumbnail {
+    inline-size: calc(47px * var(--choice-art-scale));
+    block-size: calc(68px * var(--choice-art-scale));
+    background-size: calc(419.6px * var(--choice-art-scale)) calc(149.8px * var(--choice-art-scale));
+    background-position: calc(var(--choice-sprite-x) * var(--choice-art-scale)) calc(-39.6px * var(--choice-art-scale));
+  }
+
+  html body #main .vue-document-chooser .document-choice-upload {
+    inline-size: 39px;
+    min-block-size: 56px;
+  }
+
+  html body #main .vue-document-chooser .document-choice-copy {
+    gap: 2px;
+  }
+
+  html body #main .vue-document-chooser .document-choice-copy > span:not(.document-choice-unavailable) {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  html body #main .vue-document-chooser .document-choice-preview {
+    inset-inline: auto 8px;
+    inset-block-end: 3px;
+  }
+}
+
+@media screen and (min-width: 801px) and (pointer: fine) {
+  html body #main .editor-fields :is(
+    input:not([type='checkbox'],[type='radio'],[type='file']),
+    select
+  ) {
+    min-block-size: 38px;
+    padding-block: 6px;
+  }
+
+  html body #main .editor-fields textarea {
+    min-block-size: 80px;
+  }
+}
+
+@container editor-form (min-width: 650px) {
+  .application-editor-page .editor-fields .editor-setup-basics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 720px) and (max-width: 1199px) {
+  .application-editor-page .vue-document-chooser .document-choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen {
+  .application-editor-page .editor-preview .pdf-controls label > span:first-child {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .application-editor-page .editor-preview .pdf-controls label {
+    flex: 0 1 auto;
+  }
+}
+
+@media screen and (pointer: fine), screen and (pointer: none) {
+  .application-editor-page .editor-preview .pdf-controls {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .application-editor-page .editor-preview .pdf-controls .icon-button {
+    min-inline-size: 30px;
+    inline-size: 30px;
+    min-block-size: 32px;
+    block-size: 32px;
+    padding: 4px;
+  }
+}
+
+@media screen {
+  html body #main.application-editor-page {
+    padding-inline-start: 12px;
+  }
+
+  .application-editor-page .compact-editor-top {
+    padding-inline-start: 0;
+  }
+
+  html body .compact-editor-top .editor-back-applications {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-block: 0;
+    padding: 4px 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: start;
+  }
+
+  html body .compact-editor-top .editor-back-applications > :is(.ch-icon,.icon) {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+}
+
+@media screen and (min-width: 801px) {
+  html body #main.application-editor-page {
+    padding-block-start: 8px;
+  }
+
+  .application-editor-page .full-editor {
+    column-gap: 16px;
+  }
+}
+
+@media screen and (pointer: fine), screen and (pointer: none) {
+  html body .compact-editor-top button.editor-back-applications.text-button {
+    block-size: auto;
+    min-block-size: 32px;
+  }
+}
+
+@media screen and (pointer: coarse) {
+  html body .compact-editor-top .editor-back-applications {
+    min-block-size: 44px;
+  }
+}

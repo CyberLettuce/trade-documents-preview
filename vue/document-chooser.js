@@ -4,10 +4,10 @@ import {documentAllowed} from './assets/destinations.js?v=2026-11-20-acceptance-
 
 // Reuse React's document artwork, labels and descriptions; keep Vue's record values.
 const cards=[
- ['coo','UK Certificate of Origin','UK Certificate of Origin','Certify the origin of your goods',63],
- ['arab','Arab Certificate of Origin','Arab Certificate of Origin','For trade with Arab League countries',354],
- ['eur','EUR1','EUR1 movement certificate','For eligible preferential trade',645],
- ['eurmed','EUR-MED','EUR-MED movement certificate','With cumulation details',933],
+ ['coo','UK Certificate of Origin','UK C of O','Certify the origin of your goods',63],
+ ['arab','Arab Certificate of Origin','Arab C of O','For trade with Arab League countries',354],
+ ['eur','EUR1','EUR1','For eligible preferential trade',645],
+ ['eurmed','EUR-MED','EUR-MED','With cumulation details',933],
  ['invoice','Commercial invoice','Commercial invoice','Request invoice certification',1222],
  ['ata','ATA Carnet','ATA Carnet','For temporary export of goods',1515],
  ['iic','Import certificate','International Import Certificate','Importer and intended-use details',1804],
@@ -21,7 +21,7 @@ export const DocumentChooser={props:{record:Object},emits:['choose','preview'],c
  <div class="document-choices">
   <div v-for="doc in cards" :key="doc.id" class="vue-document-card" :class="{'is-selected':selected(doc),'is-unavailable':unavailable(doc)}">
    <button type="button" class="vue-document-select" :data-document="doc.value" :aria-pressed="selected(doc)" :aria-labelledby="id+'-'+doc.id+'-name'" :aria-describedby="id+'-'+doc.id+'-description'" :disabled="unavailable(doc)&&!selected(doc)" @click="$emit('choose',doc.value)">
-    <span v-if="doc.x!==null" class="document-choice-thumbnail" aria-hidden="true" :style="{backgroundPosition:(-doc.x/5)+'px -39.6px'}"></span>
+    <span v-if="doc.x!==null" class="document-choice-thumbnail" aria-hidden="true" :style="{'--choice-sprite-x':(-doc.x/5)+'px'}"></span>
     <span v-else class="document-choice-upload" aria-hidden="true"></span>
     <span class="document-choice-copy"><strong :id="id+'-'+doc.id+'-name'">{{doc.label}}</strong><span :id="id+'-'+doc.id+'-description'">{{doc.description}}<span v-if="record.destination&&unavailable(doc)" class="document-choice-unavailable">{{'Not available: '+record.destination}}</span></span></span>
     <span class="document-choice-marker" aria-hidden="true"><Icon v-if="selected(doc)" name="check"/></span>

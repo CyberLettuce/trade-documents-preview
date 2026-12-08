@@ -15,6 +15,7 @@ export function sampleDocumentDrafts(account, at = new Date().toISOString()) {
     id: 'sample-draft-20261117-' + code, sample: true,
     reference: 'DRAFT-SAMPLE-' + code.toUpperCase(), yourReference: 'SAMPLE-' + code.toUpperCase() + '-2026',
     accountId: account.id, document, documents: [document], status: 'Draft',
+    ...(code === 'ata' ? {goodsType: 'Computer Equipment'} : {}),
     exporter: account.name, exporterAddress: account.address,
     consignee: 'Sample Exhibition & Trading Co.', consigneeAddress: '10 Exhibition Avenue\n' + destination,
     destination, service: 'Standard', certificate: '', owner: '', signatory: '',
