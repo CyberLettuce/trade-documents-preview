@@ -1,5 +1,5 @@
 import {isAtaCarnetCountry} from './assets/ata-countries.js?v=2026-12-08-vue-carnet-release';
-import {carnetSecurity,carnetSecurityErrors,carnetUse,CARNET_USES,representativeMode,SECURITY_TYPES,validCarnetExits} from './carnet-fields.js?v=2026-12-08-vue-carnet-release';
+import {carnetSecurity,carnetSecurityErrors,carnetUse,CARNET_USES,representativeMode,SECURITY_TYPES,validCarnetExits} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
 import {carnetTripCounts} from '../assets/carnet-review.js?v=2026-11-20-carnet-r1';
 import {EUR1_REMARK_TEMPLATES,eur1RemarkFields,EUR1_REPLACEMENT_REASONS} from './assets/certificateOfOrigin.js?v=2026-11-20-acceptance-r1';
 import {documentAllowed} from './assets/destinations.js?v=2026-11-20-acceptance-r1';

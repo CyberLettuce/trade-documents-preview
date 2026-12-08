@@ -1,7 +1,7 @@
 import {computed} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {Field} from './components.js?v=2026-11-24-icon-parity-r1';
-import {SupportingFiles} from './form-controls.js?v=2026-12-08-vue-carnet-release';
-import {itemTotals} from './form-model.js?v=2026-12-08-vue-carnet-release';
+import {SupportingFiles} from './form-controls.js?v=2026-12-08-vue-carnet-preview';
+import {itemTotals} from './form-model.js?v=2026-12-08-vue-carnet-preview';
 import {money} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {uid} from './workspace-model.js?v=2026-11-20-acceptance-r1';
 import {ataCountryOptions} from './assets/ata-countries.js?v=2026-12-08-vue-carnet-release';
@@ -9,7 +9,7 @@ import {
   AUTHORISED_REPRESENTATIVE, PLUS_AUTHORISED_REPRESENTATIVE, REPRESENTATIVE_SMALL_TEXT_LIMIT,
   CARNET_USES, EXHIBITION_USE, SECURITY_TYPES, SECURITY_DELIVERY, GUARANTEE_DELIVERY, SECURITY_FILES_TITLE,
   AVIVA_DURATIONS, avivaContact, carnetGeographicalLimits,
-} from './carnet-fields.js?v=2026-12-08-vue-carnet-release';
+} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
 
 export const CarnetRepresentative = {
   props: {record: Object, errors: Object},

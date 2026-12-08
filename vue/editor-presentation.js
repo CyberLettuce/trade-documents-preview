@@ -1,7 +1,7 @@
-import {avivaContact,carnetGeographicalLimits,carnetUse,representativeForPrint,securityFiles,SECURITY_TYPES,SECURITY_DELIVERY,GUARANTEE_DELIVERY} from './carnet-fields.js?v=2026-12-08-vue-carnet-release';
+import {avivaContact,carnetGeographicalLimits,carnetUse,representativeForPrint,securityFiles,SECURITY_TYPES,SECURITY_DELIVERY,GUARANTEE_DELIVERY} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
 import {carnetTripCounts,renderCarnetReview} from '../assets/carnet-review.js?v=2026-11-20-carnet-r1';
 import {computed,h} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
-import {sectionsFor,itemTotals} from './form-model.js?v=2026-12-08-vue-carnet-release';
+import {sectionsFor,itemTotals} from './form-model.js?v=2026-12-08-vue-carnet-preview';
 const money = new Intl.NumberFormat('en-GB', {style: 'currency', currency: 'GBP'}).format;
 
 export function stepTitle(step,record,fallback){

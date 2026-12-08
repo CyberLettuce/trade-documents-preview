@@ -72,6 +72,18 @@ export function avivaContact(record) {
   return [record.exporter, record.exporterAddress, record.holderEmail, record.holderPhone].filter(Boolean).join('\n');
 }
 
+export function carnetPreviewTarget(record, step) {
+  if (record.document !== 'ATA Carnet') return null;
+  if (step === 'goods') return {document: 'ATA Carnet', page: 1};
+  if (['holder', 'representative', 'intendedUse', 'countries'].includes(step)) {
+    return {document: 'ATA Carnet', page: 0};
+  }
+  if (step === 'security' && record.security === SECURITY_TYPES.aviva) {
+    return {document: AVIVA_FORM, page: 0};
+  }
+  return null;
+}
+
 export function carnetGeographicalLimits(record) {
   const countries = (record.trips || []).map(trip => trip.country).filter(Boolean);
   if (!countries.length || countries.some(country => !Object.hasOwn(ATA_COUNTRY_RULES, country))) return '';

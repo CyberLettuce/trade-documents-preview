@@ -19,11 +19,11 @@ import {eligiblePrintActions,changePrintAccess,printActions,canCreateClaim} from
 import {documentNames,decisionUser,isDecision,decisionDate,performanceSummary,duration,queueMatches} from './parity-model.js?v=2026-11-20-certificate-review-r1';
 import {Icon,Field,Modal,ContextMenu,EmptyState} from './components.js?v=2026-11-24-icon-parity-r1';
 import {interfaceLocale,ws,activeAccount,activeUser,admin,audit} from './workspace.js?v=2026-11-24-dashboard-image-r1';
-import {normaliseApplication,applicationErrors} from './form-model.js?v=2026-12-08-vue-carnet-release';
-import {WorkspacePages,ChamberContent,Notifications} from './pages.js?v=2026-12-08-vue-carnet-release';
-import {ApplicationList,copiedDraft} from './applications.js?v=2026-12-08-vue-carnet-release';
-import {ApplicationEditor} from './editor.js?v=2026-12-08-vue-carnet-release';
-import {ReviewPage} from './review.js?v=2026-12-08-vue-carnet-release';
+import {normaliseApplication,applicationErrors} from './form-model.js?v=2026-12-08-vue-carnet-preview';
+import {WorkspacePages,ChamberContent,Notifications} from './pages.js?v=2026-12-08-vue-carnet-preview';
+import {ApplicationList,copiedDraft} from './applications.js?v=2026-12-08-vue-carnet-preview';
+import {ApplicationEditor} from './editor.js?v=2026-12-08-vue-carnet-preview';
+import {ReviewPage} from './review.js?v=2026-12-08-vue-carnet-preview';
 import {LanguageControl,installLanguage} from './language.js?v=2026-11-24-danish-density-r1';
 import{createApp,ref,reactive,computed,watch,nextTick,onMounted,onUnmounted,provide}from'./assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import{STORAGE,DOCS,OFFICERS,makeSamples,number10,submitRecord,decisionErrors,pdfStore}from'./model.js?v=2026-11-20-certificate-review-r1';

@@ -4,7 +4,7 @@ import {freshWorkspace} from '../../vue/workspace-model.js';
 import {applicationErrors,initialEditorStep,normaliseApplication,sectionsFor,validateSection} from '../../vue/form-model.js';
 import {sampleDocumentDrafts} from '../../vue/sample-drafts.js';
 import {
-  avivaContact, carnetGeographicalLimits, EXHIBITION_USE, representativeForPrint, SECURITY_TYPES,
+  avivaContact, AVIVA_FORM, carnetGeographicalLimits, carnetPreviewTarget, EXHIBITION_USE, representativeForPrint, SECURITY_TYPES,
 } from '../../vue/carnet-fields.js';
 import {ATA_COUNTRY_RULES} from '../../vue/assets/ata-countries.js';
 
@@ -91,4 +91,15 @@ test('a separately selected uploaded document still needs its own file', () => {
   assert.equal(initialEditorStep(record),'evidence');
   assert.ok(section('evidence', {...record, files:[{category:'security', id:'guarantee'}]}).files);
   assert.deepEqual(section('evidence', {...record, files:[{id:'document', name:'document.pdf'}]}), {});
+});
+
+test('Carnet editor steps open their corresponding preview page', () => {
+  const record = sample();
+  for (const step of ['holder','representative','intendedUse','countries']) {
+    assert.deepEqual(carnetPreviewTarget(record,step),{document:'ATA Carnet',page:0});
+  }
+  assert.deepEqual(carnetPreviewTarget(record,'goods'),{document:'ATA Carnet',page:1});
+  assert.deepEqual(carnetPreviewTarget(record,'security'),{document:AVIVA_FORM,page:0});
+  assert.equal(carnetPreviewTarget({...record,security:SECURITY_TYPES.standing},'security'),null);
+  assert.equal(carnetPreviewTarget({document:'EUR1'},'goods'),null);
 });
