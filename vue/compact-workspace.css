@@ -135,50 +135,6 @@
   .application-editor-page .editor-preview .paper-space {
     padding: 8px;
   }
-
-  html body #main .vue-document-chooser {
-    --choice-art-scale: .83;
-    margin-block: 12px 16px;
-  }
-
-  html body #main .vue-document-chooser .document-choices {
-    gap: 8px;
-    margin-block: 8px 10px;
-  }
-
-  html body #main .vue-document-chooser .vue-document-select {
-    grid-template-columns: 39px minmax(0, 1fr) 44px;
-    align-items: start;
-    gap: 7px;
-    min-block-size: 80px;
-    padding: 8px;
-  }
-
-  html body #main .vue-document-chooser .document-choice-thumbnail {
-    inline-size: calc(47px * var(--choice-art-scale));
-    block-size: calc(68px * var(--choice-art-scale));
-    background-size: calc(419.6px * var(--choice-art-scale)) calc(149.8px * var(--choice-art-scale));
-    background-position: calc(var(--choice-sprite-x) * var(--choice-art-scale)) calc(-39.6px * var(--choice-art-scale));
-  }
-
-  html body #main .vue-document-chooser .document-choice-upload {
-    inline-size: 39px;
-    min-block-size: 56px;
-  }
-
-  html body #main .vue-document-chooser .document-choice-copy {
-    gap: 2px;
-  }
-
-  html body #main .vue-document-chooser .document-choice-copy > span:not(.document-choice-unavailable) {
-    font-size: 13px;
-    line-height: 18px;
-  }
-
-  html body #main .vue-document-chooser .document-choice-preview {
-    inset-inline: auto 8px;
-    inset-block-end: 3px;
-  }
 }
 
 @media screen and (min-width: 801px) and (pointer: fine) {
@@ -197,12 +153,6 @@
 
 @container editor-form (min-width: 650px) {
   .application-editor-page .editor-fields .editor-setup-basics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@container (min-width: 720px) and (max-width: 1199px) {
-  .application-editor-page .vue-document-chooser .document-choices {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

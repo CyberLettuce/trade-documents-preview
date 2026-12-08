@@ -78,7 +78,7 @@
 .editor-fields .goods-table-wrap{border:1px solid var(--line);border-radius:5px;margin-bottom:14px;overflow:hidden}
 .editor-fields .goods-table{table-layout:fixed;margin:0}
 .editor-fields .goods-table thead{background:var(--sidebar)}
-.editor-fields .goods-table th{font-size:12px;padding:12px 6px}
+.editor-fields .goods-table th{font-size:12px;padding:12px 6px;text-align:start}
 .editor-fields .goods-table td{padding:10px 6px;vertical-align:middle}
 .editor-fields .goods-table input,.editor-fields .goods-table select{padding:8px;font-size:14px}
 .editor-fields .goods-table textarea{min-height:64px;padding:8px;font-size:14px}
@@ -97,19 +97,210 @@
  .editor-fields .repeat-row>label{flex-basis:100%}
 }
 @container goods-editor (min-width:560px){.goods-description-fields{grid-template-columns:1fr 1.15fr 1.65fr}}
-@container goods-editor (max-width:900px){
- .editor-fields .goods-table,.editor-fields .goods-table tbody{display:block}
- .editor-fields .goods-table thead{display:none}
- .editor-fields .goods-table tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:16px;border-bottom:1px solid var(--line);margin:0}
- .editor-fields .goods-table td{display:block;min-width:0;padding:0;border:0;text-align:start}
- .editor-fields .goods-table td::before{content:none}
- .editor-fields .goods-table td:nth-child(1),.editor-fields .goods-table td:nth-child(2),.editor-fields .goods-table td:nth-child(7),.editor-fields .goods-table td:nth-child(8){grid-column:1/-1}
- .editor-fields .goods-table .goods-cell-label{display:block;font-size:13px;line-height:1.5;margin-bottom:6px}
- .editor-fields .goods-table td:first-child{display:flex;gap:6px;font-weight:600}
- .editor-fields .goods-table .row-actions{flex-direction:row;justify-content:flex-end}
+
+#main .editor-fields .carnet-goods .goods-table :is(input,select,textarea) {
+  min-block-size: 36px;
+  padding: 5px 6px;
+  font-size: 13px;
 }
-@container goods-editor (max-width:600px){.editor-fields .goods-table tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1600px){.full-editor{grid-template-columns:210px minmax(0,1.15fr) minmax(340px,.95fr)}.full-editor.without-preview{grid-template-columns:210px minmax(0,1fr)}}
+
+#main .carnet-goods .goods-description-entry {
+  display: grid;
+  min-inline-size: 0;
+}
+
+#main .carnet-goods .goods-description-entry::after,
+#main .editor-fields .carnet-goods .goods-description-entry textarea {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  min-block-size: 56px;
+  padding: 7px 6px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#main .carnet-goods .goods-description-entry::after {
+  content: attr(data-description) " ";
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#main .editor-fields .carnet-goods .goods-description-entry textarea {
+  border-color: var(--line);
+  height: 0;
+  min-height: 100%;
+  overflow: hidden;
+  resize: none;
+}
+
+.editor-fields .carnet-goods .goods-table :is(th,td) {
+  padding: 5px 4px;
+  vertical-align: middle;
+}
+
+.carnet-goods .goods-table th:nth-child(1) { width: 6%; }
+.carnet-goods .goods-table th:nth-child(2) { width: 25%; }
+.carnet-goods .goods-table th:nth-child(3) { width: 8%; }
+.carnet-goods .goods-table th:nth-child(4) { width: 13%; }
+.carnet-goods .goods-table th:nth-child(5) { width: 8%; }
+.carnet-goods .goods-table th:nth-child(6) { width: 10%; }
+.carnet-goods .goods-table th:nth-child(7) { width: 19%; }
+.carnet-goods .goods-table th:nth-child(8) { width: 11%; }
+
+.carnet-goods .goods-table .row-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+#main .carnet-goods .goods-table .row-actions .icon-button {
+  min-inline-size: 28px;
+  min-block-size: 32px;
+  inline-size: 28px;
+  block-size: 32px;
+  padding: 4px;
+}
+
+#main .carnet-goods .goods-table input[type="number"] {
+  appearance: textfield;
+  text-align: end;
+}
+
+#main .carnet-goods .goods-table input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.carnet-unit-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-block-start: 1px solid var(--line);
+  background: var(--sidebar);
+}
+
+.editor-fields .carnet-unit-tools label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+
+#main .editor-fields .carnet-unit-tools :is(select,button) {
+  min-block-size: 36px;
+  padding-block: 5px;
+  font-size: 13px;
+}
+
+#main .editor-fields .carnet-unit-tools select {
+  width: auto;
+  min-inline-size: 104px;
+}
+
+.carnet-unit-tools small { color: var(--muted); }
+@container goods-editor (width < 700px) {
+  .editor-fields .goods-table,
+  .editor-fields .goods-table tbody { display: block; }
+
+  .editor-fields .goods-table thead { display: none; }
+
+  .editor-fields .goods-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 8px;
+    padding: 10px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .editor-fields .carnet-goods .goods-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .editor-fields .goods-table tbody td:nth-child(2) { grid-column: 2 / -1; }
+  .editor-fields .goods-table tbody td:nth-child(7) { grid-column: 1 / 4; }
+  .editor-fields .goods-table tbody td:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    align-self: center;
+    font-weight: 600;
+  }
+
+  .editor-fields .goods-table .goods-cell-label {
+    display: block;
+    text-align: start;
+    margin-block-end: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .editor-fields .goods-table .row-actions {
+    justify-content: flex-end;
+    margin-block-start: 18px;
+  }
+
+}
+
+@container goods-editor (540px <= width < 700px) {
+  .editor-fields .goods-table tbody tr {
+    grid-template-columns: minmax(60px,.8fr) minmax(90px,1fr) minmax(60px,.8fr) minmax(64px,.9fr) minmax(120px,1.5fr) 62px;
+    column-gap: 6px;
+  }
+
+  .editor-fields .goods-table tbody td:nth-child(2) {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .editor-fields .goods-table tbody td:nth-child(2) .goods-cell-label { margin: 0; }
+
+  .editor-fields .goods-table tbody td:nth-child(7) { grid-column: auto; }
+}
+
+@container goods-editor (max-width: 410px) {
+  .editor-fields .goods-table tbody tr { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .editor-fields .goods-table tbody td:nth-child(2) { grid-column: 1 / -1; }
+  .editor-fields .goods-table tbody td:nth-child(7) { grid-column: 1; }
+}
+
+@media (pointer: coarse) {
+  #main .editor-fields .carnet-goods .goods-table :is(input,select,textarea) {
+    min-block-size: 44px;
+  }
+  #main .editor-fields .carnet-unit-tools :is(select,button) { min-block-size: 44px; }
+  #main .carnet-goods .goods-table .row-actions .icon-button {
+    min-inline-size: 32px;
+    min-block-size: 44px;
+  }
+}
+@media (min-width: 1024px) {
+  .full-editor.carnet-editor { --editor-outline-width: 308px; }
+}
+
+@media (max-width: 349px) {
+  .carnet-editor .outline-children { padding-inline-start: 6px; }
+  .carnet-editor .grouped-outline .outline-child { padding-inline: 5px; gap: 6px; }
+  .carnet-editor .outline-children > li:not(:last-child)::after { inset-inline-start: 10.5px; }
+}
+
+@media (min-width: 1600px) {
+  .full-editor { grid-template-columns: var(--editor-outline-width,210px) minmax(0,1.15fr) minmax(340px,.95fr); }
+  .full-editor.carnet-editor { grid-template-columns: var(--editor-outline-width) minmax(0,1.27fr) minmax(320px,.83fr); }
+  .full-editor.without-preview { grid-template-columns: var(--editor-outline-width,210px) minmax(0,1fr); }
+}
 @media(max-width:760px){.editor-fields{padding:18px}.editor-fields .goods-table tr{border:0;border-radius:0}.editor-checkout-nav{gap:4px}.editor-checkout-nav button{font-size:13px;padding-inline:4px;flex:1}.editor-fields .editor-step-heading h2{font-size:19px}.editor-preview-heading{padding:16px}}
 @media print{.editor-preview-heading{display:none}}
 

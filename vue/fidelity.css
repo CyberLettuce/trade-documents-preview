@@ -34,7 +34,6 @@ main:not(.application-editor-page){padding:24px}
 .dock>.icon-button:nth-child(3n)::after{inset-inline-start:auto;inset-inline-end:0;transform:none}
 .header-tools{flex-wrap:wrap}
 .account-preferences{padding-bottom:20px;margin-bottom:18px;border-bottom:1px solid var(--line)}
-.account-preferences .comparison-link{display:inline-block;margin-top:6px}
 .chamber-dashboard-top{margin:0}
 .metrics strong{display:flex;align-items:center;gap:12px}
 .metrics strong .icon{flex:none;width:24px;height:24px;color:var(--muted)}

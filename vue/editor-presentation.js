@@ -1,6 +1,7 @@
+import {avivaContact,carnetGeographicalLimits,carnetUse,representativeForPrint,securityFiles,SECURITY_TYPES,SECURITY_DELIVERY,GUARANTEE_DELIVERY} from './carnet-fields.js?v=2026-12-08-vue-carnet-release';
 import {carnetTripCounts,renderCarnetReview} from '../assets/carnet-review.js?v=2026-11-20-carnet-r1';
 import {computed,h} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
-import {sectionsFor,itemTotals} from './form-model.js?v=2026-12-08-vue-carnet-goods-type';
+import {sectionsFor,itemTotals} from './form-model.js?v=2026-12-08-vue-carnet-release';
 const money = new Intl.NumberFormat('en-GB', {style: 'currency', currency: 'GBP'}).format;
 
 export function stepTitle(step,record,fallback){
@@ -83,11 +84,32 @@ export function reviewGroups(f,ws){
  const available=new Set(sectionsFor(f).map(([id])=>id));
  return groups.filter(g=>available.has(g.step)).map(g=>({...g,...(g.actions?{actions:g.actions.filter(a=>available.has(a.step))}:{})}));
 }
-const CarnetReview={props:['record','workspace'],emits:['edit'],setup(props,{emit}){return()=>renderCarnetReview((tag,attrs,...children)=>h(tag,attrs,children),{
- record:props.record,documents:props.record.documents.join(', '),totals:itemTotals(props.record.items||[]),
- signatory:props.workspace.saved.signatories.find(entry=>entry.id===props.record.exporterSignatory)?.name,
- edit:step=>emit('edit',step),formatMoney:money
-});}};
+const CarnetReview={props:['record','workspace'],emits:['edit'],setup(props,{emit}){
+ return()=>{
+  const record=props.record,totals=itemTotals(record.items||[]);
+  const securityDetails=record.security===SECURITY_TYPES.aviva?[
+   avivaContact(record),
+   [record.avivaDuration&&record.avivaDuration+' months',carnetGeographicalLimits(record)].filter(Boolean).join(' · '),
+   record.avivaBusiness,
+   'Total value of goods: '+money(totals.value),
+   record.avivaGuarantee&&'Guarantee amount: '+record.avivaGuarantee,
+   record.avivaPremium&&'Premium: '+record.avivaPremium,
+   'Insured on all risks basis: '+(record.avivaInsured?'Yes':'No')
+  ].filter(Boolean).join('\n'):'';
+  return renderCarnetReview((tag,attrs,...children)=>h(tag,attrs,children),{
+   record:{...record,representative:representativeForPrint(record),representativeAddress:'',use:carnetUse(record.use),
+     securityReference:'',securityNotes:'',
+     bank:record.security===SECURITY_TYPES.external?record.bank:'',
+     securityEvidence:record.security===SECURITY_TYPES.cash?SECURITY_DELIVERY[record.securityEvidence]:
+       record.security===SECURITY_TYPES.external?GUARANTEE_DELIVERY[record.guaranteeDelivery]:undefined,
+     securityDetails:record.security===SECURITY_TYPES.external&&record.guaranteeDelivery==='other'?record.guaranteeDeliveryDetails:
+       securityDetails||(record.security===SECURITY_TYPES.cash&&record.securityEvidence==='upload'?securityFiles(record).map(file=>file.name).join('\n'):'')},
+   documents:record.documents.join(', '),totals,
+   signatory:props.workspace.saved.signatories.find(entry=>entry.id===record.exporterSignatory)?.name,
+   edit:step=>emit('edit',step),formatMoney:money
+  });
+ };
+}};
 export const ApplicationReview={components:{CarnetReview},props:['record','workspace','problems'],emits:['edit','issues'],setup(props){return{groups:computed(()=>{
  const groups=reviewGroups(props.record,props.workspace);
  return props.record.document==='ATA Carnet'?groups.filter(group=>group.step==='evidence'):groups;

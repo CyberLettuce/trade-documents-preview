@@ -13,8 +13,19 @@ const cards=[
  ['iic','Import certificate','International Import Certificate','Importer and intended-use details',1804],
  ['upload','Uploaded document','Upload a document','Add a document for certification',null]
 ].map(([id,value,label,description,x])=>({id,value,label,description,x}));
-let sequence=0;
-export const DocumentChooser={props:{record:Object},emits:['choose','preview'],components:{Icon},setup(props){const id='vue-document-chooser-'+(++sequence),selected=doc=>props.record.documents.includes(doc.value),unavailable=doc=>!props.record.destination||documentAllowed(props.record.destination,doc.id)===false,chosen=computed(()=>cards.filter(selected));return{id,cards,selected,unavailable,chosen}},template:String.raw`
+
+let sequence = 0;
+export const DocumentChooser = {
+ props: {record: Object},
+ emits: ['choose','preview'],
+ components: {Icon},
+ setup(props) {
+  const id = 'vue-document-chooser-' + (++sequence);
+  const selected = doc => props.record.documents.includes(doc.value);
+  const unavailable = doc => !props.record.destination || documentAllowed(props.record.destination,doc.id) === false;
+  return {id,cards,selected,unavailable};
+ },
+ template: String.raw`
 <section class="vue-document-chooser" :aria-labelledby="id+'-title'">
  <h3 :id="id+'-title'">Choose your documents</h3>
  <p v-if="!record.destination" class="document-choice-locked">Choose a destination country above before selecting documents.</p>
@@ -23,11 +34,20 @@ export const DocumentChooser={props:{record:Object},emits:['choose','preview'],c
    <button type="button" class="vue-document-select" :data-document="doc.value" :aria-pressed="selected(doc)" :aria-labelledby="id+'-'+doc.id+'-name'" :aria-describedby="id+'-'+doc.id+'-description'" :disabled="unavailable(doc)&&!selected(doc)" @click="$emit('choose',doc.value)">
     <span v-if="doc.x!==null" class="document-choice-thumbnail" aria-hidden="true" :style="{'--choice-sprite-x':(-doc.x/5)+'px'}"></span>
     <span v-else class="document-choice-upload" aria-hidden="true"></span>
-    <span class="document-choice-copy"><strong :id="id+'-'+doc.id+'-name'">{{doc.label}}</strong><span :id="id+'-'+doc.id+'-description'">{{doc.description}}<span v-if="record.destination&&unavailable(doc)" class="document-choice-unavailable">{{'Not available: '+record.destination}}</span></span></span>
+    <span class="document-choice-copy">
+     <strong :id="id+'-'+doc.id+'-name'">{{doc.label}}</strong>
+     <span :id="id+'-'+doc.id+'-description'">
+      <span class="visually-hidden">{{doc.description}}</span>
+      <span v-if="record.destination&&unavailable(doc)" class="document-choice-unavailable">{{'Not available: '+record.destination}}</span>
+     </span>
+    </span>
     <span class="document-choice-marker" aria-hidden="true"><Icon v-if="selected(doc)" name="check"/></span>
    </button>
-   <button v-if="selected(doc)" class="icon-button document-choice-preview" type="button" :aria-label="'Preview: '+doc.label" :data-tip="'Preview: '+doc.label" @click="$emit('preview',doc.value)"><Icon name="eye"/></button>
+   <div class="document-choice-actions">
+    <button type="button" class="icon-button document-choice-help field-help-mark" :aria-label="'Help: '+doc.label" :data-tip="doc.description"><span class="document-choice-help-symbol" aria-hidden="true">?</span></button>
+    <button v-if="selected(doc)" type="button" class="icon-button document-choice-eye" :aria-label="'Preview: '+doc.label" :data-tip="'Preview: '+doc.label" @click="$emit('preview',doc.value)"><Icon name="eye"/></button>
+   </div>
   </div>
  </div>
- <div class="document-choice-summary" role="status" aria-atomic="true"><strong>{{chosen.length?'Selected':'No documents selected'}}</strong><p v-if="chosen.length"><span v-for="(doc,i) in chosen" :key="doc.id"><span v-if="i" aria-hidden="true"> · </span>{{doc.label}}</span></p><p v-else>Choose a destination country first to see which documents are available.</p></div>
-</section>`};
+</section>`
+};
