@@ -1,7 +1,8 @@
+import {UK_CERTIFICATE,UK_EVIDENCE_OPTIONS,additionalOriginCountries,manufacturerLines} from './uk-certificate-fields.js?v=2026-12-09-uk-certificate';
 import {avivaContact,carnetGeographicalLimits,carnetUse,representativeForPrint,securityFiles,SECURITY_TYPES,SECURITY_DELIVERY,GUARANTEE_DELIVERY} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
 import {carnetTripCounts,renderCarnetReview} from '../assets/carnet-review.js?v=2026-11-20-carnet-r1';
 import {computed,h} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
-import {sectionsFor,itemTotals} from './form-model.js?v=2026-12-08-vue-carnet-preview';
+import {sectionsFor,itemTotals} from './form-model.js?v=2026-12-09-uk-certificate';
 const money = new Intl.NumberFormat('en-GB', {style: 'currency', currency: 'GBP'}).format;
 
 export function stepTitle(step,record,fallback){
@@ -9,6 +10,7 @@ export function stepTitle(step,record,fallback){
  if(step==='review')return'Review your application';
  if(step==='delivery')return'How would you like your documents?';
  if(step==='payment')return'Payment & submission';
+ if(step==='applicant'&&uk)return'Box 9 – Applicant';
  if(step==='applicant'&&!arab)return'Applicant / agent details';
  if(step==='foreignEvidence')return'Foreign Origin Evidence';
  if(step==='goods'&&d==='Import certificate')return'Goods & invoices';
@@ -57,7 +59,7 @@ export function fieldGroups(step,fields,record){
  if(fields.some(f=>!used.has(f.key)))groups.push({title:'Additional details',fields:fields.filter(f=>!used.has(f.key))});
  return groups.filter(g=>g.fields.length).map(g=>({...g,fields:g.fields.map(f=>({...f,label:step==='parties'&&record.document==='Arab Certificate of Origin'?f.label.replace('Exporter','Consignor'):f.label}))}));
 }
-export const StepFields={props:['fields','record','step','errors'],setup(props){return{groups:computed(()=>fieldGroups(props.step,props.fields,props.record)),wide:field=>field.type==='textarea'||field.type==='checkbox'||['exporter','consignee','buyer','supplier','applicant','representative','manufacturersText','quantity'].includes(field.key)}},template:String.raw`
+export const StepFields={props:['fields','record','step','errors'],setup(props){return{groups:computed(()=>fieldGroups(props.step,props.fields,props.record)),wide:field=>field.type==='textarea'||field.type==='checkbox'||['exporter','consignee','buyer','supplier','representative','manufacturersText','quantity'].includes(field.key)||(field.key==='applicant'&&props.record.document!==UK_CERTIFICATE)}},template:String.raw`
 <div class="editor-field-sections">
  <template v-for="(group,i) in groups" :key="step+'-'+i">
   <details v-if="group.optional" class="editor-extra-details" :open="group.fields.some(field=>errors[field.key])">
@@ -72,15 +74,18 @@ export const StepFields={props:['fields','record','step','errors'],setup(props){
 </div>`};
 const row=(label,value,user=false)=>({label,value:value===undefined||value===null||value===''?'—':String(value),user});
 export function reviewGroups(f,ws){
- const ata=f.document==='ATA Carnet',signatory=ws.saved.signatories.find(s=>s.id===f.exporterSignatory)?.name||'—';
+ const ata=f.document==='ATA Carnet',uk=f.document===UK_CERTIFICATE,signatory=ws.saved.signatories.find(s=>s.id===f.exporterSignatory)?.name||'—';
  const groups=[{title:'Documents & setup',step:'setup',rows:[row('Your reference',f.yourReference,true),row('Documents',f.documents.join(', ')),row('Destination country',f.destination),row('Originals / copies',f.originals+' / '+f.copies),row('Signatory',signatory,true)]},
  {title:ata?'Holder & representative':'Exporter & consignee',step:ata?'holder':'parties',actions:ata?[{label:'Holder',step:'holder'},{label:'Representative',step:'representative'}]:[{label:'Exporter',step:'parties'},{label:'Consignee',step:'consignee'}],rows:[row(ata?'Holder':'Exporter',[f.exporter,f.exporterAddress].filter(Boolean).join('\n'),true),row(ata?'Representative':'Consignee',ata?[f.representative,f.representativeAddress].filter(Boolean).join('\n'):[f.consignee,f.consigneeAddress].filter(Boolean).join('\n'),true)]}];
  if(ata)groups.push({title:'Intended use of goods',step:'intendedUse',rows:[row('Intended use of goods',f.use),row('Goods Type',f.goodsType)]},{title:'Destination and transit countries',step:'countries',rows:f.trips.map(trip=>{const {visits,transits}=carnetTripCounts(trip);return row(trip.country,visits+' / '+transits);})},{title:'Security',step:'security',rows:[row('Security arrangement',f.security),row('Security reference',f.securityReference,true),row('Security details',f.securityDetails,true)]});
  const totals=itemTotals(f.items||[]);
- groups.push({title:ata?'General list':'Goods & origin',step:'goods',rows:[row('Goods',(f.items?.length?f.items.map((item,i)=>(i+1)+'. '+item.description).join('\n'):f.goods),true),...(ata?[row('Number of pieces',totals.pieces),row('Weight',Object.entries(totals.weights).map(([unit,weight])=>weight+' '+unit).join(', ')),row('Value',totals.value)]:[row('Country of origin',f.origin),row('Total gross',f.gross),row('Total net',f.net)])]});
+ groups.push({title:ata?'General list':'Goods & origin',step:'goods',rows:[row('Goods',(f.items?.length?f.items.map((item,i)=>(i+1)+'. '+item.description).join('\n'):f.goods),true),...(ata?[row('Number of pieces',totals.pieces),row('Weight',Object.entries(totals.weights).map(([unit,weight])=>weight+' '+unit).join(', ')),row('Value',totals.value)]:[row('Country of origin',uk?[f.origin,...additionalOriginCountries(f)].filter(Boolean).join(', '):f.origin),row('Total gross',f.gross),row('Total net',f.net),...(uk&&f.cube?[row('Total Cube',f.cube+' '+f.cubeUnit)]:[])])]});
  if(f.document==='Import certificate')groups.push({title:'Import details',step:'iic',rows:[row('End use of goods',f.endUse,true),row('Import value',f.importValue),row('Currency',f.currency),row('Supplier name',f.supplier,true),row('Purchase order number',f.purchaseOrder,true)]});
  if(f.documents.includes('Commercial invoice'))groups.push({title:'Invoice details',step:'invoice',rows:[row('Invoice number',f.invoiceNumber,true),row('Invoice date',f.invoiceDate),row('Buyer',f.buyer,true),row('Currency',f.currency)]});
- groups.push({title:'Evidence & declarations',step:'evidence',rows:[row('Files',f.files?.map(file=>file.name).join('\n')||'—',true),row('Evidence method',({upload:'Uploaded documents',post:'Documents sent separately',held:'Evidence held on file'})[f.evidence]||f.evidence),...(f.originBasis?.length?[row('Origin declaration',f.originBasis.join('\n'))]:[]),...(f.place?[row('Place of issue',f.place,true)]:[]),row('Stamp reference',f.stampReference,true),row('Evidence details',f.evidenceDetails,true)]});
+ if(uk&&[f.applicant,f.applicantAddress].some(Boolean))groups.push({title:'Applicant',step:'applicant',rows:[row('Applicant name',f.applicant,true),row('Applicant address',f.applicantAddress,true)]});
+ if(uk&&manufacturerLines(f).length)groups.push({title:'Reverse – Manufacturers',step:'manufacturers',rows:[row('Manufacturers',manufacturerLines(f).join('\n\n'),true)]});
+ const evidenceRows=uk?[row('Evidence method',UK_EVIDENCE_OPTIONS[f.evidence]),...(f.evidence==='post'&&f.evidenceWetStamp?[row('Wet stamp required',f.evidenceWetStamp==='yes'?'Yes':'No')]:[]),...(f.evidence==='other'?[row('Evidence details',f.evidenceDetails,true)]:[])]:[row('Evidence method',({upload:'Uploaded documents',post:'Documents sent separately',held:'Evidence held on file'})[f.evidence]||f.evidence),row('Stamp reference',f.stampReference,true),row('Evidence details',f.evidenceDetails,true)];
+ groups.push({title:'Evidence & declarations',step:'evidence',rows:[row('Files',f.files?.map(file=>file.name).join('\n')||'—',true),...evidenceRows,...(f.originBasis?.length?[row('Origin declaration',f.originBasis.join('\n'))]:[]),...(f.place?[row('Place of issue',f.place,true)]:[])]});
  const available=new Set(sectionsFor(f).map(([id])=>id));
  return groups.filter(g=>available.has(g.step)).map(g=>({...g,...(g.actions?{actions:g.actions.filter(a=>available.has(a.step))}:{})}));
 }

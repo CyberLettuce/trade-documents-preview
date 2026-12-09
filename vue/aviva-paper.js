@@ -1,5 +1,5 @@
 import {avivaContact,carnetGeographicalLimits} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
-import {itemTotals} from './form-model.js?v=2026-12-08-vue-carnet-preview';
+import {itemTotals} from './form-model.js?v=2026-12-09-uk-certificate';
 import {money} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 
 export const AvivaPaper = {

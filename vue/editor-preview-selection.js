@@ -1,7 +1,7 @@
 import {carnetPreviewTarget} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
 
 const reverseSteps = {
-  'UK Certificate of Origin': new Set(['origin', 'manufacturers', 'applicant']),
+  'UK Certificate of Origin': new Set(['origin', 'manufacturers']),
   'Arab Certificate of Origin': new Set(['manufacturers', 'applicant', 'foreignEvidence']),
   'EUR-MED': new Set(['cumulation', 'evidence']),
 };

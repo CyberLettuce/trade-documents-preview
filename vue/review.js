@@ -1,18 +1,19 @@
 import {SECURITY_FILES_TITLE,securityFiles} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
 import {reviewPhoneQuery,reviewViewportChanged} from "../assets/review-site-layout.js?v=2026-11-23-site-review-r1";
+import {UK_CERTIFICATE,UK_EVIDENCE_OPTIONS} from './uk-certificate-fields.js?v=2026-12-09-uk-certificate';
 import {certificateApplicant,renderCertificateDetails,certificateDateDefaults} from '../assets/chamber-certificate-review.js?v=2026-11-20-certificate-review-r1';
 import {certificateTypes,ensureCertificateNumber} from '../assets/certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
 import {fieldHelp} from '../assets/field-help.js?v=2026-11-20-certificate-review-r1';
 import {installReviewMagnifier} from '../assets/review-magnifier.js?v=2026-11-20-pending-review-r1';
 import {readPreference,savePreference} from '../assets/review-preferences.js?v=2026-11-20-pending-review-r1';
-import {copiedDraft} from './applications.js?v=2026-12-08-vue-step-preview';
+import {copiedDraft} from './applications.js?v=2026-12-09-uk-certificate';
 import {eligiblePrintActions,changePrintAccess,printActions} from './approved-actions.js?v=2026-11-20-certificate-review-r1';
 import {h,ref,computed,watch,onMounted,onUnmounted} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {ws,useApp,audit,formatDate,money,download} from './workspace.js?v=2026-11-24-dashboard-image-r1';
-import {DocumentPreview} from './documents.js?v=2026-12-08-vue-step-preview';
-import {SupportingFiles} from './form-controls.js?v=2026-12-08-vue-carnet-preview';
+import {DocumentPreview} from './documents.js?v=2026-12-09-uk-certificate';
+import {SupportingFiles} from './form-controls.js?v=2026-12-09-uk-certificate';
 import {StampEditor} from './stamping.js?v=2026-11-24-dashboard-image-r1';
-import {quoteDocuments} from './form-model.js?v=2026-12-08-vue-carnet-preview';
+import {quoteDocuments} from './form-model.js?v=2026-12-09-uk-certificate';
 import {Icon} from './components.js?v=2026-11-24-icon-parity-r1';
 import {parseCSV,uid} from './workspace-model.js?v=2026-11-20-acceptance-r1';
 import {carnetApplicant,readCarnetGeneralList,carnetGeneralListCsv,renderChamberCarnet} from '../assets/chamber-carnet-details.js?v=2026-11-24-danish-density-r1';
@@ -60,12 +61,21 @@ const ChamberCertificateApplication={
    const account=ws.accounts.find(account=>record.id.startsWith('sample-')&&account.name===record.exporter)
     ||ws.accounts.find(account=>account.id===record.accountId);
    const applicant=certificateApplicant(record,ws.saved.signatories,account);
-   return renderCertificateDetails((tag,attrs,...children)=>h(tag,attrs,children),{
+   const details=renderCertificateDetails((tag,attrs,...children)=>h(tag,attrs,children),{
     record,applicant,expiry:account?.renewal,formatDate,writable:props.writable,
     update:changes=>Object.assign(record,changes),
     onNumberBlur:doc=>{checked.value[doc]=true},
     checkedNumber:doc=>checked.value[doc]||app.errors.value["certificate-"+doc]
    });
+   const method=UK_EVIDENCE_OPTIONS[record.evidence];
+   if(record.document!==UK_CERTIFICATE||!method)return details;
+   const facts=[["Evidence method",method]];
+   if(record.evidence==="post"&&record.evidenceWetStamp)facts.push(["Wet stamp required",record.evidenceWetStamp==="yes"?"Yes":"No"]);
+   if(record.evidence==="other"&&record.evidenceDetails)facts.push(["Other arrangement",record.evidenceDetails]);
+   return [details,h("section",{class:"chamber-certificate-application"},[
+    h("h3","Supporting Evidence"),
+    h("div",{class:"chamber-certificate-fields"},facts.map(([label,value])=>h("dl",{class:"chamber-certificate-fact"},[h("dt",label),h("dd",value)])))
+   ])];
   };
  }
 };

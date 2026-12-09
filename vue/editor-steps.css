@@ -24,6 +24,8 @@
 .editor-choice-row{display:flex;flex-direction:row;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:5px;padding:16px;margin:0 0 10px;min-height:56px;cursor:pointer}
 .editor-choice-row.is-selected{border-color:var(--brand);background:var(--tint)}
 .editor-choice-list>.checkbox-row{min-height:44px;margin:0;padding:12px 0;gap:12px}
+.uk-wet-stamp-options>.checkbox-row{min-height:32px;padding-block:4px}
+#main .editor-fields .uk-wet-stamp-options input[type=radio]{min-block-size:18px;block-size:18px;margin-block:0}
 .editor-origin-list{border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .editor-origin-list>.origin-choice{display:flex;align-items:flex-start;gap:24px;margin:0;padding:18px;font-size:15px;line-height:1.55;cursor:pointer}
 .editor-origin-list>.origin-choice+.origin-choice{border-top:1px solid var(--line)}
@@ -307,4 +309,24 @@
 }
 @media(max-width:760px){.editor-fields{padding:18px}.editor-fields .goods-table tr{border:0;border-radius:0}.editor-checkout-nav{gap:4px}.editor-checkout-nav button{font-size:13px;padding-inline:4px;flex:1}.editor-fields .editor-step-heading h2{font-size:19px}.editor-preview-heading{padding:16px}}
 @media print{.editor-preview-heading{display:none}}
+
+
+.uk-entry-list{display:grid;gap:12px}
+.uk-entry-row,.editor-fields .uk-invoice-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.editor-fields .uk-invoice-row{grid-template-columns:repeat(2,minmax(0,1fr)) 80px;margin-block:8px;padding:8px 12px}
+.uk-entry-list label,.uk-invoice-row label{margin:0;min-inline-size:0}
+.uk-invoice-row .row-actions{min-inline-size:76px}
+.uk-goods .goods-description-fields.uk-new-description{grid-template-columns:minmax(0,1fr)}
+.uk-goods .uk-new-description textarea{min-block-size:48px}
+.editor-fields .uk-goods .uk-goods-metrics,.editor-fields .uk-goods .uk-goods-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.editor-fields .uk-goods .uk-goods-totals{padding:12px 16px 0;margin-block-start:12px}
+.editor-fields .uk-goods .goods-total,.uk-unit-tools{min-inline-size:0;overflow-wrap:anywhere}
+.uk-unit-tools button{margin-block-start:6px}
+@container goods-editor (max-width:470px){
+ .editor-fields .uk-goods .uk-goods-metrics,.editor-fields .uk-goods .uk-goods-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container editor-form (max-width:420px){
+ .editor-fields .uk-invoice-row{grid-template-columns:minmax(0,1fr)}
+ .uk-invoice-row .row-actions{justify-content:end}
+}
 

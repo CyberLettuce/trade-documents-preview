@@ -8,7 +8,8 @@ const page = (document, page) => ({document,page});
 test('certificate fields open the printed page where they appear', () => {
   const uk = 'UK Certificate of Origin', arab = 'Arab Certificate of Origin';
   assert.deepEqual(preview(uk,'goods'),page(uk,0));
-  for (const step of ['origin','manufacturers','applicant']) assert.deepEqual(preview(uk,step),page(uk,1));
+  assert.deepEqual(preview(uk,'applicant'),page(uk,0));
+  for (const step of ['origin','manufacturers']) assert.deepEqual(preview(uk,step),page(uk,1));
   for (const step of ['manufacturers','applicant','foreignEvidence']) assert.deepEqual(preview(arab,step),page(arab,1));
   assert.deepEqual(preview(arab,'originCountry'),page(arab,0));
   assert.deepEqual(preview('EUR1','place'),page('EUR1',0));

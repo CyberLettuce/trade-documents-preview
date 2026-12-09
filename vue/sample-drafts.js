@@ -33,7 +33,7 @@ export function sampleDocumentDrafts(account, at = new Date().toISOString()) {
     security: 'Aviva Guarantee', securityAmount: 4000, cumulation: 'No cumulation applied',
     endUse: 'Demonstration equipment', importValue: 4000, sterling: 4000, supplier: 'Sample Equipment Ltd', supplierAddress: 'Bristol, United Kingdom', importStatuses: ['Authorised Signatory'],
     stamp: document === 'Arab Certificate of Origin' ? 'uploaded' : 'none', stampReference: document === 'Arab Certificate of Origin' ? 'SAMPLE-STAMP' : '',
-    evidence: 'upload', evidenceDetails: 'Sample application for exploring the document flow.',
+    evidence: code==='coo'?'post':'upload', ...(code==='coo'?{evidenceWetStamp:'no'}:{}), evidenceDetails: code==='coo'?'':'Sample application for exploring the document flow.',
     visited: [], editorStep: 'setup', history: [{title: 'Sample draft created', at}]
   }));
 }
