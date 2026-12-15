@@ -31,13 +31,16 @@ const server=http.createServer((req,res)=>{
         await page.locator(selector).first().waitFor();
         await page.evaluate(()=>document.fonts.ready);
         await page.evaluate(()=>window.scrollTo(0,0));
+        await page.mouse.move(0,0);
         const report=await page.evaluate(()=>{
           const clipped=[...document.querySelectorAll('.dashboard-draft-action,.queue-action,.application-reference-link')].filter(e=>e.getClientRects().length&&e.scrollWidth>e.clientWidth+2).map(e=>[e.innerText,e.clientWidth,e.scrollWidth]);
-          return {width:innerWidth,document:document.documentElement.scrollWidth,font:getComputedStyle(document.body).fontFamily,clipped};
+          const splitStatus=[...document.querySelectorAll('.application-table .status-col .badge')].filter(el=>el.getClientRects().length&&['Pending','Draft','Submitted','Approved','Rejected','Completed'].includes(el.textContent.trim())&&el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)+12).map(el=>el.textContent.trim());
+          return {width:innerWidth,document:document.documentElement.scrollWidth,font:getComputedStyle(document.body).fontFamily,clipped,splitStatus};
         });
         await page.screenshot({path:path.join(out,size+'-'+name+'.png'),fullPage:name.endsWith('dashboard')});
         assert(report.document<=report.width+2,'Horizontal overflow on '+name+' '+JSON.stringify(report));
         assert.deepEqual(report.clipped,[],'Clipped action or reference on '+name);
+        assert.deepEqual(report.splitStatus,[],'Status labels broke inside a word on '+name);
         assert.match(report.font,/DM Sans/i);
         checks.push({size,name,...report});
         console.log('PASS',size,name,JSON.stringify(report));
