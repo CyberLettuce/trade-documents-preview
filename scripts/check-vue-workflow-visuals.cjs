@@ -30,7 +30,7 @@ const server=http.createServer((req,res)=>{
       const capture=async (name,selector)=>{
         await page.locator(selector).first().waitFor();
         await page.evaluate(()=>document.fonts.ready);
-        await page.evaluate(()=>window.scrollTo(0,0));
+        if(name!=='exporter-next-step')await page.evaluate(()=>window.scrollTo(0,0));
         await page.mouse.move(0,0);
         const report=await page.evaluate(()=>{
           const clipped=[...document.querySelectorAll('.dashboard-draft-action,.queue-action,.application-reference-link')].filter(e=>e.getClientRects().length&&e.scrollWidth>e.clientWidth+2).map(e=>[e.innerText,e.clientWidth,e.scrollWidth]);
@@ -83,6 +83,11 @@ const server=http.createServer((req,res)=>{
         assert.match(await next.innerText(),/Complete Supporting Evidence/);
         await next.click();
         await page.waitForSelector('.editor-fields[data-step="evidence"]');
+        await page.waitForFunction(()=>{
+          const heading=document.getElementById('editor-step-title');
+          const box=heading?.getBoundingClientRect();
+          return heading===document.activeElement&&box.top>=0&&box.bottom<innerHeight-100;
+        });
         await capture('exporter-next-step','.editor-fields[data-step="evidence"]');
         assert.deepEqual(errors,[]);
       }catch(error){
