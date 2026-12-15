@@ -296,22 +296,38 @@
   flex-wrap: wrap;
   justify-content: center;
 }
-#main .chamber-application-table .queue-action {
-  min-inline-size: 48px;
+#main .chamber-dashboard + .metrics {
+  margin-block-start: 24px;
+}
+/* The shared table density rules give icon actions a fixed width. */
+html body #main .chamber-application-table .row-actions > .queue-action {
+  width: auto !important;
+  min-width: 50px !important;
 }
 @media (max-width: 760px) {
   #main {
     --portal-task-size: .8125rem;
     --portal-heading-size: 1.125rem;
   }
-  #main .application-table .badge {
-    overflow-wrap: anywhere;
+  #main .application-table .status-col .badge {
+    padding-inline: 4px;
+    overflow-wrap: normal;
+  }
+  #main .application-table .status-col .status-icon {
+    display: none;
+  }
+  html body #main .chamber-application-table .row-actions {
+    flex-direction: column !important;
   }
   #main .chamber-application-table .actions-col {
     width: 63px;
   }
 }
 @media (max-width: 480px) {
+  #main .chamber-dashboard-actions {
+    flex-basis: 100%;
+    justify-content: start;
+  }
   #main .dashboard-grid .chamber-work-item {
     grid-template-columns: minmax(0,1fr) auto;
   }
