@@ -59,10 +59,10 @@ const server=http.createServer((req,res)=>{
         await rowAction.click();
         await capture('chamber-review','.pack-summary-bar');
         const reviewUrl=page.url();
-        const {accountId,company}=await page.evaluate(()=>{
+        const {accountId,company}=await page.evaluate(async()=>{
           const key='trade-documents-vue-comparison-v1';
           const state=JSON.parse(localStorage.getItem(key));
-          const workspace=JSON.parse(localStorage.getItem(key+'-workspace'));
+          const {ws:workspace,saveWorkspace}=await import('/vue/workspace.js?v=2026-11-24-dashboard-image-r1');
           const id=location.hash.split('/').at(-1);
           const record=state.records.find(row=>row.id===id);
           const account=workspace.accounts.find(row=>row.name===record.exporter);
@@ -71,7 +71,7 @@ const server=http.createServer((req,res)=>{
           workspace.saved.clients.push({id:clientId,accountId:account.id,name:'Sample linked client',autoEUR1:true,autoCOO:false,autoLegalised:true});
           record.clientId=clientId;
           localStorage.setItem(key,JSON.stringify(state));
-          localStorage.setItem(key+'-workspace',JSON.stringify(workspace));
+          saveWorkspace();
           return {accountId:account.id,company:account.name};
         });
         await page.reload();
