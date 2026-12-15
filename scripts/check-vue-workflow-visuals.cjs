@@ -59,11 +59,13 @@ const server=http.createServer((req,res)=>{
         await rowAction.click();
         await capture('chamber-review','.pack-summary-bar');
         const reviewUrl=page.url();
-        const {accountId,company}=await page.evaluate(async()=>{
+        const recordId=new URL(reviewUrl).hash.split('/').at(-1);
+        await page.goto(base+'chamber/dashboard');
+        await page.locator('.chamber-work-item').first().waitFor();
+        const {accountId,company}=await page.evaluate(async id=>{
           const key='trade-documents-vue-comparison-v1';
           const state=JSON.parse(localStorage.getItem(key));
           const {ws:workspace,saveWorkspace}=await import('/vue/workspace.js?v=2026-11-24-dashboard-image-r1');
-          const id=location.hash.split('/').at(-1);
           const record=state.records.find(row=>row.id===id);
           const account=workspace.accounts.find(row=>row.name===record.exporter);
           if(!account)throw Error('A sample exporter account is required');
@@ -73,8 +75,9 @@ const server=http.createServer((req,res)=>{
           localStorage.setItem(key,JSON.stringify(state));
           saveWorkspace();
           return {accountId:account.id,company:account.name};
-        });
+        },recordId);
         await page.reload();
+        await page.goto(reviewUrl);
         const accountDialog=page.getByRole('dialog',{name:'Exporter details'});
         await page.getByRole('button',{name:'View exporter details',exact:true}).click();
         await accountDialog.waitFor();
