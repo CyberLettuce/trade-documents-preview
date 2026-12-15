@@ -1,4 +1,4 @@
-import {portalWords} from './portal-words.js?v=2026-12-15-portal2';
+import {portalWords} from './portal-words.js?v=2026-12-15-portal3';
 import {loadLocale} from '../assets/locale-loader.js?v=2026-11-24-danish-density-r1';
 import {languageLoadFailure,languageLoadSuccess} from '../assets/language-load-status.js?v=2026-11-20-acceptance-r1';
 import {ref,computed,nextTick,onMounted,onUnmounted,watch} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';

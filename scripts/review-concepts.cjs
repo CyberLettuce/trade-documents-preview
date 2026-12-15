@@ -69,6 +69,81 @@ async function trace(engine, browser, width, url) {
  }catch(e){check.error=e.message;await shot('error')}
  await page.close();
 }
+async function verifyPreview(browser,url){
+ const p=await browser.newPage({viewport:{width:1366,height:768},locale:'en-GB'});
+ p.setDefaultTimeout(4500);
+ const errors=[];
+ p.on('pageerror',err=>errors.push(err.message));
+ const L=s=>p.locator(s);
+ const click=async s=>L(s).first().click();
+ const check=async (title,action)=>{
+  try{await action();proof.push({task:title,passed:true})}
+  catch(err){proof.push({task:title,error:err.message});await p.screenshot({path:path.join(out,'failed-'+title+'.png')})}
+ };
+ await check('queue',async()=>{
+  await p.goto(url+'chamber/applications');await L('.queue-shortcuts').waitFor();
+  for(const [label,count] of [['Priority',2],['Awaiting payment',2],['Unassigned',6],['All pending',7]]){
+   await L('.queue-shortcuts button').filter({hasText:label}).click();
+   assert.equal(await L('.application-table tbody tr').count(),count);
+  }
+  for(const width of [760,768,800,820,1024,1280,1366,1920]){
+   await p.setViewportSize({width,height:900});
+   for(const dock of [1,2]){
+    if(width>760)await click('.sidebar-collapse-toggle');
+    await p.waitForTimeout(120);
+    proof.push(await p.evaluate(({width,dock})=>({test:'width',width,dock,overflow:document.documentElement.scrollWidth>innerWidth+1,clip:[...document.querySelectorAll('table th,table td,table button')].filter(e=>e.clientWidth&&e.clientWidth+3<e.scrollWidth).map(e=>e.innerText).slice(0,4)}),{width,dock}));
+   }
+  }
+  await p.setViewportSize({width:768,height:1024});
+  await click('.compact-actions button[aria-haspopup=menu]');
+  await L('.context-menu').getByText('Print',{exact:true}).click();
+  await L('dialog[open] .document-preview-component').waitFor();await p.keyboard.press('Escape');
+  await p.setViewportSize({width:1366,height:768});
+  await p.goto(url+'chamber/applications/sample-3');await L('.pack-summary-bar').waitFor();
+  assert.equal(await p.getByRole('button',{name:'Approve',exact:true}).count(),0);
+ });
+ await check('editor',async()=>{
+  await p.goto(url+'exporter/applications/sample-draft-20261117-coo');
+  await L('select.paper-field-picker').waitFor();
+  const picker=L('.paper-field-picker');const names=await picker.locator('option').allTextContents();
+  assert.equal(names.length-1,await L('.paper-space button.certificate-box-target').count());
+  const index=names.findIndex(label=>/Marks|[Gg]oods/.test(label));assert(index>0);
+  await picker.focus();assert(await picker.evaluate(el=>el===document.activeElement));await picker.selectOption({index});await L('.editor-fields[data-step=goods]').waitFor();
+  await p.setViewportSize({width:390,height:844});await click('.csv-toggle');
+  assert(await L('.csv-buttons').getByText('CSV template').isVisible());
+  await click('.mobile-step-picker');await click('.outline-child[data-step=consignee]');
+  await L('.editor-fields[data-step=consignee]').waitFor();
+  await p.setViewportSize({width:1366,height:768});
+ });
+ await check('rejected',async()=>{
+  await p.goto(url+'exporter/dashboard');await click('.rejection-followup button');await L('.application-reference-link').first().waitFor();
+  assert.equal(await L('.application-reference-link').count(),4);
+  await click('.application-reference-link');await L('.rejection-reason').waitFor();
+  await p.getByRole('button',{name:'Copy to new application'}).click();
+  await L('.editor-fields').waitFor();
+ });
+ await check('reports',async()=>{
+  await p.goto(url+'chamber/reports/overview');await L('.results-jump').waitFor();
+  await L('.vue-donut-legend button').filter({hasText:'Approved'}).first().click();
+  await click('.results-jump');
+  assert.equal(await L('#report-results tbody tr').count(),5);
+  assert(await L('#report-results').evaluate(e=>e===document.activeElement));
+  await p.setViewportSize({width:390,height:844});
+  await p.goto(url+'chamber/reports/users');await click('.performance-summaries summary');
+  await click('.performance-summaries details[open] button');
+  await L('dialog[open]').waitFor();await p.keyboard.press('Escape');
+ });
+ await check('announcements',async()=>{
+  await p.goto(url+'chamber/setup/content');await L('.content-preview-controls').waitFor();
+  await L('.content-preview-controls select').first().selectOption('nl');
+  await L('.content-editor input[dir=auto]').first().fill('Voorbeeld');
+  await p.getByRole('button',{name:'Preview',exact:true}).first().click();
+  await L('.content-grid').getByText('Voorbeeld').first().waitFor();
+  await L('.content-preview-controls select').last().selectOption('announcements');
+  assert(await L('.content-grid').getByText('Voorbeeld').first().isVisible());
+ });
+ proof.push({test:'previewErrors',errors});await p.close()
+}
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const url='http://127.0.0.1:'+server.address().port+'/vue/#/';
@@ -77,6 +152,7 @@ async function trace(engine, browser, width, url) {
  const browser=await require('playwright')[engine].launch();for(const width of [1366,390])await trace(engine,browser,width,url);
  
  if(engine==='chromium'){
+  await verifyPreview(browser,url);
   const p=await browser.newPage({viewport:{width:1280,height:720}});
   await p.goto(url+'chamber/applications');
   await p.locator('.application-table').waitFor();

@@ -1,14 +1,14 @@
-import {visibleContent} from './interface-model.js?v=2026-12-15-portal2';
+import {visibleContent} from './interface-model.js?v=2026-12-15-portal3';
 import {prepareDashboardImage,dashboardImageIsValid,dashboardImageHint,featuredDashboardImage,featureDashboardImage,featureDashboardImageLabel,dashboardImageSizes,dashboardImageSize} from '../assets/dashboard-image.js?v=2026-11-24-dashboard-image-size-r1';
 import {FeaturedDashboardImage} from './dashboard-image.js?v=2026-11-24-dashboard-image-size-r1';
-import {LANGUAGES} from './language.js?v=2026-12-15-portal2';
-import {useColumnSort} from './chamber-sort.js?v=2026-12-15-portal2';
+import {LANGUAGES} from './language.js?v=2026-12-15-portal3';
+import {useColumnSort} from './chamber-sort.js?v=2026-12-15-portal3';
 import {sortableDate} from '../assets/chamber-column-sort.js?v=2026-11-20-chamber-tables-r1';
 import {ProfilePage} from './profile.js?v=2026-11-24-dashboard-image-r1';
 import {ref,computed,watch} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {saveWorkspace,ws,useApp,activeAccount,activeUser,admin,audit,safeLink,formatDate,download} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {clone,configurationGroups,STORED_TYPES,SETUP_TYPES,csvText,now,uid} from './workspace-model.js?v=2026-11-20-acceptance-r1';
-import {RecordManager} from './records.js?v=2026-12-15-portal2';
+import {RecordManager} from './records.js?v=2026-12-15-portal3';
 export const ContentManager={
   components:{FeaturedDashboardImage},
   setup(){

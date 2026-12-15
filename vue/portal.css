@@ -184,5 +184,22 @@
   html body #main .queue-table-container table.chamber-application-table td.actions-col .icon-button {width:28px!important;min-width:28px!important;min-height:32px!important;padding:2px!important}
   html body #main .queue-table-container table.chamber-application-table td.actions-col button.queue-action {padding:1px 3px!important;min-width:0!important;white-space:normal;overflow-wrap:anywhere}
   html body #main .queue-table-container table.chamber-application-table td.actions-col .row-actions:has(>button:nth-child(4)) {flex-wrap:wrap!important}
-  html body #main .queue-table-container table.pending-table td.status-col .status-stack {align-items:flex-start!important;justify-content:start!important}
 }
+
+html body #main .queue-table-container table.pending-table td.status-col .status-stack {align-items:flex-start!important;justify-content:start!important}
+@container queue (max-width:330px) {
+  #main .queue-table-container table.application-table tr th.reference-col {width:26%!important}
+  #main .queue-table-container table.application-table:not(.pending-table) tr th.status-col {width:80px!important}
+  #main .queue-table-container table.application-table tr th.actions-col {width:50px!important}
+  html body #main .queue-table-container table.application-table tr > :is(th,td) {padding-inline:2px!important}
+}
+@media screen and (min-width: 941px) and (pointer: fine) {
+  @container (min-width:500px) and (max-width:589px) {
+    #main .vue-document-chooser .document-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #main .vue-document-card {--choice-control-size:30px}
+    #main .vue-document-chooser .document-choices .vue-document-select {gap:8px;padding-inline:9px 7px}
+  }
+}
+#main .vue-document-card.is-unavailable:not(.is-selected) .document-choice-copy {color:var(--muted)}
+#main .mobile-step-picker {font-size:.875rem!important}
+
