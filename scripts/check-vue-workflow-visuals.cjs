@@ -54,7 +54,7 @@ const server=http.createServer((req,res)=>{
         assert.match((await chamberAction.innerText()).trim(),/^(Review|View)$/);
         await page.getByRole('button',{name:/^View all pending|^View pending queue/}).click();
         await capture('chamber-queue','.chamber-application-table tbody tr');
-        const rowAction=page.locator('.chamber-application-table tbody .queue-action').filter({hasText:'Review'}).first();
+        const rowAction=page.locator('.chamber-application-table tbody :is(.queue-action,.compact-row-action):visible').filter({hasText:'Review'}).first();
         assert(await rowAction.isVisible(),'Review label should be visible in the queue');
         await rowAction.click();
         await capture('chamber-review','.pack-summary-bar');
@@ -196,3 +196,4 @@ const server=http.createServer((req,res)=>{
   }
   assert.deepEqual(failures,[]);
 })().catch(error=>{console.error(error);process.exitCode=1;});
+

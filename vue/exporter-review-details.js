@@ -1,5 +1,5 @@
 import {computed,nextTick,ref} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
-import {pendingExporterDetails} from './interface-model.js?v=2026-12-15-exporter-details';
+import {pendingExporterDetails} from './interface-model.js?v=2026-12-15-portal1';
 import {ws,useApp,formatDate,saveWorkspace} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {inChamber} from './workspace-tools.js?v=2026-11-24-dashboard-image-r1';
 
@@ -44,8 +44,8 @@ export const ExporterNotes={
       <label for="exporter-internal-notes">Internal notes</label>
       <button v-if="draft===null" type="button" ref="editButton" class="text-button" @click="edit"><Icon name="review"/>Edit</button>
     </div>
-    <textarea v-if="draft===null" id="exporter-internal-notes" readonly :value="saved" rows="3" translate="no" placeholder="No internal notes yet." aria-describedby="exporter-notes-hint"></textarea>
-    <textarea v-else id="exporter-internal-notes" ref="field" v-model="draft" rows="4" translate="no" aria-describedby="exporter-notes-hint"></textarea>
+    <textarea v-if="draft===null" id="exporter-internal-notes" readonly :value="saved" rows="3" dir="auto" placeholder="No internal notes yet." aria-describedby="exporter-notes-hint"></textarea>
+    <textarea v-else id="exporter-internal-notes" ref="field" v-model="draft" dir="auto" rows="4" translate="no" aria-describedby="exporter-notes-hint"></textarea>
     <small id="exporter-notes-hint">Saved on this exporter account for Chamber staff in this browser.</small>
     <p v-if="error" class="error" role="alert">{{error}}</p>
     <div v-if="draft!==null" class="dialog-actions">
@@ -80,7 +80,7 @@ export const ExporterDetailsDialog={
     <dl class="pending-exporter-facts">
       <div v-for="[label,value,href] in facts" :key="label">
         <dt>{{label}}</dt>
-        <dd translate="no"><a v-if="href" :href="href">{{value}}</a><span v-else>{{value}}</span></dd>
+        <dd translate="no"><a v-if="href" dir="ltr" :href="href">{{value}}</a><span v-else>{{value}}</span></dd>
       </div>
     </dl>
     <section v-if="details.account" class="pending-exporter-acceptance">

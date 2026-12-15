@@ -1,0 +1,173 @@
+.preview-short-label{display:none}
+@media(max-width:520px){.preview-wide-label{display:none}.preview-short-label{display:inline}}
+/* The work area determines when a queue needs fewer columns. */
+#main .queue-table-container {container: queue / inline-size; min-width:0}
+#main .claims-card {container: claims / inline-size}
+#main .queue-shortcuts {display:flex;gap:8px;flex-wrap:wrap;margin-block:0 14px}
+#main .queue-shortcuts button {display:flex;gap:8px;align-items:center;padding:6px 10px;min-height:36px;font-size:.8125rem}
+#main .queue-shortcuts button[aria-pressed=true], #main .mobile-step-picker {
+  background:var(--tint);color:var(--brand);border:1px solid var(--brand)
+}
+.queue-shortcuts strong {font-variant-numeric:tabular-nums}
+#main .rejection-followup, #main .rejection-reason {
+  padding:12px 15px;margin:12px 0 4px;border-radius:6px;color:var(--danger);
+  background:color-mix(in srgb,var(--danger) 7%,var(--surface))
+}
+#main .rejection-followup {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#main .rejection-followup small {display:block;color:var(--text);margin-top:3px}
+#main .rejection-reason {white-space:pre-line;overflow-wrap:anywhere}
+#main .dashboard-grid .exporter-work-item {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#main .exporter-work-item .dashboard-draft-action {font-size:.875rem;text-align:start;min-height:36px}
+#main .application-table .queue-exporter-details {color:var(--text);font-weight:600;font-size:.875rem;display:block}
+#main .application-table .queue-exporter-details:hover {text-decoration:underline;color:var(--brand)}
+#main .application-table .application-reference-link {display:block;max-width:100%;text-align:start}
+#main table.application-table :is(.reference-col,.document-col) {text-align:start!important}
+#main table.application-table tr th.reference-col {width:22%!important}
+#main table.application-table tr th.document-col {width:17%!important}
+#main table.application-table tr th.status-col {width:14%!important}
+#main table.chamber-application-table tr th.actions-col {width:138px!important}
+#main table.pending-table tr th.actions-col {width:134px!important}
+#main table.pending-table .status-col {text-align:start!important}
+#main table.pending-table .status-stack {align-items:flex-start;justify-content:start}
+#main table.pending-table td.status-col small {display:block}
+#main .application-table .row-actions {flex-wrap:wrap!important}
+#main table:is(.application-table,.claims-table) th .column-sort-button {
+  display:inline-flex!important;align-items:center;justify-content:inherit;flex-wrap:wrap;
+  gap:2px 4px!important;max-width:100%;height:auto!important;white-space:normal;
+}
+#main table th .column-sort-button>span:first-child {overflow-wrap:anywhere;hyphens:auto}
+#main table td :is(.compact-owner,.stacked-contact,.short-manage),#main .compact-actions,
+#main .section-picker,#main .mobile-step-picker,#main .csv-toggle,#main .performance-summaries {display:none!important}
+#main .claims-table progress {max-width:100%!important;width:100%!important}
+.context-menu {max-height:calc(100dvh - 16px);overflow-y:auto}
+@media screen {
+  @container queue (max-width: 975px) {
+    #main .queue-table-container table.application-table tr>:is(.secondary-col,.selection) {display:none!important}
+    #main .queue-table-container table.application-table tr th.reference-col {width:34%!important}
+    #main .queue-table-container table.application-table tr th.document-col {width:auto!important}
+    #main .queue-table-container table.application-table tr th.status-col {width:22%!important}
+    #main .queue-table-container table.application-table tr th.actions-col {width:114px!important}
+    html body #main .queue-table-container table.application-table tr > :is(th,td) {padding:8px 6px!important}
+    #main .queue-table-container table.application-table .actions-col :is(.row-actions,.carnet-row-actions) {display:none!important}
+    #main .queue-table-container table.application-table .compact-actions {display:flex!important;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+    #main .queue-table-container table.application-table td .compact-actions button {min-width:32px!important;min-height:36px;padding-inline:4px;white-space:normal;overflow-wrap:anywhere}
+    #main .application-table td .compact-owner {display:block!important}
+    #main .queue-table-container .application-table .reference-full {white-space:normal;overflow-wrap:anywhere}
+    #main .queue-table-container table.application-table td .badge {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  }
+  @container queue (max-width: 500px) {
+    #main .queue-table-container table.application-table tr th.reference-col {width:31%!important}
+    #main .queue-table-container table.application-table tr th.status-col {width:23%!important}
+    #main .queue-table-container table.application-table tr th.actions-col {width:60px!important}
+    html body #main .queue-table-container table.application-table tr > :is(th,td) {padding:7px 3px!important;overflow-wrap:anywhere}
+    #main .queue-table-container table.application-table .compact-actions {flex-direction:column}
+    #main .queue-table-container table.application-table td .compact-actions button {padding-inline:0;font-size:.75rem;width:100%;min-height:32px}
+    #main .queue-table-container table.application-table td :is(button.queue-exporter-details,.queue-payment-notice){font-size:.75rem}
+    #main .queue-table-container table.application-table th .column-sort-button {padding-inline:0}
+  }
+  @container claims (max-width: 880px) {
+    #main .claims-table tr>:is(.claim-country,.claim-carnet,.claim-deadline) {display:none!important}
+    #main .claims-table th.claim-ref {width:26%!important}
+    #main .claims-table th.claim-processing {width:20%!important}
+    #main .claims-table th.claim-next {width:auto!important}
+    #main .claims-table th.claim-owner {width:16%!important}
+    #main .claims-table th.claim-actions {width:13%!important}
+    #main .claims-table tr>:is(th,td) {overflow-wrap:anywhere}
+  }
+  @container claims (max-width: 550px) {
+    #main .claims-table tr>:is(.claim-processing,.claim-owner) {display:none!important}
+    #main .claims-table th.claim-ref {width:46%!important}
+    #main .claims-table th.claim-actions {width:44px!important}
+    #main .claims-table td .claim-mobile-progress {display:block!important}
+  }
+}
+/* A medium screen keeps the same dock and saved desktop preferences. */
+@media screen and (min-width:761px) and (max-width:800px) {
+  #workspace-sidebar .sidebar-collapse-toggle {display:inline-flex!important;margin:auto}
+  html[data-sidebar-collapsed=true] #workspace-sidebar {width:80px;min-width:80px;overflow:auto;padding-inline:8px}
+  html[data-sidebar-collapsed=true] #app>main {margin-inline-start:80px!important}
+  html[data-sidebar-collapsed=true] #app :is(.review-actions,.editor-action-bar) {inset-inline-start:80px!important}
+  html[data-sidebar-collapsed=true] #workspace-sidebar :is(.sidebar-heading>.brand,.sidebar-nav-label,.count,.nav-chevron,.identity>span:not(.avatar),.identity>svg,.quick-access-heading>small,.quick-access-edit>span:not(.icon)) {display:none!important}
+  html[data-sidebar-collapsed=true] #workspace-sidebar :is(nav button,.identity,.quick-access-heading) {justify-content:center;min-width:0;padding-inline:4px}
+  html[data-sidebar-collapsed=true] #workspace-sidebar .dock {grid-template-columns:1fr!important;gap:2px;justify-items:center;overflow:visible;max-height:none}
+  html[data-sidebar-collapsed=true] #workspace-sidebar .sidebar-bottom {padding-inline:0;margin-top:auto}
+}
+@media screen and (max-width:760px){
+  #main .section-picker {display:flex!important;flex-direction:column;gap:4px;margin-bottom:14px}
+  #main .section-picker+.section-tabs {display:none!important}
+  #main .queue-shortcuts {gap:6px}
+  #main .queue-shortcuts button {font-size:.75rem;min-height:34px;padding:5px 8px}
+  #main table.account-table tr>:nth-child(2),#main table.account-table tr>:nth-child(3),#main table.account-table td .wide-manage {display:none!important}
+  #main table.account-table td .stacked-contact,#main table.account-table td .short-manage {display:block!important;overflow-wrap:anywhere}
+  #main table.account-table tr>:nth-child(4) {display:table-cell!important;width:23%!important}
+  #main table.account-table tr>:first-child {width:auto!important;overflow-wrap:anywhere}
+  #main table.account-table tr>:last-child {width:76px!important}
+  #main table.account-table td:last-child button {padding-inline:4px;min-width:0;font-size:.75rem;white-space:normal}
+  #main table.account-table td .badge {white-space:normal;max-width:100%;overflow-wrap:anywhere}
+}
+
+/* Retain the document's ink independently of the application theme. */
+#main .native-paper .document-paper .carnet-general-list table thead tr th,
+#main .native-paper .carnet-general-list th {color:#192619!important}
+#main .paper-field-picker {max-width:min(100%,170px);width:auto;min-height:33px;padding:4px 7px;font-size:.8125rem}
+#main .document-preview-component .document-page-name:has(.paper-field-picker) {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding-block:4px}
+#main #editor-step-title {scroll-margin-top:16px}
+#main .editor-review-values {gap:12px 20px}
+#main .editor-review-values dt {margin-bottom:2px}
+#main .editor-review-section {padding-block:14px}
+#main .pay-total {font-variant-numeric:tabular-nums;white-space:normal}
+#main .results-jump {display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.8125rem;padding:0;min-height:32px}
+#main .results-jump strong {color:var(--text);margin-inline-end:5px}
+#main #report-results {scroll-margin:16px}
+#main .content-preview-controls {margin-bottom:16px}
+#main .performance-summaries details {padding-block:12px;border-top:1px solid var(--line)}
+#main .performance-summaries summary {min-height:32px;cursor:pointer;overflow-wrap:anywhere}
+#main .performance-summaries dl {display:grid;grid-template-columns:1fr auto;gap:6px}
+#main .performance-summaries dd {margin:0;text-align:end}
+#main .pending-exporter-facts a, #main a[href^="tel:"], #main a[href^="mailto:"] {direction:ltr;unicode-bidi:isolate}
+@media screen and (max-width:1060px){
+  #main .performance-wide {display:none!important}
+  #main .performance-summaries {display:block!important}
+}
+@media screen and (max-width:1300px){
+  #main .full-editor {grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:12px}
+  #main .full-editor.without-preview {grid-template-columns:minmax(0,1fr)}
+  #main .full-editor .editor-outline {grid-column:1/-1;position:static;max-height:none;margin:0;padding:0}
+  #main .full-editor .editor-preview {grid-column:2}
+  #main .mobile-step-picker {width:100%;display:flex!important;justify-content:flex-start;align-items:center;gap:10px;min-height:40px}
+  #main .mobile-step-picker>span {margin-inline-start:auto}
+  #main .mobile-step-picker[aria-expanded=true] svg,.csv-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+  #main #application-steps:not(.steps-open) {display:none}
+  #main .editor-fields .editor-step-heading h2 {font-size:1.125rem}
+  #main .goods-editor .record-toolbar {gap:8px}
+  #main .goods-editor .csv-toggle {display:inline-flex!important}
+  #main .goods-editor .csv-buttons:not(.csv-open) {display:none!important}
+}
+@media screen and (min-width:1301px) and (max-width:1570px){
+  #main .full-editor:not(.without-preview):has(.editor-fields[data-step=setup]) {
+    grid-template-columns:185px minmax(0,1.5fr) minmax(285px,.85fr)
+  }
+}
+@media screen and (max-width:940px){
+  #main .full-editor {display:flex;flex-direction:column;align-items:stretch}
+  #main .full-editor>* {width:100%;min-width:0}
+  #main .editor-fields .card-heading {flex-wrap:wrap}
+  #main .editor-preview {position:static;max-height:none}
+  #main .editor-fields .goods-editor textarea {min-height:64px}
+  #main .editor-top .button-row button {padding-inline:7px;font-size:.8125rem;min-height:38px}
+  #main .full-editor:has(.editor-fields[data-step=payment]) {padding-bottom:10rem}
+  #main .editor-action-bar:has(.pay-total) {display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+  #main .editor-action-bar .pay-total {order:-1;flex:1 0 100%;font-size:.875rem;text-align:end}
+}
+@media screen and (max-width:520px){
+  #main .rejection-followup {display:block}
+  #main .rejection-followup button {margin-top:6px}
+  #main .dashboard-grid .exporter-work-item {align-items:flex-start;flex-direction:column;gap:3px}
+  #main .editor-top .button-row {gap:5px}
+  #main .editor-top .button-row button {font-size:.75rem}
+  #main .editor-fields {padding:12px}
+  #main .editor-action-bar .button-row {flex-wrap:wrap;gap:6px}
+}
+@media print {
+  .paper-field-picker,.queue-shortcuts,.section-picker,.mobile-step-picker,.compact-actions,.csv-toggle {display:none!important}
+}
