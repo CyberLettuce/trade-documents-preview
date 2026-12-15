@@ -1,5 +1,5 @@
 import {computed,nextTick,ref} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
-import {pendingExporterDetails} from './interface-model.js?v=2026-12-15-portal1';
+import {pendingExporterDetails} from './interface-model.js?v=2026-12-15-portal2';
 import {ws,useApp,formatDate,saveWorkspace} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {inChamber} from './workspace-tools.js?v=2026-11-24-dashboard-image-r1';
 

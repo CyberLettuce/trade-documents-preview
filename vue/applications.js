@@ -1,12 +1,12 @@
-import {ExporterDetailsDialog} from './exporter-review-details.js?v=2026-12-15-portal1';
-import {chamberQueueAction} from './interface-model.js?v=2026-12-15-portal1';
+import {ExporterDetailsDialog} from './exporter-review-details.js?v=2026-12-15-portal2';
+import {chamberQueueAction} from './interface-model.js?v=2026-12-15-portal2';
 import {shortApplicationReference} from "../assets/review-site-layout.js?v=2026-11-23-site-review-r1";
-import {useColumnSort} from './chamber-sort.js?v=2026-12-15-portal1';
+import {useColumnSort} from './chamber-sort.js?v=2026-12-15-portal2';
 import {sortableDate} from '../assets/chamber-column-sort.js?v=2026-11-20-chamber-tables-r1';
-const DocumentPreview=defineAsyncComponent(()=>import('./documents.js?v=2026-12-15-portal1').then(module=>module.DocumentPreview));
+const DocumentPreview=defineAsyncComponent(()=>import('./documents.js?v=2026-12-15-portal2').then(module=>module.DocumentPreview));
 const CarnetDialog=defineAsyncComponent(()=>import('./carnet-dialog.js?v=2026-11-20-acceptance-r1').then(module=>module.CarnetDialog));
 import {completedCarnet,carnetActions,clearCarnetAccess} from './assets/carnet-actions-model1.js?v=2026-11-20-acceptance-r1';
-import {cleanDraftData,queueMatches} from './parity-model.js?v=2026-12-15-portal1';
+import {cleanDraftData,queueMatches} from './parity-model.js?v=2026-12-15-portal2';
 import {ref,computed,nextTick,onMounted,watch,toRef,defineAsyncComponent} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {ws,useApp,download,formatDate,audit} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {clone,uid,now,csvText,documentTypes} from './workspace-model.js?v=2026-11-20-acceptance-r1';

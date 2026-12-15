@@ -171,3 +171,18 @@
 @media print {
   .paper-field-picker,.queue-shortcuts,.section-picker,.mobile-step-picker,.compact-actions,.csv-toggle {display:none!important}
 }
+
+/* Use a predictable footprint for actions and single-word status labels. */
+@container queue (max-width:500px){
+  #main .queue-table-container table.application-table:not(.pending-table) tr th.status-col {width:86px!important}
+  #main .queue-table-container table.application-table tr th.actions-col {width:54px!important}
+  #main .queue-table-container table.application-table td.status-col .badge {font-size:.75rem!important;padding:3px!important;line-height:1.35!important;hyphens:auto}
+}
+@container queue (min-width:976px) {
+  #main .queue-table-container table.chamber-application-table tr th.actions-col {width:155px!important}
+  html body #main .queue-table-container table.chamber-application-table td.actions-col .row-actions {gap:2px!important;flex-wrap:nowrap!important}
+  html body #main .queue-table-container table.chamber-application-table td.actions-col .icon-button {width:28px!important;min-width:28px!important;min-height:32px!important;padding:2px!important}
+  html body #main .queue-table-container table.chamber-application-table td.actions-col button.queue-action {padding:1px 3px!important;min-width:0!important;white-space:normal;overflow-wrap:anywhere}
+  html body #main .queue-table-container table.chamber-application-table td.actions-col .row-actions:has(>button:nth-child(4)) {flex-wrap:wrap!important}
+  html body #main .queue-table-container table.pending-table td.status-col .status-stack {align-items:flex-start!important;justify-content:start!important}
+}
