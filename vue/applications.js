@@ -1,4 +1,4 @@
-import {ExporterDetailsDialog} from './exporter-review-details.js?v=2026-12-15-exporter-details';
+import {ExporterDetailsDialog} from './exporter-review-details.js?v=2026-12-15-readonly-notes';
 import {chamberQueueAction} from './interface-model.js?v=2026-12-15-workflows';
 import {shortApplicationReference} from "../assets/review-site-layout.js?v=2026-11-23-site-review-r1";
 import {useColumnSort} from './chamber-sort.js?v=2026-11-20-chamber-tables-r1';

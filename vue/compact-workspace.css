@@ -370,6 +370,29 @@ html body #main .chamber-application-table .row-actions > .queue-action {
 .pending-exporter-acceptance h3 {
   font-size: 1rem;
 }
+.exporter-notes-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-block-size: 40px;
+  margin-block-end: 4px;
+}
+.exporter-notes-heading label {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.exporter-notes textarea[readonly] {
+  background: var(--sidebar);
+  color: var(--text);
+  border-color: var(--line);
+}
+.exporter-notes .dialog-actions {
+  flex-wrap: wrap;
+  margin-block-start: 12px;
+}
 #main .application-table .queue-exporter-details {
   min-block-size: 24px;
   max-inline-size: 100%;

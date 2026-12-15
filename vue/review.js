@@ -1,4 +1,4 @@
-import {ExporterDetailsDialog} from './exporter-review-details.js?v=2026-12-15-exporter-details';
+import {ExporterDetailsDialog} from './exporter-review-details.js?v=2026-12-15-readonly-notes';
 import {SECURITY_FILES_TITLE,securityFiles} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
 import {reviewPhoneQuery,reviewViewportChanged} from "../assets/review-site-layout.js?v=2026-11-23-site-review-r1";
 import {UK_CERTIFICATE,UK_EVIDENCE_OPTIONS} from './uk-certificate-fields.js?v=2026-12-09-uk-certificate';
@@ -7,7 +7,7 @@ import {certificateTypes,ensureCertificateNumber} from '../assets/certificate-nu
 import {fieldHelp} from '../assets/field-help.js?v=2026-11-20-certificate-review-r1';
 import {installReviewMagnifier} from '../assets/review-magnifier.js?v=2026-11-20-pending-review-r1';
 import {readPreference,savePreference} from '../assets/review-preferences.js?v=2026-11-20-pending-review-r1';
-import {copiedDraft} from './applications.js?v=2026-12-15-exporter-details';
+import {copiedDraft} from './applications.js?v=2026-12-15-readonly-notes';
 import {eligiblePrintActions,changePrintAccess,printActions} from './approved-actions.js?v=2026-11-20-certificate-review-r1';
 import {h,ref,computed,watch,onMounted,onUnmounted} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {ws,useApp,audit,formatDate,money,download} from './workspace.js?v=2026-11-24-dashboard-image-r1';
