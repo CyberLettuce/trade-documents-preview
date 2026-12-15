@@ -46,10 +46,17 @@ async function trace(engine, browser, width, url) {
   await page.goto(url+'chamber/applications/sample-0');
   await page.locator('.pack-summary-back').waitFor();
   if(width>800)await page.getByRole('button',{name:'Hide application details'}).click();
+  if(width===390)await page.getByRole('button',{name:'Application details',exact:true}).click();
   await page.getByRole('button',{name:'Approve',exact:true}).click();
   await page.waitForTimeout(350);
   check.approval=await page.evaluate(()=>({focused:document.activeElement.id||document.activeElement.innerText.slice(0,45),visible:document.querySelector('#pack-details-panel')?.getClientRects().length,errors:[...document.querySelectorAll('.error,[role="alert"]')].filter(e=>e.getClientRects().length).map(e=>e.innerText.slice(0,150)),status:document.querySelector('.pack-summary-status')?.innerText}));
   await shot('approval');
+  if(width>800){
+   await page.getByRole('button',{name:'Show application details'}).click();
+   await page.waitForTimeout(180);
+   check.revealed=await page.locator('#pack-details-panel').innerText();
+   await shot('reveal');
+  }
   await page.goto(url+'exporter/applications/sample-draft-20261117-coo');await page.locator('.editor-fields').waitFor();
   const advance=page.locator('.editor-action-bar .primary');
   await advance.click();await page.waitForTimeout(220);
@@ -74,7 +81,11 @@ async function design(browser,url,id,width,height,dest,extra){
  await p.goto(url+dest);await p.locator('#main').waitFor();
  await p.evaluate(()=>document.fonts.ready);
  await p.waitForTimeout(400);
- if(width===768)await p.locator('.sidebar-collapse-toggle').click();
+ if(width===768){
+   const rail=fs.readFileSync(path.join(root,'assets/sidebar-collapse.css'),'utf8').replaceAll('801px','761px').replaceAll('800px','760px');
+   await p.addStyleTag({content:rail+'\n#workspace-sidebar .sidebar-collapse-toggle{display:inline-flex!important} html[data-sidebar-collapsed=true] body #main{margin-inline-start:80px!important}'});
+   await p.locator('.sidebar-collapse-toggle').click();
+ }
  await p.mouse.move(0,0);
  await p.evaluate(({id,width})=>{
   const table=document.querySelector('.application-table');
@@ -89,7 +100,7 @@ async function design(browser,url,id,width,height,dest,extra){
         status.innerHTML='';
         if(priority)status.appendChild(priority);
         if(awaiting)status.insertAdjacentHTML('beforeend','<span class="due">Awaiting payment</span>');
-        if(!awaiting&&!priority)status.innerHTML='<span class="low">Paid</span>';
+        if(!awaiting)status.insertAdjacentHTML('beforeend','<span class="low" style="display:block">Paid</span>');
         if(width===768){
           const owner=tr.querySelectorAll('.secondary-col')[2]?.innerText;
           if(owner!=='Unassigned')tr.querySelector('.document-col').insertAdjacentHTML('beforeend','<small>'+owner+'</small>');
@@ -100,6 +111,7 @@ async function design(browser,url,id,width,height,dest,extra){
     }
     if(chamber){
      table.querySelector('th.status-col').innerHTML='Priority / payment';
+     table.querySelector('.reference-col span').innerText='Exporter / reference';
      if(width>800){
        table.querySelector('thead th:nth-child(4) span').innerText='Destination';
        table.querySelector('thead th:nth-child(7) span').innerText='Owner';
@@ -192,6 +204,19 @@ async function design(browser,url,id,width,height,dest,extra){
  const browser=await require('playwright')[engine].launch();
  for(const width of [1366,390])await trace(engine,browser,width,url);
  if(engine==='chromium'){
+  const p=await browser.newPage({viewport:{width:1280,height:720}});
+  await p.goto(url+'chamber/applications');
+  await p.locator('.application-table').waitFor();
+  for(const lang of ['sv','pt','et','da']){
+   await p.evaluate(({key,lang})=>{const ui=JSON.parse(localStorage.getItem(key+'-ui'));ui.language=lang;localStorage.setItem(key+'-ui',JSON.stringify(ui))},{key,lang});
+   for(const r of ['chamber/applications','exporter/dashboard']){
+    await p.goto(url+r);
+    await p.reload();await p.locator('#main').waitFor();await p.waitForTimeout(650);
+    proof.push(await p.evaluate(({lang,r})=>({lang,r,actual:document.documentElement.lang,width:document.documentElement.scrollWidth,text:document.querySelector('#main').innerText.slice(0,230)}),{lang,r}));
+    await p.screenshot({path:path.join(out,'language-'+lang+'-'+r.split('/')[0]+'.png')});
+   }
+  }
+  await p.close();
   for(const data of [['queue',768,1024,'chamber/applications'],['all',768,1024,'exporter/applications'],['claims',768,1024,'chamber/claims'],['home',1366,768,'exporter/dashboard'],['pending',1366,768,'chamber/applications'],['form',390,844,'exporter/applications/sample-draft-20261117-coo','goods'],['night',1366,768,'exporter/applications/sample-draft-20261117-ata','night']])await design(browser,url,...data);
  }
  await browser.close();
