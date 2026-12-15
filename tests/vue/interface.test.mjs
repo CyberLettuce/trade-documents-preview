@@ -3,7 +3,7 @@ import {freshWorkspace} from '../../vue/workspace-model.js';
 import {sampleDocumentDrafts} from '../../vue/sample-drafts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {notificationItems,dashboardQueue,chamberQueueAction} from '../../vue/interface-model.js';
+import {notificationItems,dashboardQueue,chamberQueueAction,pendingExporterDetails} from '../../vue/interface-model.js';
 import {interfaceLocale,formatDate} from '../../vue/workspace.js';
 test('date formatting changes immediately when the interface language changes',()=>{
   for(const language of ['pt','ar','nl','et','sv','en']){interfaceLocale.value=language;assert.equal(formatDate('2026-11-17'),new Intl.DateTimeFormat(language==='en'?'en-GB':language,{day:'2-digit',month:'short',year:'numeric'}).format(new Date('2026-11-17')))}
@@ -44,4 +44,19 @@ test('Exporter draft shortcuts target the first missing application section and 
   record.visited=['review'];
   record.deliveryId='';
   assert.equal(draftNextTask(record,ws).section,'delivery');
+});
+
+test('Pending exporter details resolve only the registered account and its linked client',()=>{
+  const ws=freshWorkspace();
+  const client=ws.saved.clients[0];
+  Object.assign(client,{autoEUR1:true,autoCOO:false,autoLegalised:true});
+  const record={id:'app-1',accountId:client.accountId,clientId:client.id,status:'Pending'};
+  const details=pendingExporterDetails(record,ws);
+  assert.equal(details.account.id,client.accountId);
+  assert.equal(details.client,client);
+  assert.deepEqual(details.autoAccept,['EUR1','Legalised Documents']);
+  assert.equal(pendingExporterDetails({...record,accountId:'account-2'},ws).client,null);
+  assert.equal(pendingExporterDetails({...record,status:'Approved'},ws).account,null);
+  assert.equal(pendingExporterDetails({...record,chamber:'north'},ws).account,null);
+  assert.equal(pendingExporterDetails({...record,id:'sample-2',exporter:ws.accounts[1].name},ws).account,ws.accounts[1]);
 });

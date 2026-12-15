@@ -1,3 +1,5 @@
+import {schemas} from './workspace-model.js?v=2026-11-20-acceptance-r1';
+
 // Shared by the notification drawer and its badge so read/dismiss preferences agree.
 export function notificationItems(records, claims, accounts, preferences, dismissed = [], today = new Date().toISOString().slice(0, 10)) {
   const items = [];
@@ -16,4 +18,22 @@ export function chamberQueueAction(record, officer) {
 // Dashboard totals describe the entire queue, independent of earlier list filters.
 export function dashboardQueue(tab, queueView = 'all') {
   return {tab,queueView,query:'',document:'All',service:'All',owner:'All',conditions:[],pageIndex:1,queueScroll:0};
+}
+
+export function pendingExporterDetails(record, workspace) {
+  const empty={account:null,client:null,autoAccept:[]};
+  if (record.status!=='Pending') return empty;
+  const chamber=record.chamber||'demo';
+  if (!workspace.allChambers&&chamber!==(workspace.activeChamber||'demo')) return empty;
+  const accounts=workspace.accounts.filter(account=>(account.chamber||'demo')===chamber);
+  // Seeded applications predate the account links and carry the sample company name.
+  const account=(/^sample-\d+$/.test(record.id)
+    ? accounts.find(row=>row.name===record.exporter)
+    : accounts.find(row=>row.id===record.accountId))??null;
+  if (!account) return empty;
+  const client=workspace.saved?.clients?.find(row=>row.id===record.clientId&&row.accountId===account.id)??null;
+  const autoAccept=client
+    ? schemas.clients.filter(field=>field.type==='checkbox'&&client[field.key]===true).map(field=>field.label)
+    : [];
+  return {account,client,autoAccept};
 }
