@@ -9,6 +9,10 @@ export function notificationItems(records, claims, accounts, preferences, dismis
   return items.filter(i => !dismissed.includes(i.id));
 }
 
+export function chamberQueueAction(record, officer) {
+  return ['Pending','In Progress'].includes(record.status) && (!record.owner || record.owner===officer) ? 'Review' : 'View';
+}
+
 // Dashboard totals describe the entire queue, independent of earlier list filters.
 export function dashboardQueue(tab, queueView = 'all') {
   return {tab,queueView,query:'',document:'All',service:'All',owner:'All',conditions:[],pageIndex:1,queueScroll:0};
