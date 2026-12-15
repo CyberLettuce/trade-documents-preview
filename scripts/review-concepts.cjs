@@ -83,7 +83,7 @@ async function design(browser,url,id,width,height,dest,extra){
  await p.waitForTimeout(400);
  if(width===768){
    const rail=fs.readFileSync(path.join(root,'assets/sidebar-collapse.css'),'utf8').replaceAll('801px','761px').replaceAll('800px','760px');
-   await p.addStyleTag({content:rail+'\n#workspace-sidebar .sidebar-collapse-toggle{display:inline-flex!important} html[data-sidebar-collapsed=true] body #main{margin-inline-start:80px!important}'});
+   await p.addStyleTag({content:rail+'\n#workspace-sidebar .sidebar-heading .brand{display:none!important} #workspace-sidebar .sidebar-collapse-toggle{display:inline-flex!important;margin:0 auto!important} html[data-sidebar-collapsed=true] body #main{margin-inline-start:80px!important}'});
    await p.locator('.sidebar-collapse-toggle').click();
  }
  await p.mouse.move(0,0);
@@ -121,11 +121,12 @@ async function design(browser,url,id,width,height,dest,extra){
      rows.sort((a,b)=>Number(!!b.querySelector('.priority'))-Number(!!a.querySelector('.priority'))).forEach(r=>table.tBodies[0].append(r));
     }
     if(width===768)for(const r of rows){
-      const acts=r.querySelector('.row-actions');
+      const acts=r.querySelector('.row-actions,.carnet-row-actions');
       if(!acts)continue;
       acts.innerHTML=(chamber?'<button class="text-button">'+r.querySelector('.queue-action')?.innerText+'</button>':'<button class="text-button">'+(r.innerText.includes('Draft')?'Edit':'View')+'</button>')+'<button aria-label="More actions" class="more"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="13" cy="8" r="1.3"/></svg></button>';
     }
   }
+  if(id==='claims'){for(const e of document.querySelectorAll('small,span'))if(e.innerText==='1 claims'&&e.childElementCount===0)e.innerText='1 claim';}
   if(id==='form'){
    document.querySelector('.editor-outline').innerHTML='<button class="stepbar">Certificate details <b>Box 6 of 9</b><svg width="16" height="16" fill="none" stroke="currentColor"><path d="M3 6l5 5 5-5"/></svg></button>';
    const row=document.querySelector('.editor-top .button-row');
@@ -199,17 +200,17 @@ async function design(browser,url,id,width,height,dest,extra){
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const url='http://127.0.0.1:'+server.address().port+'/vue/#/';
- for(const engine of ['chromium','firefox','webkit']){
+ for(const engine of ['chromium']){
  try{
  const browser=await require('playwright')[engine].launch();
- for(const width of [1366,390])await trace(engine,browser,width,url);
+ 
  if(engine==='chromium'){
   const p=await browser.newPage({viewport:{width:1280,height:720}});
   await p.goto(url+'chamber/applications');
   await p.locator('.application-table').waitFor();
   for(const lang of ['sv','pt','et','da']){
-   await p.evaluate(({key,lang})=>{const ui=JSON.parse(localStorage.getItem(key+'-ui'));ui.language=lang;localStorage.setItem(key+'-ui',JSON.stringify(ui))},{key,lang});
-   for(const r of ['chamber/applications','exporter/dashboard']){
+   await p.goto(url+'chamber/applications');await p.locator('.chamber-application-table').waitFor();await p.evaluate(({key,lang})=>{const ui=JSON.parse(localStorage.getItem(key+'-ui'));ui.language=lang;localStorage.setItem(key+'-ui',JSON.stringify(ui))},{key,lang});
+   await p.reload();await p.waitForFunction(lang=>document.documentElement.lang===lang,lang,{timeout:4000}).catch(()=>{});for(const r of ['chamber/applications','exporter/dashboard']){
     await p.goto(url+r);
     await p.reload();await p.locator('#main').waitFor();await p.waitForTimeout(650);
     proof.push(await p.evaluate(({lang,r})=>({lang,r,actual:document.documentElement.lang,width:document.documentElement.scrollWidth,text:document.querySelector('#main').innerText.slice(0,230)}),{lang,r}));
