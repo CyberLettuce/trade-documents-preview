@@ -17,7 +17,7 @@ function scanPage({id,name,w}){
    if(x>3||y>4)add('overflow',el,[x,y]);
    if(el.matches('button,label,th,a,.badge,.outline-label,h2,h3') && el.innerText?.length>=5&&el.offsetHeight>26&&el.offsetWidth<210){
      for(const t of el.childNodes)if(t.nodeType===3&&t.textContent.trim().length>4){
-      const r=document.createRange();r.selectNodeContents(t);let rects=[...r.getClientRects()].filter(x=>x.width>1);if(rects.length>1&&rects.some(x=>x.width<14))add('fragment',el,rects.map(x=>Math.round(x.width)));
+      const r=document.createRange();r.selectNodeContents(t);let rects=[...r.getClientRects()].filter(x=>x.width>1);const lines={};for(let rect of rects)lines[Math.round(rect.y)]=(lines[Math.round(rect.y)]||0)+rect.width;if(Object.values(lines).length>1&&Object.values(lines).some(w=>w<14))add('fragment',el,Object.values(lines).map(n=>Math.round(n)));
      }
    }
  }
@@ -66,7 +66,7 @@ async function runSite(browser,id){
     if(w!==p.viewportSize().width)await p.setViewportSize({width:w,height:860});
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
     const rec=await p.evaluate(scanPage,{id,name,w});log.push(rec);
-    const keyShot=full&&['chamber/setup/content','chamber/user','chamber/setup/staff','chamber/setup/exporters/account-1','chamber/dashboard','exporter/dashboard','chamber/applications','exporter/applications','chamber/claims','chamber/setup/exporters','exporter/stored/clients','exporter/settings/profile','chamber/reports','exporter/reports','chamber/applications/sample-0','exporter/applications/sample-draft-20261117-ata','exporter/guides','chamber/help','chamber/account','exporter/options'].includes(name);
+    const keyShot=full&&['chamber/setup/content','chamber/queue-2','chamber/post','chamber/user','chamber/setup/staff','chamber/setup/exporters/account-1','chamber/dashboard','exporter/dashboard','chamber/applications','exporter/applications','chamber/claims','chamber/setup/exporters','exporter/stored/clients','exporter/settings/profile','chamber/reports','exporter/reports','chamber/applications/sample-0','exporter/applications/sample-draft-20261117-ata','exporter/guides','chamber/help','chamber/account','exporter/options'].includes(name);
     if((keyShot&&w!==768)||w===1366&&name.endsWith('/dashboard')||full&&took<12&&(rec.overflow>1||rec.hits.some(x=>x[0]==='collision'||x[0]==='cover'))){await shot(name+'-'+w);took++}
    }
    if(p.viewportSize().width!==1366)await p.setViewportSize({width:1366,height:860});
@@ -92,6 +92,15 @@ async function runSite(browser,id){
     await inspect(name,key==='dashboard'?[1366,390,768,320,1920]:undefined);
     if(full&&key==='setup/staff'){
      await click('.records-table .reference');await L('.user-signature').waitFor();await inspect('chamber/user',[1366,390]);await p.keyboard.press('Escape');
+      if(id==='en'){
+       const openUser=()=>click('.records-table .reference');
+       await openUser();await click('.signature-methods button:nth-child(2)');
+       await L('.signature-create input[type=text]').fill('Sample signatory');
+       await click('.signature-create button.primary');await click('dialog[open] form button[type=submit],dialog[open] .dialog-actions .primary,dialog[open] form button.primary:not([type=button])');await sleep(140);
+       await openUser();await L('.signature-upload img').first().waitFor({timeout:1800});await p.keyboard.press('Escape');
+       await click('.staff-table .row-actions button:nth-child(2)');await L('.user-signature').waitFor();if(await L('.signature-upload img').count())throw Error('signature carried over to copy');await p.keyboard.press('Escape');
+       log.push({id,signature:'saved, reopened and not copied'});
+      }
     }
     if(full&&key==='setup/pricing'){
       await click('.records-table .reference');const field=L('dialog[open] .fields-grid input').first();
@@ -120,10 +129,10 @@ async function runSite(browser,id){
       const enabled=L('.quick-access-options input:checked'),free=L('.quick-access-options input:not(:checked):enabled');
       for(let i=0;i<6&&await enabled.count()<6;i++)await free.first().check();
       if(await enabled.count()!==6||await free.count()||rule.join()!=='0px,1px')throw Error('quick limit or divider '+rule);
-      if(role==='chamber')await shot('quick-six');
+      if(role==='chamber')await shot('quick-six');await inspect(role+'/quick',[1366,390]);
       await enabled.first().uncheck();if(!await free.count())throw Error('unchecked still disabled');
       await free.last().check();await click('.quick-access-footer .primary');await click('.portal-account');
-      let displayed=await L('.shortcut-grid>button,.shortcut-list>.site-change').count();
+      let displayed=await L('.shortcut-grid>button,.portal-shortcut-list>.site-change').count();
       if(displayed!==6)throw Error('shortcuts shown '+displayed);
       await click('.edit-tools');if(await enabled.count()!==6)throw Error('six not retained');
       await click('.quick-access-footer button:first-child');await click('.quick-access-footer .primary');
@@ -144,6 +153,7 @@ async function runSite(browser,id){
       let steps=await L('.outline-child').evaluateAll(els=>els.map(el=>el.dataset.step));
       for(const s of steps){let loc=L('.outline-child[data-step="'+s+'"]').first();if(!await loc.isVisible())continue;await loc.click();await sleep(70);if(await L('.editor-fields').getAttribute('data-step')!==s)continue;await inspect('step/'+key.split('-').pop()+'-'+s,[1366,390])}
     }
+    if(key==='applications/sample-12'&&role==='chamber'&&id==='en'){log.push({id,upload:await L('.chamber-list-upload').first().evaluate(e=>e.outerHTML.slice(0,400)).catch(()=>null)})}
     if(key.endsWith('dashboard')||key.endsWith('applications')||key.endsWith('reports'))storeLog();
    }catch(e){fail(id,name,e);await p.keyboard.press('Escape').catch(()=>{})}
   }

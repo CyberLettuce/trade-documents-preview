@@ -395,3 +395,23 @@ html:lang(pt) #main .pdf-controls label:first-child {min-width:0;max-width:100%;
  #main table.application-table td.status-col .badge {overflow-wrap:anywhere;white-space:normal;word-break:normal;hyphens:manual}
 }
 
+@media screen and (min-width:761px) {
+ .portal-top {padding-inline-start:clamp(16px,1.5vw,20px)}
+ .portal-top .brand.portal-home {margin:0;padding-inline:0;align-self:center}
+}
+
+#main .editor-outline>button.mobile-step-picker::before {display:none}
+label.chamber-list-upload {position:relative}
+label.chamber-list-upload input[type=file] {position:absolute!important;inset:0!important;height:100%!important;width:100%!important;opacity:0;cursor:pointer;margin:0!important;padding:0!important}
+label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-offset:2px}
+#main .staff-table .staff-summary {display:none}
+@media(max-width:760px) {
+ #main table.staff-table tr>:is(:nth-child(2),:nth-child(3),:nth-child(4)) {display:none!important}
+ #main table.staff-table tr>:first-child {width:auto!important}
+ #main table.staff-table tr>:nth-child(5){display:table-cell!important;width:24%!important}
+ #main table.staff-table tr>:last-child{width:21%!important}
+ #main table.staff-table td:first-child :is(.staff-summary,.staff-summary>span) {display:block;overflow-wrap:anywhere}
+ #main table.staff-table td:first-child .staff-summary {margin-top:4px;line-height:1.5}
+ #main table.staff-table .reference {white-space:normal;overflow-wrap:anywhere}
+}
+

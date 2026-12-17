@@ -58,7 +58,7 @@ export const TopNavigation = {
     <header class="portal-top" ref="header" @keydown.esc="close(true)">
       <button type="button" ref="menu" class="navigation-trigger" aria-controls="portal-links" :aria-expanded="expanded" :aria-label="expanded?'Close navigation':'Open navigation'" @click="toggle"><Icon :name="expanded?'close':'menu'"/></button>
       <a class="brand portal-home" :href="'#/'+app.ui.workspace+'/dashboard'" @click="follow($event,'dashboard')" aria-label="Trade Documents dashboard">
-        <Icon name="applications"/><span><b translate="no">Trade Documents</b><small><span>{{app.chamber.value?'Chamber':'Exporter'}}</span><span class="portal-country" translate="no"> · {{portal.name}}</span></small></span>
+        <Icon name="applications"/><span><b translate="no">Trade Documents</b><small><span>{{app.chamber.value?'Chamber':'Exporter'}}</span><span class="portal-country"> · <span>{{portal.name}}</span></span></small></span>
       </a>
       <nav aria-label="Main navigation" id="portal-links" :class="{expanded}">
         <a v-for="[id,label,icon] in items" :key="id" :href="'#/'+app.ui.workspace+'/'+id"
