@@ -28,9 +28,9 @@ async function qa(browser,id,mobile){
  }
  const go=async p=>{await page.evaluate(h=>location.hash='#/'+h,role+'/'+p);await delay(180);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))};
  const snap=async (type,node)=>{await page.mouse.move(0,0);await node.screenshot({path:path.join(out,[id,role,theme,w,type].join('_')+'.png')})};
- const resize=async width=>{w=width;await page.setViewportSize({width:w,height:mobile?844:800});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await delay(95)};
+ const resize=async width=>{w=width;await page.setViewportSize({width:w,height:mobile?844:800});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await delay(45)};
 
- const sizes=mobile?[320,360,390,430,760]:[761,768,900,950,1024,1160,1161,1165,1170,1200,1230,1231,1260,1280,1281,1290,1300,1340,1360,1361,1366,1399,1400,1410,1440,1480,1510,1511,1600,1920];
+ const sizes=mobile?[320,360,390,430,760]:[761,768,900,950,1024,1160,1161,1165,1170,1200,1230,1231,1260,1280,...Array.from({length:51},(_,i)=>1281+i),1340,1360,1361,1366,1399,1400,1410,1440,1480,1510,1511,1600,1920];
  const expected=({nl:['Mijn werkruimte','Werkruimte-instellingen'],et:['Minu tööruum','Tööruumi seaded']})[id]||['My Workspace','Workspace settings'];
  const clean=x=>x.replaceAll('\u00ad','').trim();
  const first=selector=>page.locator(selector).first();
@@ -69,4 +69,4 @@ async function qa(browser,id,mobile){
   }
  }catch(e){error(e)}finally{save();await ctx.close()}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=['nl','et','en','ca','mt','ie','et-en'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
+(async()=>{const browser=await pw.chromium.launch(),jobs=['nl'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});

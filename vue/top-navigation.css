@@ -182,7 +182,7 @@ html[data-layout=horizontal] {
   html[lang="nl"] #portal-links {gap:6px}
   html[lang="nl"] #portal-links a {padding-inline:3px}
 }
-@media screen and (min-width:1161px) and (max-width:1230px) {
+@media screen and (min-width:1161px) and (max-width:1330px) {
   html[lang="nl"] .portal-top {column-gap:10px;padding-inline-end:14px}
   html[lang="nl"] #portal-links {gap:4px}
 }
