@@ -699,3 +699,20 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
     accent-color: #fff;
   }
 }
+
+/* Compact Applications headings. Leave room for translated labels to wrap. */
+@media screen and (min-width:761px) {
+  #main .queue-table-container.table-card { padding-block-start: 5px; }
+}
+@media screen {
+  html body #main .queue-table-container table.application-table > thead > tr > th {
+    padding-block: 3px !important;
+  }
+  #main .queue-table-container .application-table thead .column-sort-button {
+    vertical-align: middle;
+  }
+  /* Exporter headings have no sort buttons to establish the row height. */
+  #main .queue-table-container .application-table:not(.chamber-application-table) thead tr {
+    height: 34px;
+  }
+}
