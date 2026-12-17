@@ -675,6 +675,71 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   }
 }
 
+/* Notifications keep the filter and undo controls outside the scrolling list. */
+dialog.notice-panel[open] {
+  width:min(600px,calc(100vw - 24px));
+  max-width:none;
+  color:var(--text);
+  background:var(--surface);
+}
+dialog.notice-panel[open] > .dialog-heading {padding:12px 18px;border:0;gap:8px}
+dialog.notice-panel .dialog-heading h2 {font-size:1.25rem}
+dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;overflow:hidden}
+.notice-tools,.notice-filters,.notice-actions,.notice-event,.notice-undo {display:flex;align-items:center}
+.notice-tools,.notice-undo {justify-content:space-between;flex-wrap:wrap;gap:5px 12px;padding-inline:18px}
+.notice-tools {border-bottom:1px solid var(--line);padding-bottom:8px}
+.notice-panel .notice-tools button,.notice-panel .notice-open,.notice-panel .notice-actions button {
+  background:transparent;border:0;box-shadow:none;color:var(--text);margin:0;
+}
+.notice-panel .notice-tools button {
+  gap:6px;min-height:36px;padding:4px 9px;font-size:.84375rem;border-radius:5px;
+}
+.notice-filters {gap:4px;flex-wrap:wrap}
+.notice-panel .notice-filters button[aria-pressed=true] {background:var(--tint);color:var(--brand);font-weight:700}
+.notice-filters button span {font-variant-numeric:tabular-nums}
+.notice-panel .notice-tools .notice-all {color:var(--brand);padding-inline:5px;font-weight:600}
+.notice-panel .notice-tools .notice-all:disabled {color:var(--muted);opacity:1}
+.notice-panel .notice-tools button:enabled:hover,.notice-panel .notice-actions button:hover {background:var(--sidebar);color:var(--brand)}
+.notice-list {
+  list-style:none;padding:0;margin:0;overflow:auto;overscroll-behavior:contain;min-height:0;
+  max-height:min(580px,61dvh);scroll-padding-block:6px;
+}
+.notice-list li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-inline-end:12px}
+.notice-list li+li,.notice-undo {border-block-start:1px solid var(--line)}
+.notice-list li:is(:hover,:focus-within) {background:color-mix(in srgb,var(--brand) 5%,var(--surface))}
+.notice-panel .notice-open {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,34%);gap:2px 10px;
+  text-align:start;align-items:center;justify-items:start;width:100%;min-width:0;
+  padding:11px 6px 11px 32px;position:relative;overflow-wrap:anywhere;border-radius:0;
+}
+.notice-open:is(:hover,:focus-visible) .notice-title {text-decoration:underline;text-underline-offset:3px}
+.notice-panel .notice-open:focus-visible {outline-offset:-3px}
+.notice-copy {display:grid;gap:2px;min-width:0;white-space:normal}
+.notice-title {font-size:.90625rem;font-weight:500;line-height:1.4}
+.notice-detail {font-size:.8125rem;color:var(--muted);line-height:1.5}
+.notice-event {gap:6px;color:var(--text);white-space:normal;text-align:start;font-size:.8125rem;line-height:1.35}
+.notice-event .icon {flex:none;color:var(--brand)}
+.is-unread .notice-open::before {content:"";position:absolute;inset-inline-start:15px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--brand)}
+.is-unread .notice-title {font-weight:700}
+.notice-panel .notice-actions .icon-button {width:34px;min-width:34px;min-height:36px;padding:0;color:var(--muted)}
+.notice-actions svg {flex:none}
+.notice-undo {padding-block:5px;font-size:.875rem}
+.notice-empty {display:grid;justify-items:center;gap:8px;padding:32px 16px;text-align:center;overflow:auto}
+.notice-empty .icon {color:var(--brand)}
+@media (max-width:560px) {
+  dialog.notice-panel[open] > .dialog-heading {padding:8px 12px 4px}
+  .notice-tools,.notice-undo {padding-inline:10px;gap:4px}
+  .notice-panel .notice-tools button {font-size:.8125rem;padding-inline:6px;gap:4px}
+  .notice-panel .notice-open {grid-template-columns:minmax(0,1fr);padding:9px 2px 9px 24px}
+  .is-unread .notice-open::before {inset-inline-start:10px;top:15px;width:7px;height:7px}
+  .notice-list li {padding-inline-end:4px}
+  .notice-panel .notice-actions .icon-button {width:38px;min-height:40px}
+}
+@media (max-height:440px) {
+  dialog.notice-panel .modal-body {overflow:auto}
+  .notice-panel .notice-list {overflow:visible;max-height:none}
+}
+
 /* Only Estonia’s New actions use the country colour, in either language. */
 @media screen {
   html[data-portal="et"] #app button.primary.new-record:enabled {
