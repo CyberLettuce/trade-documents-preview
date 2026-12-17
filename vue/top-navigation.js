@@ -55,7 +55,7 @@ export const TopNavigation = {
   },
   template: `
     <header class="portal-top" ref="header" @keydown.esc="close(true)">
-      <button type="button" ref="menu" class="navigation-trigger icon-button" aria-controls="portal-links" :aria-expanded="expanded" :aria-label="expanded?'Close navigation':'Open navigation'" @click="toggle"><Icon :name="expanded?'close':'menu'"/></button>
+      <button type="button" ref="menu" class="navigation-trigger" aria-controls="portal-links" :aria-expanded="expanded" :aria-label="expanded?'Close navigation':'Open navigation'" @click="toggle"><Icon :name="expanded?'close':'menu'"/></button>
       <a class="brand portal-home" :href="'#/'+app.ui.workspace+'/dashboard'" @click="follow($event,'dashboard')" aria-label="Trade Documents dashboard">
         <Icon name="applications"/><span><b translate="no">Trade Documents</b><small>{{app.chamber.value?'Chamber':'Exporter'}}</small></span>
       </a>

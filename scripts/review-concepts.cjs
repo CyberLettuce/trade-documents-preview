@@ -21,7 +21,7 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
  p.on('pageerror',e=>results.push({engine,pageError:e.message}));p.on('response',r=>{if(r.status()>399)results.push({url:r.url(),status:r.status()})});
  async function inspect(n){
    await p.waitForTimeout(180);
-   results.push(await p.evaluate(n=>{const el=s=>document.querySelector(s),links=[...document.querySelectorAll('#portal-links>a')],header=el('.portal-top');return {screen:n,lang:document.documentElement.lang,dir:document.documentElement.dir,overflow:document.documentElement.scrollWidth-innerWidth,menu:links.length,header:header.offsetHeight,rows:[...new Set(links.map(a=>a.offsetTop))],account:el('.portal-account').innerText,sidebar:!!el('.sidebar'),count:document.querySelectorAll('tbody tr').length}},n));await shot(n);save()
+   results.push(await p.evaluate(n=>{const el=s=>document.querySelector(s),links=[...document.querySelectorAll('#portal-links>a')],header=el('.portal-top');return {screen:n,lang:document.documentElement.lang,dir:document.documentElement.dir,overflow:document.documentElement.scrollWidth-innerWidth,menu:links.length,header:header.offsetHeight,rows:[...new Set(links.map(a=>a.offsetTop))],search:el('.search-input')?.clientWidth,account:el('.portal-account').innerText,sidebar:!!el('.sidebar'),count:document.querySelectorAll('tbody tr').length}},n));await shot(n);save()
  }
  try{
   await go('en','chamber/applications');await L('.queue-shortcuts').waitFor();await inspect('chamber');
@@ -52,7 +52,30 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
    }
    results.push(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('trade-documents-vue-comparison-v1')).map(k=>[k,JSON.parse(localStorage[k]).theme])));
    await click('.portal-account');await click('.site-change');await click('#language-sites a[href*="nl.html"]');await p.waitForURL('**/nl.html#/exporter/applications');await L('.portal-top').waitFor();
-   results.push({switchSite:await p.evaluate(()=>[location.pathname,document.documentElement.dataset.theme])})
+   results.push({switchSite:await p.evaluate(()=>[location.pathname,document.documentElement.dataset.theme])});
+   await go('en','exporter/applications');await click('.application-options .primary');await L('dialog[open] input[required]').first().fill('ENGLISH-SITE-ONLY');
+   await click('dialog[open] button.primary');await L('.editor-fields').waitFor();await p.waitForTimeout(300);
+   await click('.portal-account');await click('.site-change');await click('#language-sites a[href*="nl.html"]');
+   await p.waitForURL('**/nl.html#/exporter/applications');await L('.application-table').waitFor();
+   assert(!await L('.application-table').getByText('ENGLISH-SITE-ONLY').count());
+   const isolation=await p.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.match(/trade-documents-vue-comparison-v1:[a-z]{2}$/)).map(k=>[k.split(':')[1],localStorage[k].includes('ENGLISH-SITE-ONLY')])));
+   results.push({isolation});assert.equal(isolation.en,true);assert.equal(Object.values(isolation).filter(Boolean).length,1);
+   await go('en','chamber/applications');
+   await click('.portal-account');await L('.shortcut-grid button').filter({hasText:'Light mode'}).first().click();
+   await click('.portal-account');await L('.shortcut-grid button').filter({hasText:'Switch to sidebar dock'}).first().click();
+   await L('#workspace-sidebar').waitFor();await shot('sidebar');
+   await click('.sidebar-collapse-toggle');await shot('sidebar-mini');
+   await click('.sidebar-collapse-toggle');await click('.identity');await L('dialog[open] select').nth(1).selectOption('horizontal');await p.keyboard.press('Escape');await L('.portal-top').waitFor();await shot('restored');
+   results.push({sidebar:true});
+   for (const id of ['dashboard','applications','exporters','reports','claims','setup','settings']){
+    await click('#portal-links a[href$="/'+id+'"]');await p.waitForTimeout(240);
+    results.push({destination:id,hash:new URL(p.url()).hash});if(['dashboard','reports','exporters','settings'].includes(id))await shot('visit-'+id);
+   }
+   await go('en','exporter/dashboard');await shot('exporter-home');for(const id of ['applications','stored','reports','help','settings','dashboard']){
+    await click('#portal-links a[href$="/'+id+'"]');await p.waitForTimeout(240);
+    results.push({destination:id,hash:new URL(p.url()).hash});
+   }
+ 
   }catch(e){results.push({engine,error:e.message.slice(0,390)});await shot('issue2')}
  }
  await b.close();save()
