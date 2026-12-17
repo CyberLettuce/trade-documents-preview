@@ -686,21 +686,19 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
     background:#006888;
   }
 
-  /* UK Chamber queues only. The selection and sort controls share the same band. */
-  html[data-portal="en"] #main .queue-table-container .chamber-application-table {
-    --uk-heading-bg:#e8f0f7;
-    --uk-heading-ink:#243d54;
-    --uk-heading-line:#bdcfde;
-  }
-  html[data-portal="en"][data-theme="dark"] #main .queue-table-container .chamber-application-table {
-    --uk-heading-bg:#293e50;
-    --uk-heading-ink:#eef6ff;
-    --uk-heading-line:#56718a;
-  }
+  /* The UK Chamber queue uses the same theme colours as Approve. */
   html[data-portal="en"] #main .queue-table-container .chamber-application-table thead :is(tr, th) {
-    background-color:var(--uk-heading-bg);
-    color:var(--uk-heading-ink);
-    border-block-end-color:var(--uk-heading-line);
+    background-color: var(--action);
+    color: #fff;
+    border-block-end-color: var(--action-hover);
+    --focus: #fff;
   }
-  html[data-portal="en"] #main .chamber-application-table th .column-sort-button:not(:hover,:focus-visible) { color:inherit; }
+  html[data-portal="en"] #main .chamber-application-table thead .column-sort-button {
+    color: inherit;
+    background: transparent;
+  }
+  html[data-portal="en"] #main .chamber-application-table thead input[type="checkbox"] {
+    color-scheme: light;
+    accent-color: #fff;
+  }
 }
