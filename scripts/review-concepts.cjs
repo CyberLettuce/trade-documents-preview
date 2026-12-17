@@ -78,17 +78,59 @@ async function qa(browser,id,mobile){
    const {clip,...rest}=data; log.push({type:name,id,w,role,theme,ok:!rest.errors.length,...rest});
    if(shoot)await page.screenshot({path:path.join(out,[id,role,theme,w,name].join('_')+'.png'),clip,animations:'disabled',fullPage:true})
   };
+  if(id==='en'&&!mobile){
+    phase='bookmarks';
+    const entry=await ctx.newPage();await mount(entry);entry.setDefaultTimeout(15000);
+    for(const suffix of ['react.html#/chamber/applications','#/exporter/applications','']){
+       await entry.goto(home+suffix,{waitUntil:'domcontentloaded'});await entry.locator('a[href*="en.html#/exporter/dashboard"]').first().waitFor();
+       const urls=await entry.locator('a[href*="#/"]').evaluateAll(links=>links.map(e=>e.href));
+       log.push({type:'chooser',suffix,ok:urls.length>=12&&urls.every(v=>v.includes('/vue/')&&v.endsWith('/dashboard'))&&!entry.url().includes('react.html'),n:urls.length});
+    }
+    await entry.close();
+  }
+  phase='assets';
+  const resource=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name));
+  log.push({type:'release',id,w,ok:['app.js','top-navigation.css'].every(p=>resource.some(s=>s.endsWith('/vue/'+p+'?v=country-portals-6')))});
+  const model=await page.evaluate(async()=>{
+   const asset=performance.getEntriesByType('resource').find(x=>x.name.includes('/vue/model.js?v=2026-12-17-samples'));
+   const {STORAGE,DOCS}=await import(asset.name),rows=JSON.parse(localStorage.getItem(STORAGE)).records;
+   return {n:rows.length,ok:rows.every(r=>new RegExp('^DEM[0-9]{7}/[0-9]{9}'+(r.service==='eXpress'?'X':'')+'/'+DOCS[r.document]+'$').test(r.reference)&&r.exporterAccount===r.reference.split('/')[0])&&new Set(rows.map(r=>r.reference)).size===rows.length}
+  });
+  log.push({type:'sample',id,w,...model});
   for(role of ['exporter','chamber'])for(theme of ['light','dark']){
    phase='appearance';await go('settings/appearance');await first('select:has(option[value=dark])').selectOption(theme);await delay(120);
    phase='applications';await go('applications');await first('.application-table tbody .application-reference-link').waitFor({state:'attached'});await delay(155);
-   for(const [q,n] of [['table',1],['done',role==='chamber'?3:5],...(screens&&theme==='light'?[['second',2],['rejected',role==='chamber'?4:4]]:[])]){
+   for(const [q,n] of [['table',1],['done',role==='chamber'?3:5],...(screens&&theme==='light'?[['second',2],['rejected',role==='chamber'&&id==='nl'?5:4]]:[])]){
     await click('main .application-queue-tabs button:nth-child('+n+')');
     if(!await first('main .application-table tbody tr').count()){log.push({type:'empty',role,id,q});continue}
-    for(const width of (screens&&theme==='light'&&n!==2&&n!==4?(mobile?[390,320,421]:[1820,1366,1130,1024,1000,768,551]):[mobile?390:1366])){
+    for(const width of (screens&&theme==='light'&&n!==2&&n!==4?(mobile?[390,320,421,480]:[1820,1366,1130,1024,1000,768,551]):[mobile?390:1366])){
       await resize(width);await inspect(q,screens&&['table','done'].includes(q)&&([1366,390].includes(width)||theme==='light'))
     }
    }
    save()
+  }
+  if(screens){
+    await resize(mobile?390:1366);
+    for(role of ['exporter','chamber']){
+      phase='smoke';await go('applications');await click('main .application-queue-tabs button:first-child');
+      const header=await first('.application-table th.reference-col').evaluate(el=>el.textContent.replaceAll('\u00ad','').trim());
+      const expected=id==='nl'?['Referentie(s)','Referentie / Exporteur']:id==='et'?['Viited','Viide / Eksportija']:['Reference(s)','Reference / Exporter'];
+      const colors=await page.evaluate(()=>{
+       const chosen=document.querySelector('.application-queue-tabs button:is([aria-selected="true"],[aria-pressed="true"])');
+       return getComputedStyle(chosen,'::after').height==='3px'&&getComputedStyle(chosen).color===getComputedStyle(document.querySelector('#portal-links a[aria-current]')).color;
+      });
+      log.push({type:'header',id,w,role,header,ok:colors&&header===expected[role==='chamber'?1:0]});
+      if(role==='exporter'&&mobile){
+        phase='more';await click('.application-table tbody tr:first-child .compact-actions button[aria-haspopup="menu"]');
+        await first('.context-menu [role=menuitem]').waitFor();
+        log.push({type:'menu',id,w,ok:await page.locator('.context-menu [role=menuitem]').count()>=4});
+        await page.keyboard.press('Escape');await delay(100);
+      }
+      phase='open';await click('main .application-table tbody tr:first-child td.actions-col button:visible');
+      await first(role==='chamber'?'.site-review-pack':'.compact-editor-top').waitFor();
+      log.push({type:'open',id,w,role,ok:page.url().includes('/applications/')});
+      await go('dashboard')
+    }
   }
   if(screens&&!mobile){
     phase='extra';await page.evaluate(async()=>{

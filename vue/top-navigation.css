@@ -694,11 +694,19 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
       padding-inline: 6px !important;
     }
   }
-  @container queue (width > 975px) and (max-width: 1210px) {
+  @container queue (width > 975px) and (max-width: 1390px) {
     #main .application-table { --action-size: 26px; }
-    html body #main .queue-table-container table.chamber-application-table tr > th.reference-col {width:21%!important}
+    html body #main .queue-table-container table.chamber-application-table tr > th.reference-col {width:max(218px,20%)!important}
     html body #main .queue-table-container table.chamber-application-table tr > th.document-col {width:14%!important}
-    html body #main .queue-table-container table.chamber-application-table tr > th.status-col {width:12%!important}
+    html body #main .queue-table-container table.chamber-application-table tr > th.status-col {width:13%!important}
+    /* Allow a certificate number and payment to share the available space. */
+    #app #main .chamber-application-table:has(th:nth-child(10)) {
+      --action-size: 24px;
+      & th.document-col {width:12%!important}
+      & th.status-col {width:11%!important}
+      & th.reference-col {width:212px!important}
+      & tr > :is(th,td):not(.selection,.actions-col) {padding-inline:3px!important}
+    }
     html body #main .queue-table-container table.application-table tr > :is(th,td):not(.selection,.actions-col) {
       padding-inline: 4px !important;
     }
@@ -739,6 +747,9 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
     html body #main .queue-table-container table.application-table td.actions-col .compact-actions button {
       width:30px; min-width:30px!important; padding:3px;
     }
+  }
+  @container queue (max-width: 500px) {
+    #app #main table.application-table tr > th.status-col { width:100px!important }
   }
   @container queue (max-width: 600px) {
     html body #main .queue-table-container table.application-table tr > th.actions-col {width:72px!important}
@@ -804,7 +815,7 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   #main .application-table .document-col {grid-area:document}
   #main .application-table .actions-col {grid-area:actions}
   #main .application-table .status-col {grid-area:status}
-  html body #main .queue-table-container table.application-table tr>:is(th,td):is(.reference-col,.document-col,.actions-col,.status-col) {
+  #app #main .queue-table-container table.application-table tr>:is(th,td):is(.reference-col,.document-col,.actions-col,.status-col) {
     width:100%!important;max-width:100%!important;min-width:0;box-sizing:border-box;border-block:0;
   }
   html body #main .queue-table-container table.application-table tr>.reference-col {padding-block-end:1px!important}
