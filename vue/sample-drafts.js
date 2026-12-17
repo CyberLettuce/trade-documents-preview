@@ -1,3 +1,4 @@
+import {applicationReference} from './model.js?v=2026-12-17-samples';
 export const SAMPLE_DRAFTS_VERSION = 1;
 const documents = [
   ['coo', 'UK Certificate of Origin', 'Germany'],
@@ -10,10 +11,12 @@ const documents = [
   ['upload', 'Uploaded document', 'Germany']
 ];
 
-export function sampleDocumentDrafts(account, at = new Date().toISOString()) {
+export function sampleDocumentDrafts(account, at = new Date().toISOString(), used = new Set()) {
   return documents.map(([code, document, destination]) => ({
     id: 'sample-draft-20261117-' + code, sample: true,
-    reference: 'DRAFT-SAMPLE-' + code.toUpperCase(), yourReference: 'SAMPLE-' + code.toUpperCase() + '-2026',
+    exporterAccount: account.reference,
+    reference: applicationReference({document,service:'Standard',exporterAccount:account.reference},used),
+    yourReference: 'SAMPLE-' + code.toUpperCase() + '-2026',
     accountId: account.id, document, documents: [document], status: 'Draft',
     ...(code === 'ata' ? {goodsType: 'Computer Equipment', exits: '1', avivaContact: 'holder', avivaDuration: '6', avivaBusiness: 'Demonstration equipment'} : {}),
     exporter: account.name, exporterAddress: account.address,
@@ -42,8 +45,9 @@ export function sampleDocumentDrafts(account, at = new Date().toISOString()) {
 export function addDocumentDrafts(saved, account) {
   if (saved.sampleDraftsVersion >= SAMPLE_DRAFTS_VERSION) return saved;
   const records = saved.records || [], ids = new Set(records.map(r => r.id));
-  const samples = sampleDocumentDrafts(account), ata = samples.find(r => r.document === 'ATA Carnet');
-  samples.push({...ata,id:'sample-completed-carnet-20261117',reference:'DEM0053204/917000001/N',yourReference:'SAMPLE-COMPLETED-ATA',status:'Approved',certificate:'sampleata1',paid:true,owner:'Alex Morgan',signatory:'Alex Morgan',submittedAt:new Date(Date.parse(ata.updatedAt)-75*60000).toISOString(),decidedAt:ata.updatedAt,decisionBy:'Alex Morgan',eCarnetId:'DEMO-ATA-2026-001',eCarnetPin:'482615',eCarnetStatus:'Issued',history:[{title:'Sample carnet approved',at:ata.updatedAt}]});
+  const used = new Set(records.map(r => r.reference));
+  const samples = sampleDocumentDrafts(account,undefined,used), ata = samples.find(r => r.document === 'ATA Carnet');
+  samples.push({...ata,id:'sample-completed-carnet-20261117',reference:applicationReference(ata,used),yourReference:'SAMPLE-COMPLETED-ATA',status:'Approved',certificate:'sampleata1',paid:true,owner:'Alex Morgan',signatory:'Alex Morgan',submittedAt:new Date(Date.parse(ata.updatedAt)-75*60000).toISOString(),decidedAt:ata.updatedAt,decisionBy:'Alex Morgan',eCarnetId:'DEMO-ATA-2026-001',eCarnetPin:'482615',eCarnetStatus:'Issued',history:[{title:'Sample carnet approved',at:ata.updatedAt}]});
   const drafts = samples.filter(r => !ids.has(r.id));
   return {...saved, records: [...drafts, ...records], sampleDraftsVersion: SAMPLE_DRAFTS_VERSION};
 }

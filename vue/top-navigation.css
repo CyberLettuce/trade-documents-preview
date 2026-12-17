@@ -23,7 +23,11 @@ html[data-layout=horizontal] {
   max-width:100%;min-height:61px;padding:6px 5px;overflow-wrap:anywhere;
 }
 #portal-links a:is(:hover,[aria-current]) {color:var(--brand)}
-#portal-links a[aria-current]::after {content:"";position:absolute;inset: auto 3px -1px;height:3px;background:var(--brand);border-radius:2px}
+#portal-links a[aria-current]::after,
+html[data-layout=horizontal] body #main :is(.status-tabs,.section-tabs)>button:is([aria-selected=true],[aria-pressed=true])::after {
+  content:"";display:block;position:absolute;inset:auto 3px 0;height:3px;background:var(--brand);border-radius:2px;
+}
+#portal-links a[aria-current]::after {bottom:-1px}
 #portal-links .count {font-size:.75rem;min-width:19px;min-height:19px;padding:0 5px;font-weight:600}
 #portal-links [aria-current] .count {background:var(--tint);color:var(--brand)}
 #portal-links a:focus-visible {outline-offset:-3px;border-radius:5px}
@@ -81,13 +85,19 @@ html[data-layout=horizontal] {
   }
   html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button {
     display:inline-flex;align-items:center;min-height:36px;min-width:0;gap:7px;
-    border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);
+    border:0;border-radius:0;background:transparent;color:var(--text);
     font-weight:500;font-size:.875rem;line-height:1.4;padding:6px 10px;white-space:normal
   }
-  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button:hover {background:var(--sidebar);color:var(--text)}
-  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button:is([aria-selected=true],[aria-pressed=true]) {background:var(--tint);color:var(--brand);font-weight:650;border-color:var(--brand)}
-  html[data-layout=horizontal] body #main .status-tabs button::after {display:none}
+  html[data-layout=horizontal] body #main :is(.status-tabs,.section-tabs)>button {
+    position:relative;border:0;border-radius:0;background:transparent;box-shadow:none;
+  }
+  html[data-layout=horizontal] body #main :is(.status-tabs,.section-tabs)>button:hover {color:var(--brand)}
+  html[data-layout=horizontal] body #main :is(.status-tabs,.section-tabs)>button:is([aria-selected=true],[aria-pressed=true]) {
+    color:var(--brand);font-weight:600;
+  }
+  html[data-layout=horizontal] body #main :is(.status-tabs,.section-tabs)>button:focus-visible {outline-offset:-3px}
   html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs .count {background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font-weight:600}
+  html[data-layout=horizontal] body #main .status-tabs>button:is([aria-selected=true],[aria-pressed=true]) .count {background:var(--tint)}
   html[data-layout=horizontal] body #main .application-options {margin-block:10px 14px}
   html[data-layout=horizontal] #main .application-options .search-field>span:first-child,
   html[data-layout=horizontal] #main .application-options .list-options-count {

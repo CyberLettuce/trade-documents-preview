@@ -1,3 +1,6 @@
+import {addDocumentDrafts} from '../../vue/sample-drafts.js';
+import {linkSampleExporters} from '../../vue/interface-model.js';
+import {freshWorkspace} from '../../vue/workspace-model.js';
 import test from'node:test';import assert from'node:assert/strict';
 import{makeSamples,clearLegacySampleNumber,number10,submitRecord,decisionErrors,OFFICERS,DOCS}from'../../vue/model.js';
 import {certificateForPrint,certificateNumberError,certificateNumberErrors,ensureCertificateNumber} from '../../assets/certificate-numbering2.js';
@@ -60,4 +63,41 @@ test('certificate dates default in local time without replacing existing dates',
   const record={docs:['coo','eur'],issueDate:'2026-11-18',eurBox11Date:'2026-11-19'};
   assert.deepEqual(certificateDateDefaults(record,now),{stampDate:'2026-11-20',eurBox12Date:'2026-11-20'});
   assert.deepEqual(certificateDateDefaults({docs:['arab']},now),{});
+});
+test('all 33 demo applications use the real submission format, including the 12 sample drafts',()=>{
+ const {accounts}=freshWorkspace();
+ const saved=addDocumentDrafts({records:makeSamples()},accounts[0]);
+ const rows=linkSampleExporters(saved.records,accounts);
+ assert.equal(rows.length,33);
+ assert.equal(new Set(rows.map(r=>r.reference)).size,33);
+ assert.equal(rows.filter(r=>r.status==='Draft').length,12);
+ for(const row of rows){
+  const issuer=accounts.find(account=>account.name===row.exporter);
+  const [account,digits,code]=row.reference.split('/');
+  assert.equal(account,issuer.reference);
+  assert.match(digits,row.service==='eXpress'?/^[0-9]{9}X$/:/^[0-9]{9}$/);
+  assert.equal(code,DOCS[row.document]);
+  if(row.status==='Draft'){
+   assert.equal(row.submittedAt,null);
+   assert.equal(row.certificate,'');
+   assert.notEqual(submitRecord(row,rows).reference,row.reference);
+  }
+ }
+ assert.deepEqual(linkSampleExporters(rows,accounts),rows);
+});
+test('repair old sample IDs without changing user drafts, submitted numbers or personal references',()=>{
+ const {accounts}=freshWorkspace();
+ const [sample]=addDocumentDrafts({},accounts[0]).records;
+ const legacy={...sample,reference:'DRAFT-SAMPLE-COO',yourReference:'Order 312',notes:'Do not erase'};
+ const other={...legacy,id:'copied-draft',reference:'DRAFT-review'};
+ const submitted={...sample,id:'sample-0',reference:'DEM0053205/012345678X/E',exporter:'Harbour Engineering Ltd',exporterAccount:'DEM0053205',status:'Approved',certificate:'ABC',service:'eXpress'};
+ const changed={...sample,reference:'DEM0053204/123456789/A',service:'eXpress'};
+ const [draft,copy,approved]=linkSampleExporters([legacy,other,submitted],accounts);
+ assert.match(draft.reference,/^DEM0053204\/[0-9]{9}\/E$/);
+ assert.equal(draft.yourReference,'Order 312');
+ assert.equal(draft.notes,legacy.notes);
+ assert.equal(copy,other);
+ assert.equal(approved.certificate,'ABC');
+ assert.equal(approved.reference,submitted.reference);
+ assert.equal(linkSampleExporters([changed],accounts)[0].reference,'DEM0053204/123456789X/E');
 });
