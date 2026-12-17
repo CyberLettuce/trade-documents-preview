@@ -767,7 +767,6 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   #app .preview-data button, #app button:has(.wide-manage), #app .exporter-notes textarea, #app .signature-methods button[aria-pressed=true] {border-color:var(--control-stroke)}
   #app .signature-methods button[aria-pressed=true] {box-shadow:inset 0 -3px var(--brand)}
   #app button.primary:disabled {color:var(--muted);background:var(--sidebar);border-color:var(--line);opacity:1;cursor:not-allowed}
-  html[data-theme=dark] #app button.primary:enabled {border-color:#f49964}
   #app .queue-shortcuts button[aria-pressed=true], #app #main .button-row>button:has(.preview-wide-label)[aria-pressed=true], #app #main .pdf-view-choice button[aria-pressed=true] {border-color:var(--brand)!important}
   html {--control-stroke:#828282}
   html[data-theme=dark] {--control-stroke:#989fa7}
@@ -900,16 +899,40 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   .notice-panel .notice-list {overflow:visible;max-height:none}
 }
 
-/* Both Estonian language options use the same blue for New and Applications. */
+/* Keep filled controls in step with the active tab in both themes. */
 @media screen {
+  html[data-portal] {
+    --action:var(--brand);
+    --action-ink:#fff;
+    --action-hover:#873400;
+  }
+  html[data-portal][data-theme="dark"] {
+    --action-ink:var(--bg);
+    --action-hover:#ffcca9;
+  }
+  #app button.primary:enabled,
+  #app :is(.signature-methods,.pdf-view-choice) button[aria-pressed=true] {
+    background:var(--action);
+    color:var(--action-ink);
+    border-color:var(--action);
+  }
+  #app button.primary:enabled:hover {
+    background:var(--action-hover);
+    border-color:var(--action-hover);
+  }
+  .notification-count {color:var(--action-ink)}
+  :is(.selection,.checkbox-row) input {accent-color:var(--brand)}
+
+  /* Both Estonian language options use the same blue for New and Applications. */
   html[data-portal="et"] {
     --ee-accent:#00a3da;
     --ee-action:#007ea8;
+    --ee-ink:#fff;
   }
   html[data-portal="et"] #app button.primary.new-record:enabled {
     background:var(--ee-action);
     border-color:var(--ee-action);
-    color:#fff;
+    color:var(--ee-ink);
     box-shadow:inset 0 -2px var(--ee-accent);
   }
   html[data-portal="et"][data-theme="dark"] #app button.primary.new-record:enabled {border-color:var(--ee-accent)}
@@ -919,6 +942,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   html:is([data-portal="en"],[data-portal="mt"],[data-portal="ie"],[data-portal="ca"],[data-portal="nl"],[data-portal="et"]) {
     & #main .queue-table-container.table-card:has(> .application-table) {
       --queue-heading:var(--ee-action,var(--action));
+      --queue-ink:var(--ee-ink,var(--action-ink));
       padding-block-start:0;
       padding-inline:0;
       overflow:clip;
@@ -943,9 +967,9 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     }
     & #main .queue-table-container .application-table thead :is(tr, th) {
       background-color:var(--queue-heading);
-      color:#fff;
-      border-block-end-color:var(--ee-accent,var(--action-hover));
-      --focus:#fff;
+      color:var(--queue-ink);
+      border-block-end-color:var(--ee-accent,var(--queue-heading));
+      --focus:var(--queue-ink);
     }
     & #main .application-table thead .column-sort-button {
       color:inherit;
@@ -953,7 +977,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     }
     & #main .application-table thead input[type="checkbox"] {
       color-scheme:light;
-      accent-color:#fff;
+      accent-color:var(--queue-ink);
     }
   }
   html[data-portal="et"] #main .application-table thead::after {
