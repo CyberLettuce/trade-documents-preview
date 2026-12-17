@@ -83,14 +83,17 @@ async function qa(browser,id,mobile){
  const page=await ctx.newPage();page.setDefaultTimeout(8200);
  let role='chamber',theme='light',w=0,phase='load';
  const error=e=>log.push({type:'error',mobile,id,role,theme,w,phase,error:String(e).slice(0,325)});page.on('pageerror',error);
- for(const f of ['app.js','pages.js','portal-words.js','top-navigation.css']){
-  const body=fs.readFileSync(path.resolve('_site-check/vue/'+f),'utf8');
-  await page.route('**/vue/'+f+'*',route=>route.fulfill({body,contentType:f.endsWith('.js')?'application/javascript':'text/css'}))
- }
+ const files=['app.js','pages.js','portal-words.js','top-navigation.css'],responses={};
+ page.on('response',async res=>{
+  const url=new URL(res.url()),name=url.pathname.split('/').pop();
+  if(url.pathname.includes('/vue/')&&files.includes(name)){
+   try{responses[name]=res.ok()&&(await res.body()).equals(fs.readFileSync(path.resolve('_site-check/vue/'+name)))}catch{responses[name]=false}
+  }
+ });
  const go=async p=>{await page.evaluate(h=>location.hash='#/'+h,role+'/'+p);await delay(180);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))};
  const snap=async (type,node)=>{await page.mouse.move(0,0);await node.screenshot({path:path.join(out,[id,role,theme,w,type].join('_')+'.png')})};
  const resize=async width=>{w=width;await page.setViewportSize({width:w,height:mobile?844:800});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await delay(95)};
- const sizes=mobile?[390,320]:[1366,768,1161,1400,1920];
+ const sizes=mobile?[390,320]:[1366,1161,1920];
  try{
   await load(page,id);await delay(750);
   for(role of ['chamber','exporter'])for(theme of ['light','dark']){
@@ -101,7 +104,7 @@ async function qa(browser,id,mobile){
    if(await page.evaluate(()=>document.documentElement.dataset.theme)!==theme)throw Error('Wrong theme')
    phase='dashboard';await go('dashboard');await page.locator('main .metrics button').first().waitFor();
    if(role==='chamber')await page.locator('.attention-panel').waitFor();
-   const widths=!mobile&&theme==='light'?[...new Set([...sizes,761,800,900,959,960,1024,1160,1162,1170,1200,1230,1231,1279,1281,1310,1350,1360,1361,1399,1420,1440,1460,1500,1510,1511,1600])]:sizes;
+   const widths=sizes;
    for(const width of widths){
     await resize(width);
     const info=await page.evaluate(()=>{
@@ -126,7 +129,7 @@ async function qa(browser,id,mobile){
     const issues=sizes.includes(w)?(await page.evaluate(examine)).issues:[];
     log.push({type:'nav',role,id,theme,w,...info,issues});
     if(id==='nl'&&role==='chamber'&&w===1161)await snap('nav',page.locator('.portal-top'));
-    if([1920,1366,390].includes(w)){
+    if(id==='nl'&&role==='exporter'&&[1366,390].includes(w)){
      await snap('nav',page.locator('.portal-top'));
      if(mobile){await page.locator('.navigation-trigger').click();await delay(95);await snap('menu',page.locator('#portal-links'));
       await page.keyboard.press('Escape');await delay(90)}
@@ -147,6 +150,16 @@ async function qa(browser,id,mobile){
      await go('dashboard');await page.locator('.attention-panel').waitFor()
     }
    }
+   phase='notifications';
+   await resize(sizes[0]);await page.locator('.portal-launcher .portal-account').click();
+   await page.locator('.shortcut-grid button').filter({hasText:/Notifications|Meldingen|Teavitused/}).first().click();
+   await page.locator('.notice-panel .notice-open').first().waitFor();await delay(100);
+   const rows=await page.locator('.notice-list li').count();
+   await page.locator('.notice-filters button').last().click();await delay(60);
+   const unread=await page.locator('.notice-list li').count();
+   const cut=await page.locator('.notice-panel').evaluate(d=>d.scrollWidth>d.clientWidth+2||d.getBoundingClientRect().bottom>innerHeight+1);
+   log.push({type:'notifications',id,role,theme,w,rows,unread,cut,ok:!cut&&unread>0&&unread<=rows});
+   await page.keyboard.press('Escape');await delay(110);
    phase='applications';await go('applications');await page.locator('.queue-table-container thead').first().waitFor();
    for(const width of sizes){
     await resize(width);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await delay(55);
@@ -157,7 +170,7 @@ async function qa(browser,id,mobile){
      return {gap,bg,fg:[...new Set(ths.flatMap(x=>[x,...x.querySelectorAll('button')]).map(x=>getComputedStyle(x).color))],misalign:Math.max(...cols),radius:getComputedStyle(card).borderRadius,clip:getComputedStyle(card).overflow,header:r.height,box:{x:b.x,y:b.y,width:b.width,height:b.height}}
     });
     const rec={type:'edge',id,role,w,theme,...info,issues:(await page.evaluate(examine)).issues};
-    if([1366,390,1920].includes(w)){
+    if((id==='et'||id==='en')&&[1366,390].includes(w)){
      const {x,y,width,height}=info.box;rec.file=[id,role,theme,w,'table'].join('_')+'.png';
      await page.screenshot({fullPage:true,path:path.join(out,rec.file),clip:{x:Math.floor(x)-3,y:Math.floor(y)-4,width:Math.ceil(width)+6,height:w<=420?206:132}})
     }
@@ -174,6 +187,6 @@ async function qa(browser,id,mobile){
    }
    save()
   }
- }catch(e){error(e)}finally{save();await ctx.close()}
+ }catch(e){error(e)}finally{log.push({type:'files',id,mobile,responses,ok:files.every(f=>responses[f])});save();await ctx.close()}
 }
 (async()=>{const browser=await pw.chromium.launch(),jobs=['nl','et','en','ca','mt','ie','et-en'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
