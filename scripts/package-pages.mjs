@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir, readFile, copyFile, lstat } from 'node:fs/promises';
+import { mkdir, readFile, copyFile, lstat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,14 +22,7 @@ function add(name) {
   if (!selected.has(name)) { selected.add(name); queue.push(name); }
 }
 add('index.html');
-add('react.html'); // Preserve the original application and all its assets.
-add('previews/slimmer-rows/index.html');
-add('previews/site-review/index.html');
-add('previews/wcag22/index.html');
 for (const name of tracked.keys()) {
-  // Publish the acceptance evidence and human-review CSVs with the sites.
-  if (name.startsWith('previews/acceptance-review/')) add(name);
-  // The independent Vue comparison is published at /vue/ alongside React.
   if (name.startsWith('vue/')) add(name);
   // PDF rendering loads its fonts, character maps and worker dynamically.
   if (name.includes('assets/pdfjs-5.6.205/') || /^assets\/.*\.(?:svg|png|jpe?g|webp|gif|ico|woff2?|ttf|otf|wasm)$/i.test(name)) add(name);
@@ -39,7 +32,7 @@ for (let i = 0; i < queue.length; i++) {
   const name = queue[i];
   if (!/\.(?:html|m?js|css)$/.test(name) || name.startsWith('assets/pdfjs-5.6.205/')) continue;
   const source = await readFile(path.join(root, name), 'utf8');
-  // Vite emits static imports, lazy import maps, URL assets and CSS URLs as literals.
+  // Follow local modules, stylesheets, fonts and other linked resources.
   const literals = source.matchAll(/["'`](\.?\.?\/?[A-Za-z0-9_./@+-]+\.(?:m?js|css|pdf|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|otf|wasm)(?:[?#][^"'`\s]*)?)["'`]/g);
   const cssUrls = source.matchAll(/url\(\s*([A-Za-z0-9_./@+-]+\.(?:woff2?|ttf|otf|svg|png|jpe?g|webp|gif))(?:[?#][^\s)]*)?\s*\)/g);
   for (const match of [...literals, ...cssUrls]) {
@@ -63,4 +56,7 @@ for (const name of [...selected].sort()) {
   if (!(await readFile(source)).equals(await readFile(dest))) throw new Error(`Copy mismatch: ${name}`);
   bytes += stat.size;
 }
-console.log(JSON.stringify({ output, files: selected.size, bytes, modules: [...selected].filter(name => /\.(?:m?js|css)$/.test(name) && !name.startsWith('assets/pdfjs-5.6.205/')).sort() }, null, 2));
+// A saved link to the retired site takes users back to the portal chooser.
+const redirect = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Country portals</title><meta http-equiv=\"refresh\" content=\"0;url=./\"></head><body><a href=\"./\">Choose your country portal</a></body></html>";
+await writeFile(path.join(output, 'react.html'), redirect);
+console.log(JSON.stringify({ output, files: selected.size + 1, bytes: bytes + Buffer.byteLength(redirect), modules: [...selected].filter(name => /\.(?:m?js|css)$/.test(name) && !name.startsWith('assets/pdfjs-5.6.205/')).sort() }, null, 2));

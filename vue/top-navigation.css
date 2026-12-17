@@ -680,9 +680,13 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
     padding-inline: 4px !important;
   }
   #main .queue-table-container .application-table :is(th,td) {vertical-align:middle}
+  html body #main .queue-table-container table.application-table tr > .status-col {
+    --table-cell-align: center;
+    text-align: center !important;
+  }
   #main .application-table .chamber-row-tools .icon-button :is(.icon,svg) {width:17px;height:17px;flex:none}
   #main .application-table .actions-col .icon-button:hover {background:var(--tint);color:var(--brand)}
-  @container queue (min-width: 976px) {
+  @container queue (width > 975px) {
     html body #main .queue-table-container table.application-table tr > th.actions-col {
       width: calc(var(--action-count) * (var(--action-size) + var(--action-gap)) + 12px) !important;
     }
@@ -690,7 +694,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
       padding-inline: 6px !important;
     }
   }
-  @container queue (min-width: 976px) and (max-width: 1210px) {
+  @container queue (width > 975px) and (max-width: 1210px) {
     #main .application-table { --action-size: 26px; }
     html body #main .queue-table-container table.chamber-application-table tr > th.reference-col {width:21%!important}
     html body #main .queue-table-container table.chamber-application-table tr > th.document-col {width:14%!important}
@@ -699,7 +703,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
       padding-inline: 4px !important;
     }
   }
-  @container queue (min-width: 976px) {
+  @container queue (width > 975px) {
     html body #main .queue-table-container table.application-table td.actions-col :is(.row-actions,.carnet-row-actions) {
       display:grid !important;
     }
@@ -723,10 +727,10 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
     justify-content:center;
   }
   @container queue (max-width: 975px) {
+    html body #main .queue-table-container table.application-table tr > th.actions-col {width:80px!important}
     html body #main .queue-table-container table.chamber-application-table tr > th.actions-col {
       width:calc(var(--action-count) * (var(--action-size) + var(--action-gap)) + 12px) !important;
     }
-    html body #main .queue-table-container table.application-table tr > th.actions-col {width:80px!important}
     html body #main .queue-table-container table.application-table td.actions-col .compact-actions {
       flex-direction:row;
       flex-wrap:nowrap;
@@ -785,16 +789,16 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   .portal-top .portal-tools .portal-account {min-width:36px}
 }
 
-@media screen and (max-width:380px) {
+@media screen and (max-width:420px) {
   /* The two descriptive columns share a track on very small screens. */
   #main .queue-table-container table.application-table :is(thead,tbody) {display:block}
   #main .queue-table-container table.application-table tr {
-    display:grid;grid-template-columns:minmax(0,1fr) 31% 70px;
+    display:grid;grid-template-columns:minmax(0,1fr) max(98px,32%) 72px;
     grid-template-areas:"reference status actions" "document status actions";
     align-items:center;border-block-end:1px solid var(--line);
   }
   #main .queue-table-container table.application-table tr:not(:has(.status-col)) {
-    grid-template-areas:"reference actions" "document actions";grid-template-columns:minmax(0,1fr) 70px
+    grid-template-areas:"reference actions" "document actions";grid-template-columns:minmax(0,1fr) 72px
   }
   #main .application-table .reference-col {grid-area:reference}
   #main .application-table .document-col {grid-area:document}
@@ -921,7 +925,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
         padding-inline-start:10px!important;
       }
     }
-    @media (max-width:380px) {
+    @media (max-width:420px) {
       & body #main .queue-table-container table.application-table tr > .document-col {
         padding-inline-start:10px!important;
       }
