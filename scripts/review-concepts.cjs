@@ -89,7 +89,7 @@ async function qa(browser,id,mobile){
  }
  const go=async p=>{await page.evaluate(h=>location.hash='#/'+h,role+'/'+p);await delay(180);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))};
  const snap=async (type,node)=>{await page.mouse.move(0,0);await node.screenshot({path:path.join(out,[id,role,theme,w,type].join('_')+'.png')})};
- const resize=async width=>{w=width;await page.setViewportSize({width:w,height:mobile?844:800});await delay(85)};
+ const resize=async width=>{w=width;await page.setViewportSize({width:w,height:mobile?844:800});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await delay(95)};
  const sizes=mobile?[390,320]:[1366,768,1161,1400,1920];
  try{
   await load(page,id);await delay(750);
@@ -101,7 +101,7 @@ async function qa(browser,id,mobile){
    if(await page.evaluate(()=>document.documentElement.dataset.theme)!==theme)throw Error('Wrong theme')
    phase='dashboard';await go('dashboard');await page.locator('main .metrics button').first().waitFor();
    if(role==='chamber')await page.locator('.attention-panel').waitFor();
-   const widths=!mobile&&theme==='light'?[...new Set([...sizes,761,800,900,950,1160,1170,1200,1279,1281,1310,1350,1360,1361,1399,1420,1440,1460,1500,1510,1511,1600])]:sizes;
+   const widths=!mobile&&theme==='light'?[...new Set([...sizes,761,800,900,959,960,1024,1160,1162,1170,1200,1230,1231,1279,1281,1310,1350,1360,1361,1399,1420,1440,1460,1500,1510,1511,1600])]:sizes;
    for(const width of widths){
     await resize(width);
     const info=await page.evaluate(()=>{
@@ -109,17 +109,33 @@ async function qa(browser,id,mobile){
      const fmt=el=>{const s=getComputedStyle(el);return [s.fontSize,s.fontWeight,s.fontFamily,s.lineHeight].join('/')};
      const fonts=[...new Set([...nav,...document.querySelectorAll('.portal-tools .chamber-button,.portal-account')].filter(e=>e.offsetWidth).map(fmt))];
      const wrap=new Set(show.map(x=>Math.round(x.getBoundingClientRect().top))).size>1;
+     const dash=document.querySelector('.exporter-dashboard');
+     let layout;
+     if(dash) {
+      const r=el=>el.getBoundingClientRect(),work=r(dash.querySelector('.work-column')),news=r(dash.querySelector('.chamber-column')),cards=[...dash.querySelectorAll('.chamber-block')];
+      const side=innerWidth>=960;
+      const placement=side?(news.left>=work.right&&work.width>news.width&&Math.abs(news.top-work.top)<1):news.top>=work.bottom;
+      const stacked=cards.every((card,i)=>!i||r(card).top>=r(cards[i-1]).bottom);
+      const overflow=[...dash.querySelectorAll('.work-column,.chamber-column,.chamber-block,.recent-row,.exporter-work-item,.card,.rejection-followup,button')].filter(e=>e.offsetWidth&&e.scrollWidth>e.clientWidth+2).map(e=>e.className);
+      layout={side,placement,stacked,overflow,work:Math.round(work.width),news:Math.round(news.width),count:cards.length,top:Math.round(work.top)}
+     }
      const panel=document.querySelector('.attention-panel'),btns=[...document.querySelectorAll('.attention-panel .attention')];
      const cut=btns.some(x=>x.clientWidth<x.scrollWidth-1||x.clientHeight<x.scrollHeight-1||x.querySelector('strong').getBoundingClientRect().right>x.querySelector('span').getBoundingClientRect().left+1);
-     return {fonts,wrap,overflow:document.documentElement.scrollWidth-innerWidth,card:panel?.offsetHeight,items:btns.length,cut,names:btns.map(b=>b.querySelector('span').innerText),count:btns.map(b=>Number(b.querySelector('strong').innerText)),stack:new Set(btns.map(x=>x.offsetTop)).size}
+     return {layout,fonts,wrap,overflow:document.documentElement.scrollWidth-innerWidth,card:panel?.offsetHeight,items:btns.length,cut,names:btns.map(b=>b.querySelector('span').innerText),count:btns.map(b=>Number(b.querySelector('strong').innerText)),stack:new Set(btns.map(x=>x.offsetTop)).size}
     });
     const issues=sizes.includes(w)?(await page.evaluate(examine)).issues:[];
     log.push({type:'nav',role,id,theme,w,...info,issues});
+    if(id==='nl'&&role==='chamber'&&w===1161)await snap('nav',page.locator('.portal-top'));
     if([1920,1366,390].includes(w)){
      await snap('nav',page.locator('.portal-top'));
      if(mobile){await page.locator('.navigation-trigger').click();await delay(95);await snap('menu',page.locator('#portal-links'));
       await page.keyboard.press('Escape');await delay(90)}
      if(role==='chamber')await snap('needs',page.locator('.attention-panel'));
+     else {
+      await page.mouse.move(0,0);
+      const box=await page.locator('.exporter-dashboard').boundingBox();
+      await page.screenshot({fullPage:true,path:path.join(out,[id,role,theme,w,'work'].join('_')+'.png'),clip:{x:Math.floor(box.x)-2,y:Math.floor(box.y)-2,width:Math.ceil(box.width)+4,height:Math.ceil(box.height)+5}});
+     }
     }
    }
    if(role==='chamber'&&theme==='light'){
