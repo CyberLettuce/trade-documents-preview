@@ -22,13 +22,6 @@ async function qa(browser,id,mobile){
  const page=await ctx.newPage();page.setDefaultTimeout(8200);
  let role='chamber',theme='light',w=0,phase='load';
  const error=e=>log.push({type:'error',mobile,id,role,theme,w,phase,error:String(e).slice(0,325)});page.on('pageerror',error);
- const mount=async page=>{await page.route(home+'**',async route=>{
-  let p=new URL(route.request().url()).pathname.slice(new URL(home).pathname.length)||'index.html';
-  if(p.endsWith('/'))p+='index.html';
-  const file=path.resolve('_site-check',p);if(!file.startsWith(path.resolve('_site-check')+path.sep)||!fs.existsSync(file)){log.push({error:'missing '+p});return route.fulfill({status:404,body:'missing'})}
-  return route.fulfill({path:file})
- })};
- await mount(page);
  const go=async p=>{await page.evaluate(h=>location.hash='#/'+h,role+'/'+p);await delay(180);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))};
  const snap=async (type,node)=>{await page.mouse.move(0,0);await node.screenshot({path:path.join(out,[id,role,theme,w,type].join('_')+'.png')})};
  const resize=async width=>{w=width;await page.setViewportSize({width:w,height:mobile?844:800});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await delay(95)};
