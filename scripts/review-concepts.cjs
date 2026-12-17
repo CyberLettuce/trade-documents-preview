@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),pw=require('playwright'),out=path.resolve('qa-results');
 fs.mkdirSync(out,{recursive:true});
+// Confirm deployment cbc3b4f155bea6ec7494ad7e25064cb0ca4f8a3e from a new browser profile.
 const log=[],save=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
 const home='https://cyberlettuce.github.io/trade-documents-preview/',countries=['en','ca','ie','mt','et','et-en','nl'];
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
