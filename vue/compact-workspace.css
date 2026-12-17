@@ -235,3 +235,169 @@
     min-block-size: 44px;
   }
 }
+/* Give working information a consistent hierarchy in both portals. */
+#main {
+  --portal-task-size: .875rem;
+  --portal-meta-size: .75rem;
+  --portal-heading-size: 1.25rem;
+}
+#main :is(.dashboard-grid .card-heading h2,.editor-step-heading h2) {
+  font-size: var(--portal-heading-size);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+#main #editor-step-title { scroll-margin-block-start: 64px; }
+#main :is(.dashboard-grid .reference,.application-table .application-reference-link,.pack-summary-identity strong) {
+  font-size: var(--portal-task-size);
+  font-weight: 600;
+  line-height: 1.4;
+}
+#main :is(.dashboard-grid small,.application-table .reference-col small,.pack-summary-save-hint) {
+  font-size: var(--portal-meta-size);
+  line-height: 1.45;
+}
+#main :is(.dashboard-grid,.application-table,.pack-summary-bar) .badge {
+  font-size: var(--portal-task-size);
+  font-weight: 600;
+  line-height: 1.3;
+}
+#main .application-table .queue-payment-notice {
+  font-size: .8125rem;
+  font-weight: 600;
+}
+#main .dashboard-grid .work-row small bdi {
+  overflow-wrap: anywhere;
+}
+#main .dashboard-grid .queue-wait {
+  color: var(--text);
+  font-size: var(--portal-task-size);
+  font-weight: 600;
+}
+#main :is(.queue-action,.dashboard-draft-action) {
+  min-block-size: 32px;
+  padding-inline: 4px;
+  font-size: var(--portal-task-size);
+  font-weight: 600;
+  line-height: 1.35;
+}
+#main .dashboard-draft-action {
+  display: block;
+  max-inline-size: 100%;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#main .dashboard-grid .chamber-work-item {
+  grid-template-columns: minmax(0,1fr) auto minmax(60px,auto);
+}
+#main .dashboard-grid .exporter-work-item {
+  grid-template-columns: minmax(0,1fr) auto;
+}
+#main .chamber-application-table .actions-col .row-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#main .chamber-dashboard + .metrics {
+  margin-block-start: 24px;
+}
+/* The shared table density rules give icon actions a fixed width. */
+html body #main .chamber-application-table .row-actions > .queue-action {
+  width: auto !important;
+  min-width: 50px !important;
+}
+@media (max-width: 760px) {
+  #main {
+    --portal-task-size: .8125rem;
+    --portal-heading-size: 1.125rem;
+  }
+  #main .application-table .status-col .badge {
+    padding-inline: 4px;
+    overflow-wrap: normal;
+  }
+  #main .application-table .status-col .status-icon {
+    display: none;
+  }
+  html body #main .chamber-application-table .row-actions {
+    flex-direction: column !important;
+  }
+  #main .chamber-application-table .actions-col {
+    width: 63px;
+  }
+}
+@media (max-width: 480px) {
+  #main .chamber-dashboard-actions {
+    flex-basis: 100%;
+    justify-content: start;
+  }
+  #main .dashboard-grid .chamber-work-item {
+    grid-template-columns: minmax(0,1fr) auto;
+  }
+  #main .chamber-work-item .status-stack {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: row;
+    justify-content: start;
+  }
+  #main .chamber-work-item .queue-action {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media (pointer: coarse) {
+  #main :is(.queue-action,.dashboard-draft-action) {
+    min-block-size: 44px;
+  }
+}
+
+.pending-exporter-facts {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px 20px;
+  margin-block: 0 18px;
+}
+.pending-exporter-facts dt {
+  font-size: .75rem;
+  color: var(--muted);
+}
+.pending-exporter-facts dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.pending-exporter-acceptance {
+  margin-block-end: 14px;
+}
+.pending-exporter-acceptance h3 {
+  font-size: 1rem;
+}
+.exporter-notes-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-block-size: 40px;
+  margin-block-end: 4px;
+}
+.exporter-notes-heading label {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.exporter-notes textarea[readonly] {
+  background: var(--sidebar);
+  color: var(--text);
+  border-color: var(--line);
+}
+.exporter-notes .dialog-actions {
+  flex-wrap: wrap;
+  margin-block-start: 12px;
+}
+#main .application-table .queue-exporter-details {
+  min-block-size: 24px;
+  max-inline-size: 100%;
+  padding: 2px 0;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

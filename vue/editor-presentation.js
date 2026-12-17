@@ -24,6 +24,8 @@ export function stepTitle(step,record,fallback){
  return fallback;
 }
 export function stepDescription(step,record){
+ if(step==='foreignEvidence')return 'Explain the origin of imported goods here. Arrange delivery of the documents in Supporting Evidence.';
+ if(step==='security'&&record.document==='ATA Carnet')return 'Change the holder in Box A, the goods type in Box C and the itinerary in Box P.';
  return {
   parties:'Use stored details or enter them below.',holder:'Use stored details or enter them below.',consignee:'Use stored details or enter them below.',
   transport:'How the goods will travel. This box is optional.',remarks:['EUR1','EUR-MED'].includes(record.document)?'Choose a template. The wording printed in EUR1 Box 7 updates from the details you enter.':'Choose a template. Replacement adds the standard wording for a replacement certificate.',
@@ -81,7 +83,7 @@ export function reviewGroups(f,ws){
  const totals=itemTotals(f.items||[]);
  groups.push({title:ata?'General list':'Goods & origin',step:'goods',rows:[row('Goods',(f.items?.length?f.items.map((item,i)=>(i+1)+'. '+item.description).join('\n'):f.goods),true),...(ata?[row('Number of pieces',totals.pieces),row('Weight',Object.entries(totals.weights).map(([unit,weight])=>weight+' '+unit).join(', ')),row('Value',totals.value)]:[row('Country of origin',uk?[f.origin,...additionalOriginCountries(f)].filter(Boolean).join(', '):f.origin),row('Total gross',f.gross),row('Total net',f.net),...(uk&&f.cube?[row('Total Cube',f.cube+' '+f.cubeUnit)]:[])])]});
  if(f.document==='Import certificate')groups.push({title:'Import details',step:'iic',rows:[row('End use of goods',f.endUse,true),row('Import value',f.importValue),row('Currency',f.currency),row('Supplier name',f.supplier,true),row('Purchase order number',f.purchaseOrder,true)]});
- if(f.documents.includes('Commercial invoice'))groups.push({title:'Invoice details',step:'invoice',rows:[row('Invoice number',f.invoiceNumber,true),row('Invoice date',f.invoiceDate),row('Buyer',f.buyer,true),row('Currency',f.currency)]});
+ if(f.documents.includes('Commercial invoice'))groups.push({title:'Invoice details',step:'invoice',rows:[row('Invoice number',f.invoiceNumber,true),row('Invoice date',f.invoiceDate&&Number.isFinite(Date.parse(f.invoiceDate))?new Date(f.invoiceDate).toLocaleDateString(typeof document==='undefined'?'en-GB':document.documentElement.lang==='en'?'en-GB':document.documentElement.lang,{dateStyle:'long',timeZone:'UTC'}):f.invoiceDate),row('Buyer',f.buyer,true),row('Currency',f.currency)]});
  if(uk&&[f.applicant,f.applicantAddress].some(Boolean))groups.push({title:'Applicant',step:'applicant',rows:[row('Applicant name',f.applicant,true),row('Applicant address',f.applicantAddress,true)]});
  if(uk&&manufacturerLines(f).length)groups.push({title:'Reverse – Manufacturers',step:'manufacturers',rows:[row('Manufacturers',manufacturerLines(f).join('\n\n'),true)]});
  const evidenceRows=uk?[row('Evidence method',UK_EVIDENCE_OPTIONS[f.evidence]),...(f.evidence==='post'&&f.evidenceWetStamp?[row('Wet stamp required',f.evidenceWetStamp==='yes'?'Yes':'No')]:[]),...(f.evidence==='other'?[row('Evidence details',f.evidenceDetails,true)]:[])]:[row('Evidence method',({upload:'Uploaded documents',post:'Documents sent separately',held:'Evidence held on file'})[f.evidence]||f.evidence),row('Stamp reference',f.stampReference,true),row('Evidence details',f.evidenceDetails,true)];
