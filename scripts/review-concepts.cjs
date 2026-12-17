@@ -26,11 +26,13 @@ async function run(browser,id,mobile){
    await L(ref).focus();await L(ref).press('End');await page.keyboard.type('91');await L(ref).press('Backspace');
    assert.equal(await L(ref).inputValue(),code);
    const selected=await L(ref).evaluate(x=>{x.select();return x.value.slice(x.selectionStart,x.selectionEnd)});assert.equal(selected,code);
-   await L(ref).evaluate(x=>x.blur());
+   if(label==='chamber'&&id==='en')await L(ref).screenshot({path:path.join(out,'selected-'+w+'.png')});
+   const colours=await L(ref).evaluate(x=>{const normal=getComputedStyle(x),selected=getComputedStyle(x,'::selection');x.setSelectionRange(0,0);x.blur();return [normal.color,normal.backgroundColor,selected.color,selected.backgroundColor]});
+   run.colours=colours;
    run.steps.push([label,code,await L(ref).getAttribute('aria-label')]);
    if(picture&&['en','et','nl'].includes(id)){
     const file=id+'_'+label+'_'+w+'.png';
-    await page.evaluate(()=>scrollTo(0,0));await wait(220);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await wait(220);
     await page.screenshot({path:path.join(out,file),clip:{x:0,y:0,width:w,height:mobile?760:530}});
    }
    return code

@@ -115,9 +115,13 @@ export const SettingsPage={components:{RecordManager,ProfilePage},setup(){const 
  const activitySort=useColumnSort((entry,key)=>key==='at'?sortableDate(entry.at):entry[key]);
  const archive=computed(()=>[...Object.entries(ws.saved).filter(([kind])=>kind!=='clients'||app.clientsEnabled).flatMap(([kind,rows])=>rows.filter(r=>r.status==='Archived').map(r=>({kind,title:STORED_TYPES[kind],row:r}))),...[...Object.keys(SETUP_TYPES),'signatures'].flatMap(kind=>ws[kind].filter(r=>r.status==='Archived').map(r=>({kind,title:SETUP_TYPES[kind]||'Signatures',row:r}))) ]);
  function route(){const path=app.route.value.split('/')[3];if(tabs.value.some(([id])=>id===path))section.value=path;else section.value='profile'}watch(app.route,route,{immediate:true});watch(chamber,route);
- function saveCompany(){if(!admin.value)return;if(!profile.value.name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.value.email)){message.value='Enter a company name and valid email address.';return}// Company edits cannot replace account identifiers or Chamber-managed fields.
+ function saveCompany(){
+  if(!admin.value)return;
+  if(!profile.value.name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.value.email)){message.value='Enter a company name and valid email address.';return}
+  // Company edits cannot replace account identifiers or Chamber-managed fields.
   for(const key of ['name','address','country','contact','email','phone']) activeAccount.value[key]=profile.value[key];
-  audit('Company details updated',profile.value.name);app.notify('Company details saved.');message.value=''}
+  audit('Company details updated',profile.value.name);app.notify('Company details saved.');message.value=''
+ }
  function saveChamber(){if(!chamberDetails.value.name.trim()){message.value='Enter the Chamber name.';return}Object.assign(ws.settings,clone(chamberDetails.value));audit('Chamber details updated');app.notify('Chamber details saved.');message.value=''}
  function saved(){audit('Settings updated',section.value);app.notify('Settings saved.');}
  function restore(item){item.row.status=item.row.previousStatus||'Active';if(item.kind==='staff'){const s=ws.signatures.find(s=>s.staffId===item.row.id);if(s&&s.beforeArchive){s.status=item.row.status==='Active'?s.beforeArchive:'Inactive';delete s.beforeArchive;}}audit('Record restored',item.row.name)}

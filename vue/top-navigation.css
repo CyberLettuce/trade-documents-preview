@@ -663,8 +663,12 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
 @media screen {
   #main .form-field > input[readonly] {
     background-color:var(--sidebar);
-    color:inherit;
+    color:var(--text);
     cursor:text;
+  }
+  #main .form-field > input[readonly]::selection {
+    background-color:var(--focus);
+    color:var(--surface);
   }
 }
 
