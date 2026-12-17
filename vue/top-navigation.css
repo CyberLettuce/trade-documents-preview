@@ -659,6 +659,15 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   html body #main .queue-table-container table.chamber-application-table tr>.document-col {padding-block-start:1px!important}
 }
 
+/* Read-only form fields remain selectable and retain normal text contrast. */
+@media screen {
+  #main .form-field > input[readonly] {
+    background-color:var(--sidebar);
+    color:inherit;
+    cursor:text;
+  }
+}
+
 /* Only Estonia’s New actions use the country colour, in either language. */
 @media screen {
   html[data-portal="et"] #app button.primary.new-record:enabled {
