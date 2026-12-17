@@ -84,7 +84,7 @@ html[data-layout=horizontal] {
     font-weight:500;font-size:.875rem;line-height:1.4;padding:6px 10px;white-space:normal
   }
   html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button:hover {background:var(--sidebar);color:var(--text)}
-  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button:is([aria-selected=true],[aria-pressed=true]) {background:var(--tint);color:var(--brand);font-weight:650;border-color:color-mix(in srgb,var(--brand) 25%,transparent)}
+  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button:is([aria-selected=true],[aria-pressed=true]) {background:var(--tint);color:var(--brand);font-weight:650;border-color:var(--brand)}
   html[data-layout=horizontal] body #main .status-tabs button::after {display:none}
   html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs .count {background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font-weight:600}
   html[data-layout=horizontal] body #main .application-options {margin-block:10px 14px}
@@ -314,7 +314,7 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
  display:grid;grid-template-columns:minmax(0,1fr) minmax(3ch,auto) 18px;
  column-gap:12px;align-items:center;justify-content:stretch;text-align:start;
  width:100%;min-height:44px;height:auto;line-height:1.4;
- margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;
+ margin:0 0 10px;padding:10px 12px;border:1px solid var(--control-stroke);border-radius:4px;
  font:inherit;white-space:normal;
 }
 #main .chamber-dashboard .card>.attention:last-child {margin-bottom:0}
@@ -485,4 +485,176 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
 @media(max-width:760px){
  #main table.application-table td.reference-col:has(.queue-company) .application-reference-link,
  #main table.application-table td.reference-col:has(.queue-company) .application-reference-link bdi {font-size:.8125rem!important}
+}
+
+/* A permanent application pack, a wide document, and a narrower inspector. */
+@media screen {
+  #main .review-layout.site-review-pack {
+    display:grid;
+    grid-template-columns:clamp(155px,13vw,222px) minmax(0,1fr) clamp(362px,34%,660px);
+    gap:14px;
+    align-items:start;
+  }
+  #main .site-review-pack.preview-hidden {grid-template-columns:clamp(155px,18vw,250px) minmax(0,1fr)}
+  #main .site-review-pack.preview-hidden #pack-document-preview {display:none}
+  #main .site-review-pack #pack-page-list {
+    display:flex;flex-flow:column nowrap;align-items:stretch;
+    gap:6px;min-width:0;padding:12px 9px;
+  }
+  #main #pack-page-list h2 {margin:0 0 4px;font-size:.875rem}
+  #main #pack-page-list>button {margin:0;padding:9px 7px;min-width:0;gap:7px;text-align:start}
+  #main #pack-page-list>button span {min-width:0;overflow-wrap:anywhere}
+  #main #pack-page-list>button .icon {flex:none}
+  #main #pack-page-list>button[aria-pressed=true] {box-shadow:inset 3px 0 var(--brand);font-weight:600}
+  #main .site-review-pack #pack-details-panel {padding:14px;min-width:0;grid-column:auto;width:auto}
+  #main #pack-details-panel .detail-tabs {flex-wrap:wrap;gap:2px}
+  #main #pack-details-panel .detail-tabs button {min-width:0;padding:6px 7px;overflow-wrap:anywhere}
+  #main #pack-document-preview {min-width:0;scroll-margin-top:10px}
+  #main .site-review-pack .paper-space:not(.compact-fit-page) {background:var(--sidebar);padding:10px;max-height:max(290px,calc(100dvh - var(--portal-header) - 262px))}
+  #main .site-review-pack .paper-space.fit-page {display:grid;justify-items:center}
+  #main .pdf-controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;padding:10px}
+  #main .pdf-controls :is(label,select) {max-width:100%;min-width:0}
+  #main .pdf-controls .document-tool, #main .pdf-controls .review-read-button {
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;
+    padding:5px 8px;font-size:.8125rem;line-height:1.3;max-width:100%;white-space:normal;
+  }
+  #main .pdf-controls .document-tool .icon {width:16px;height:16px;flex:none}
+  #main .pdf-controls .document-tool:disabled {opacity:1;color:var(--muted);border-color:var(--line);background:var(--sidebar)}
+  @media(min-width:901px) {
+    #main .site-review-pack :is(#pack-details-panel,#pack-page-list) {
+      position:sticky;top:calc(var(--portal-header) + 10px);overflow:auto;
+      max-height:calc(100dvh - var(--portal-header) - 140px);scroll-padding-block:12px;
+    }
+  }
+  @media(max-width:1150px) {
+    #main .review-layout.site-review-pack {grid-template-columns:minmax(0,1fr) minmax(348px,39%);gap:12px}
+    #main .review-layout.site-review-pack.preview-hidden {grid-template-columns:minmax(0,1fr)}
+    #main .site-review-pack #pack-page-list {
+      grid-column:1/-1;position:static;flex-flow:row wrap;align-items:center;padding:7px 10px;
+      max-height:none;overflow:visible;
+    }
+    #main #pack-page-list h2 {margin:0;padding:0 5px}
+    #main #pack-page-list>button {width:auto;max-width:100%;padding:6px 9px;align-items:center}
+    #main #pack-page-list>button small {display:inline;margin-inline-start:6px}
+  }
+  @media(max-width:900px) {
+    #main .review-layout.site-review-pack {grid-template-columns:minmax(0,1fr);padding-bottom:18px}
+    #main .site-review-pack #pack-details-panel {position:static;max-height:none;overflow:visible}
+    #main .site-review-pack + .review-actions {position:static;flex-wrap:wrap;gap:10px;padding:12px 0}
+    #main .site-review-pack + .review-actions>div {display:flex;flex-wrap:wrap;max-width:100%}
+  }
+  @media(max-width:520px) {
+    #main .site-review-pack #pack-page-list {align-items:stretch;flex-direction:column;padding:10px}
+    #main #pack-page-list>button {width:100%;min-height:38px}
+    #main .pdf-controls .document-tool {min-height:38px}
+    #main #pack-document-preview .pdf-controls label:first-child {flex-basis:100%}
+    #main #pack-document-preview .pdf-controls label:first-child select {flex:auto}
+  }
+}
+@media screen {
+  #app .badge {border-radius:999px;padding:3px 10px;line-height:1.35;min-height:24px;
+    text-align:center;font-weight:600;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 20%,transparent)}
+  #app .badge .icon {flex-shrink:0}
+  html[data-theme=dark] #app .badge:not(.pending,.priority,.draft,.rejected,.in-progress,.approved,.auto-accepted) {background:#3c4149;color:#edf1f7}
+  html[data-theme=dark] #app .badge.auto-accepted {background:#173e3c;color:#a4efe2}
+  html[data-theme=dark] #app :is(input,textarea)::placeholder {color:#c0c4cb;opacity:1}
+  html[data-theme=light] #app :is(input,textarea)::placeholder {color:#666;opacity:1}
+  html[data-theme=dark] #app :is(input,textarea,select):enabled {border-color:#939aa4}
+  html[data-theme=dark] #app :focus-visible {outline:3px solid #99d4ff;outline-offset:2px}
+  #main .default-application-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:16px;margin-bottom:20px}
+  #main .default-application-fields label {min-width:0;margin:0}
+  .portal-tools {gap:6px}
+  @media (max-width:1280px) {
+    html[lang] .portal-tools .chamber-button span:not(.icon) {display:none}
+    .portal-tools {gap:2px}
+  }
+  @media (max-width:430px) {
+    .portal-tools .chamber-button {min-width:34px;min-height:40px;padding:4px}
+    .portal-tools .portal-shortcuts {padding-inline-start:0}
+    .portal-top {gap:4px;padding-inline:7px}
+    .portal-home b {white-space:normal;line-height:1.15}
+  }
+}
+
+@media screen {
+  #main .chamber-row-tools {display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap}
+  #main .chamber-row-tools .icon-button :is(.icon,svg) {width:17px;height:17px;flex:none}
+  #main .chamber-row-tools .icon-button:hover {background:var(--tint);color:var(--brand)}
+  html body #main .queue-table-container table.chamber-application-table tr>td.actions-col {padding-inline:4px!important}
+  html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:168px!important}
+  html body #main .queue-table-container table.chamber-application-table td.actions-col .chamber-row-tools>button {
+    display:inline-flex!important;width:29px!important;min-width:29px!important;min-height:34px!important;padding:4px!important;
+  }
+  @media(max-width:1000px) {
+    html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:110px!important}
+  }
+  @media(max-width:600px) {
+    html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:75px!important}
+    #main .chamber-row-tools {gap:2px}
+  }
+}
+
+@media screen {
+  #main .site-review-pack #pack-page-list h2 {display:flex;gap:6px;align-items:center}
+  #main .site-review-pack #pack-page-list h2 .icon {width:16px;height:16px}
+  #main .pack-summary-tools .review-layout-actions:empty {display:none}
+  #main table.chamber-application-table th.actions-col {text-align:center!important}
+  #main table.chamber-application-table .chamber-row-tools {width:100%}
+  #app :is(.review-layout-actions,.pdf-controls,.button-row,.review-actions,.dialog-actions,.queue-shortcuts,.list-options,.form-actions,.exporter-identity,.rejection-followup,.card-heading,.editor-action-bar,.pagination,.signature-methods) button:enabled:not(.text-button,.primary,.danger,.icon-button,.reference,[aria-pressed=true]),
+  #app .preview-data button, #app button:has(.wide-manage), #app .exporter-notes textarea, #app .signature-methods button[aria-pressed=true] {border-color:var(--control-stroke)}
+  #app .signature-methods button[aria-pressed=true] {box-shadow:inset 0 -3px var(--brand)}
+  #app button.primary:disabled {color:var(--muted);background:var(--sidebar);border-color:var(--line);opacity:1;cursor:not-allowed}
+  html[data-theme=dark] #app button.primary:enabled {border-color:#f49964}
+  #app .queue-shortcuts button[aria-pressed=true], #app #main .button-row>button:has(.preview-wide-label)[aria-pressed=true], #app #main .pdf-view-choice button[aria-pressed=true] {border-color:var(--brand)!important}
+  html {--control-stroke:#828282}
+  html[data-theme=dark] {--control-stroke:#989fa7}
+  #app .button-row .icon-button:disabled {color:var(--muted);opacity:.85}
+  #app .proof-label {display:inline-block;color:var(--text);font-weight:600;margin-inline-end:10px}
+  @media(max-width:520px){
+    html body #main .queue-table-container table.chamber-application-table tr>:is(th,td) {padding-inline:3px!important}
+    html body #main .queue-table-container table.chamber-application-table tr>th.reference-col {width:27%!important}
+    html body #main .queue-table-container table.chamber-application-table tr>th.status-col {width:24%!important}
+    html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:70px!important}
+    #main table.chamber-application-table th .column-sort-button {overflow-wrap:anywhere;justify-content:flex-start}
+    #main table.chamber-application-table td.status-col .badge {border-radius:13px}
+  }
+}
+
+/* Keep chat discoverable when help and account switch to compact controls. */
+html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.icon) {display:inline}
+.portal-tools-divider {display:block;flex:none;width:1px;height:26px;background:var(--control-stroke);margin-inline:2px}
+@media(max-width:1360px){
+  .portal-tools .live-chat-button {gap:5px;padding-inline:6px;font-size:.8125rem}
+}
+@media(max-width:430px) {
+  .portal-top .portal-tools .live-chat-button {font-size:.8125rem;gap:4px;padding-inline:3px}
+  .portal-top .platform-switch .portal-home {white-space:normal;min-width:0}
+  .portal-top .platform-switch .portal-home b {display:block;line-height:1.25}
+}
+@media(max-width:360px) {
+  .portal-top .portal-tools .live-chat-button {flex-direction:column;gap:1px;line-height:1.25;font-size:.75rem}
+  .portal-top .portal-account>.icon {display:none}
+  .portal-top .portal-tools .portal-account {min-width:36px}
+}
+
+@media screen and (max-width:380px) {
+  /* The two descriptive columns share a track on very small screens. */
+  #main .queue-table-container table.chamber-application-table :is(thead,tbody) {display:block}
+  #main .queue-table-container table.chamber-application-table tr {
+    display:grid;grid-template-columns:minmax(0,1fr) 31% 70px;
+    grid-template-areas:"reference status actions" "document status actions";
+    align-items:center;border-block-end:1px solid var(--line);
+  }
+  #main .queue-table-container table.chamber-application-table tr:not(:has(.status-col)) {
+    grid-template-areas:"reference actions" "document actions";grid-template-columns:minmax(0,1fr) 70px
+  }
+  #main .chamber-application-table .reference-col {grid-area:reference}
+  #main .chamber-application-table .document-col {grid-area:document}
+  #main .chamber-application-table .actions-col {grid-area:actions}
+  #main .chamber-application-table .status-col {grid-area:status}
+  html body #main .queue-table-container table.chamber-application-table tr>:is(th,td):is(.reference-col,.document-col,.actions-col,.status-col) {
+    width:100%!important;max-width:100%!important;min-width:0;box-sizing:border-box;border-block:0;
+  }
+  html body #main .queue-table-container table.chamber-application-table tr>.reference-col {padding-block-end:1px!important}
+  html body #main .queue-table-container table.chamber-application-table tr>.document-col {padding-block-start:1px!important}
 }
