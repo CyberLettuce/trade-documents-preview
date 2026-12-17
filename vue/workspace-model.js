@@ -5,7 +5,7 @@ export const clone=value=>JSON.parse(JSON.stringify(value));
 export const uid=()=>crypto.randomUUID();
 export const now=()=>new Date().toISOString();
 export const STORED_TYPES={buyers:'Buyers',exporters:'Exporters',consignees:'Consignees',manufacturers:'Manufacturers',declarations:'Invoice declarations',signatories:'Signatories',clients:'Clients'};
-export const SETUP_TYPES={signatures:'Signatures',payments:'Payment options',deliveries:'Delivery methods',pricing:'Pricing lists',workflows:'Workflow steps'};
+export const SETUP_TYPES={staff:'Users & signatures',payments:'Payment options',deliveries:'Delivery methods',pricing:'Pricing lists',workflows:'Workflow steps'};
 export const REPORTS={overview:'Overview',bcc:'BCC report',invoice:'Invoice report',audit:'Audit report',aviva:'Aviva report',single:'Single check report',users:'User Performance'};
 const field=(key,label,type='text',extra={})=>({key,label,type,...extra});
 const contactFields=[field('reference','Reference','text',{required:true}),field('name','Name','text',{required:true}),field('address','Address','textarea'),field('country','Country','country'),field('email','Email address','email'),field('phone','Telephone'),field('vat','VAT number')];

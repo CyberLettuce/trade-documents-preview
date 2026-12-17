@@ -74,7 +74,7 @@ export const ExporterDetailsDialog={
         ['Formal undertaking renewal',row?.renewal?formatDate(row.renewal):''],
       ].filter(([,value])=>value);
     });
-    return {details,facts};
+    return {details,facts,autoAcceptance:useApp().autoAcceptance};
   },
   template:String.raw`<Modal title="Exporter details" @close="$emit('close')">
     <dl class="pending-exporter-facts">
@@ -83,7 +83,7 @@ export const ExporterDetailsDialog={
         <dd translate="no"><a v-if="href" dir="ltr" :href="href">{{value}}</a><span v-else>{{value}}</span></dd>
       </div>
     </dl>
-    <section v-if="details.account" class="pending-exporter-acceptance">
+    <section v-if="details.account&&autoAcceptance" class="pending-exporter-acceptance">
       <h3>Auto Accept</h3>
       <template v-if="details.client">
         <p translate="no">{{details.client.name}}</p>

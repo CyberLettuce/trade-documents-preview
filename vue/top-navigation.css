@@ -53,7 +53,7 @@ html[data-layout=horizontal] {
 .site-name {margin-inline-start:auto;color:var(--muted)}
 .portal-launcher .portal-who,.shortcut-caption {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;padding-inline-start:10px}
 .portal-who strong {font-size:1rem;overflow-wrap:anywhere}
-.portal-who {border-bottom:1px solid var(--line);padding-bottom:6px}
+.portal-who {padding-bottom:4px}
 .portal-launcher .portal-who button,.portal-launcher .shortcut-caption button {font-size:.81rem;color:var(--brand);min-height:33px;gap:4px}
 .portal-launcher .shortcut-caption {font-size:.81rem;color:var(--muted);padding-top:6px;border-block-start:1px solid var(--line)}
 .shortcut-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:3px;padding-block-end:6px}
@@ -306,4 +306,183 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
  #main #report-results .overview-grid th:not(:last-child) .brief-caption{display:none}
  #main #report-results .overview-grid th .column-sort-button{flex-direction:row;justify-content:flex-start;align-items:center;gap:4px;flex-wrap:wrap;min-height:26px;padding:0}
  #main #report-results .overview-grid th:nth-child(5) .column-sort-button{justify-content:center}
+}
+
+/* Give the three attention rows the same tracks, whether they link or filter. */
+#main .chamber-dashboard .work-column {container:worklist / inline-size}
+#main .chamber-dashboard .card>.attention {
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(3ch,auto) 18px;
+ column-gap:12px;align-items:center;justify-content:stretch;text-align:start;
+ width:100%;min-height:44px;height:auto;line-height:1.4;
+ margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;
+ font:inherit;white-space:normal;
+}
+#main .chamber-dashboard .card>.attention:last-child {margin-bottom:0}
+#main .chamber-dashboard .attention>span:first-child {min-width:0;overflow-wrap:anywhere;hyphens:auto}
+#main .chamber-dashboard .card>.attention>strong {text-align:end;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+#main .chamber-dashboard .card>.attention>.icon {justify-self:center;width:16px;height:16px}
+#main .chamber-dashboard .card:has(>.chamber-work-item){
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:16px;align-items:center
+}
+#main .chamber-dashboard .card:has(>.chamber-work-item)>* {grid-column:1/-1;min-width:0}
+#main .chamber-dashboard .chamber-work-item{
+ display:grid;grid-template-columns:subgrid;align-items:center;padding-block:14px;
+}
+#main .chamber-work-item>div:first-child {min-width:0;grid-row:1;grid-column:1}
+#main .chamber-work-item :is(.reference,small){white-space:normal;text-align:start;overflow-wrap:anywhere;justify-content:start}
+#main .chamber-work-item .status-stack{display:contents}
+#main .chamber-work-item .status-stack>.badge{grid-column:3;grid-row:1;justify-self:start;align-self:center}
+#main .chamber-work-item .status-stack>.priority{grid-column:2;grid-row:1}
+#main .chamber-work-item .queue-action {grid-column:4;grid-row:1;justify-self:stretch;justify-content:center;min-height:38px;white-space:normal}
+#main .chamber-dashboard .chamber-column:has(>:only-child){grid-template-columns:minmax(0,1fr)}
+#main .dashboard-grid .card-heading{flex-wrap:wrap;row-gap:10px}
+#main .dashboard-grid .recent-row .reference{justify-content:flex-start;text-align:start;min-width:0;white-space:normal}
+@container worklist (max-width: 640px){
+ #main .chamber-dashboard .card:has(>.chamber-work-item){display:block}
+ #main .chamber-dashboard .chamber-work-item{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ #main .chamber-work-item>div:first-child {grid-column:1/-1}
+ #main .chamber-work-item .status-stack {display:flex;grid-column:1;grid-row:2;flex-direction:row;justify-content:flex-start;align-items:center;min-width:0;flex-wrap:wrap}
+ #main .chamber-work-item .status-stack>.badge{max-width:100%;white-space:normal;hyphens:auto;overflow-wrap:anywhere}
+ #main .chamber-work-item .queue-action{grid-column:2;grid-row:2}
+ #main .chamber-dashboard .chamber-dashboard-actions{justify-content:start;flex-wrap:wrap}
+}
+
+.quick-access-picker .shortcut-limit{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;line-height:1.45}
+.shortcut-limit strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.quick-access-options label:has(input:disabled){color:var(--muted);cursor:not-allowed}
+.quick-access-options label span:last-child{min-width:0;white-space:normal;hyphens:auto;overflow-wrap:anywhere}
+.quick-access-options label{min-inline-size:0;height:auto}
+
+/* Account identity and Chamber setup use the available width before wrapping. */
+#main .exporter-identity {display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:14px 0}
+#main .exporter-identity>div {min-width:0;flex:1 1 250px;border-inline-start:1px solid var(--line);padding-inline-start:20px}
+#main .exporter-identity h1 {margin:0;font-size:1.25rem;line-height:1.3;overflow-wrap:anywhere}
+#main .exporter-identity p {margin:2px 0 0;display:flex;flex-wrap:wrap;gap:3px 12px;color:var(--muted)}
+#main .exporter-identity p span+span {border-inline-start:1px solid var(--line);padding-inline-start:12px}
+#main .chamber-posts .page-heading {display:flex;flex-wrap:wrap;gap:12px;margin-block:18px}
+#main .chamber-posts .page-heading h2 {margin:0 0 4px}
+#main .chamber-posts .page-heading p {margin:0}
+#main .chamber-posts .button-row {flex-wrap:wrap;gap:6px}
+#main .post-bar {display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:20px 0 14px}
+#main .post-bar label {display:flex;flex-direction:row;align-items:center;gap:10px;margin:0;flex-wrap:wrap}
+#main .post-bar select {width:auto;max-width:100%;margin:0}
+#main .post-bar [role=status] {margin-inline-start:auto}
+#main .post-item {border:1px solid var(--line);background:var(--surface);border-radius:6px;margin-block:10px}
+#main .post-row {display:flex;align-items:center;gap:6px 20px;padding:10px 16px;flex-wrap:wrap}
+#main .post-row .post-toggle {display:flex;flex:1 1 280px;align-items:center;gap:12px;background:transparent;border:0;min-width:0;height:auto;padding:4px;text-align:start;white-space:normal;color:inherit}
+#main .post-name {min-width:0;flex:1;overflow-wrap:anywhere}
+#main .post-name small {display:block;color:var(--muted);font-weight:400;margin-top:3px}
+#main .post-toggle:hover strong {text-decoration:underline}
+#main .post-row .button-row {margin:0;margin-inline-start:auto}
+#main .post-body {padding:18px 20px;border-top:1px solid var(--line)}
+#main .post-body input {min-width:0;max-width:100%}
+#main .post-body .fields-grid {margin:0}
+.user-signature {margin:12px 0;border-block-start:1px solid var(--line);padding-block:14px}
+.user-signature>.checkbox-row {margin-block:12px}
+.user-signature .signature-upload>h3 {font-size:1rem}
+.user-signature .signature-methods {flex-wrap:wrap}
+#main button.mobile-step-picker,#main label.chamber-list-upload {height:auto!important;line-height:1.4;padding-block:6px!important}
+#main .mobile-step-picker>strong {min-width:0;white-space:normal;overflow-wrap:anywhere}
+#main .mobile-step-picker>span {flex-shrink:0}
+html:lang(pt) #main .pdf-controls label:first-child select {max-width:100%!important;width:248px!important}
+html:lang(pt) #main .pdf-controls label:first-child {min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+@media(max-width:740px) {
+ #main .exporter-identity>div {border:0;padding:0;flex-basis:100%}
+ #main .post-bar [role=status] {margin-inline-start:0}
+ #main .post-row {padding:8px}
+ #main .post-body {padding:12px}
+ #main .chamber-posts .button-row>button {height:auto;white-space:normal;min-height:38px}
+ #main table.application-table td.status-col .badge {overflow-wrap:anywhere;white-space:normal;word-break:normal;hyphens:manual}
+}
+
+@media screen and (min-width:761px) {
+ .portal-top {padding-inline-start:clamp(16px,1.5vw,20px)}
+ .portal-top .brand.portal-home {margin:0;padding-inline:0;align-self:center}
+}
+
+#main .editor-outline>button.mobile-step-picker::before {display:none}
+label.chamber-list-upload {position:relative}
+label.chamber-list-upload input[type=file] {position:absolute!important;min-height:0!important;min-block-size:0!important;inset:0!important;height:100%!important;width:100%!important;opacity:0;cursor:pointer;margin:0!important;padding:0!important}
+label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-offset:2px}
+#main .staff-table .staff-summary {display:none}
+@media(max-width:760px) {
+ #main table.staff-table tr>:is(:nth-child(2),:nth-child(3),:nth-child(4)) {display:none!important}
+ #main table.staff-table tr>:first-child {width:auto!important}
+ #main table.staff-table tr>:nth-child(5){display:table-cell!important;width:24%!important}
+ #main table.staff-table tr>:last-child{width:21%!important}
+ #main table.staff-table td:first-child :is(.staff-summary,.staff-summary>span) {display:block;overflow-wrap:anywhere}
+ #main table.staff-table td:first-child .staff-summary {margin-top:4px;line-height:1.5}
+ #main table.staff-table .reference {white-space:normal;overflow-wrap:anywhere}
+}
+
+/* Keep the exporter work lists compact without reducing the click targets. */
+#main .announcement-first :is(.work-column,.chamber-column) {gap:16px;min-width:0}
+#main .announcement-first :is(.work-column,.chamber-column)>.card {margin-block:0;padding:16px 18px;min-width:0}
+#main .announcement-first .work-column {container:exporttasks / inline-size}
+#main .announcement-first .card-heading {margin-block:0 10px;gap:6px 12px;align-items:center}
+#main .announcement-first .card-heading h2 {font-size:1.125rem;line-height:1.35;margin:0}
+#main .announcement-first .chamber-block {padding:14px 16px;overflow-wrap:anywhere}
+#main .announcement-first .chamber-block :is(h3,p){margin-block:5px 0}
+#main .announcement-first .rejection-followup {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:10px 12px;margin:0 0 8px}
+#main .announcement-first .rejection-followup>div {flex:1 1 190px;min-width:0}
+#main .announcement-first .rejection-followup button {padding:5px 9px;min-height:36px;height:auto;white-space:normal}
+#main .announcement-first .work-column :is(.recent-row,.exporter-work-item) {padding:8px 0;margin:0;min-height:0;gap:2px 10px;align-items:center;display:grid}
+#main .announcement-first .work-column :is(.recent-row,.exporter-work-item):last-child {padding-bottom:0}
+#main .announcement-first .work-column .reference {text-align:start;justify-content:flex-start;line-height:1.35;min-height:24px;height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:2px 0}
+#main .announcement-first .work-column .exporter-work-item {grid-template-columns:minmax(0,1fr) minmax(0,43%)}
+#main .announcement-first .exporter-work-item .dashboard-draft-action {font-size:.8125rem;height:auto;min-height:36px;text-align:end;justify-self:end;white-space:normal;max-width:100%;padding:4px;overflow-wrap:anywhere;line-height:1.4}
+#main .announcement-first .exporter-work-item>div {min-width:0;overflow-wrap:anywhere}
+#main .announcement-first .exporter-work-item small {margin-top:1px;line-height:1.35}
+#main .announcement-first .work-column .recent-row {grid-template-columns:minmax(0,1fr) fit-content(33%) 36px;grid-template-rows:auto auto}
+#main .announcement-first .recent-row>.reference {grid-column:1;grid-row:1;justify-self:start}
+#main .announcement-first .recent-row>span:not(.badge) {display:block;grid-column:1;grid-row:2;min-width:0;font-size:.8125rem;line-height:1.35;overflow-wrap:anywhere;color:var(--muted)}
+#main .announcement-first .recent-row>.badge {grid-column:2;grid-row:1/3;justify-self:end;white-space:normal;max-width:100%;hyphens:auto;overflow-wrap:anywhere;min-width:0}
+#main .announcement-first .recent-row>.icon-button {grid-column:3;grid-row:1/3;justify-self:center;min-width:36px;min-height:36px}
+@container exporttasks (min-width:620px){
+ #main .announcement-first .work-column .recent-row {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) fit-content(24%) 36px;grid-template-rows:auto}
+ #main .announcement-first .recent-row>span:not(.badge) {grid-column:2;grid-row:1}
+ #main .announcement-first .recent-row>.badge {grid-column:3;grid-row:1}
+ #main .announcement-first .recent-row>.icon-button {grid-column:4;grid-row:1}
+}
+@container exporttasks (max-width:370px){
+ #main .announcement-first .work-column>.card {padding:12px}
+ #main .announcement-first .work-column .recent-row {column-gap:5px;grid-template-columns:minmax(0,1fr) fit-content(41%) 36px}
+ #main .announcement-first .work-column .recent-row>.badge {padding-inline:4px}
+}
+
+#main .chamber-dashboard .work-column .card-heading>div:first-child {flex:1 1 285px;min-width:0}
+#main .chamber-dashboard .work-column .card-heading>div:first-child h2 {hyphens:auto}
+#main .chamber-dashboard .work-column .chamber-dashboard-actions {max-width:100%;flex-wrap:wrap}
+#main .chamber-dashboard .work-column .chamber-dashboard-actions button {white-space:normal;height:auto;max-width:100%}
+#main .chamber-list-upload::before,#main .chamber-list-upload::after{display:none}
+#main label.chamber-list-upload{isolation:isolate}
+
+.portal-top .platform-switch {position:relative;min-width:0;justify-self:start;max-width:100%}
+.portal-top .platform-list {position:absolute;inset-block-start:100%;inset-inline-start:0;width:min(292px,calc(100vw - 40px));padding:7px;background:var(--surface);border:1px solid var(--line);border-radius:7px;box-shadow:var(--shadow);z-index:4;max-height:calc(100dvh - var(--portal-header) - 12px);overflow:auto}
+.portal-top .platform-list :is(a,button) {display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:44px;width:100%;padding:8px 12px;font:inherit;font-size:.875rem;font-weight:600;text-align:start;text-decoration:none;white-space:normal;overflow-wrap:anywhere;border:0;border-radius:5px;background:none;color:inherit}
+.portal-top .platform-list .platform-active,.portal-top .platform-list a:hover {color:var(--brand);background:var(--tint)}
+.portal-top .platform-list button:disabled {opacity:1;color:var(--muted);cursor:default}
+.portal-top .platform-list small {display:block;border-block-start:1px solid var(--line);padding:10px 12px 6px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .portal-top .platform-list {inset-inline-start:-34px;width:min(292px,calc(100vw - 32px))}
+}
+@media print{.platform-list{display:none!important}}
+
+/* The application reference is the link. Names are selectable supporting text. */
+#main .application-table .reference-col small.queue-company,
+#main .chamber-dashboard .chamber-work-item small.queue-company {
+ display:block;max-width:100%;margin:2px 0 0;
+ font-size:.75rem!important;font-weight:400;line-height:1.4;
+ color:var(--muted);white-space:normal;overflow-wrap:anywhere;
+ text-align:start;text-decoration:none;cursor:text;user-select:text;
+}
+#main .chamber-dashboard .chamber-work-item .reference {min-height:26px;padding:1px 0;line-height:1.45}
+
+#main table.application-table td.reference-col:has(.queue-company) .application-reference-link,
+#main table.application-table td.reference-col:has(.queue-company) .application-reference-link bdi {
+ font-size:.875rem!important;line-height:1.35;
+}
+@media(max-width:760px){
+ #main table.application-table td.reference-col:has(.queue-company) .application-reference-link,
+ #main table.application-table td.reference-col:has(.queue-company) .application-reference-link bdi {font-size:.8125rem!important}
 }

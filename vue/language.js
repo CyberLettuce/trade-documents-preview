@@ -23,11 +23,11 @@ export function translate(text,language,depth=0){
 // without a Dutch or Estonian hyphenation dictionary. Display text only.
 function cellText(node,language,output){
  if(node.parentElement?.classList.contains('brief-caption') && node.parentElement.closest('.actions-col,th:last-child') && !node.parentElement.closest('.help-tabs'))return {et:'Ava',nl:'Open',pt:'Abrir'}[language]||output;
- if(node.parentElement?.closest('.overview-grid td:nth-child(5)')){
-   return output.replace(/automaticamente/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/automaatselt/ig,word=>word.slice(0,4)+'\u00ad'+word.slice(4)).replace(/geaccepteerd/g,'geaccep\u00adteerd');
+ if(node.parentElement?.closest('.application-table .badge, .overview-grid td:nth-child(5)')){
+   return output.replace(/automaticamente/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/automaatselt/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/geaccepteerd/g,'geaccep\u00adteerd').replace(/Goedgekeurd/g,'Goed\u00adgekeurd').replace(/aktsepteeritud/g,'aktsep\u00adteeritud');
  }
  if(!['et','nl'].includes(language)||!node.parentElement?.closest('td.document-col, .overview-grid td:nth-child(2)'))return output;
- return output.replace(/Importcertificaat/g,'Import\u00adcertificaat').replace(/Importsertifikaat/g,'Import\u00adsertifikaat')
+ return output.replace(/Invoercertificaat/g,'Invoer\u00adcertificaat').replace(/Importcertificaat/g,'Import\u00adcertificaat').replace(/Importsertifikaat/g,'Import\u00adsertifikaat')
    .replace(/Ühendkuningriigi/g,'Ühend\u00adkuningriigi').replace(/päritolusertifikaat/g,'päritolu\u00adsertifikaat');
 }
 export function installLanguage(getLanguage,root=document.body){let observer,scheduled=false,generation=0,destroyed=false;const source=new WeakMap(),attributes=new WeakMap();const excluded=node=>node.closest?.('[translate="no"],script,style,svg,canvas,.certificate-sheet,.signature-thumb');
