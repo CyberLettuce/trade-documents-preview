@@ -59,7 +59,7 @@ const routes={
 };
 const fail=(id,name,e)=>{log.push({id,name,error:String(e).slice(0,350)});storeLog()};
 async function runSite(browser,id){
- const ctx=await browser.newContext({viewport:{width:1366,height:860},reducedMotion:'reduce'}),p=await ctx.newPage();
+ const ctx=await browser.newContext({hasTouch:true,viewport:{width:1366,height:860},reducedMotion:'reduce'}),p=await ctx.newPage();
  p.setDefaultTimeout(4000);p.setDefaultNavigationTimeout(24000);
  const full=['en','nl','et','pt'].includes(id),L=q=>p.locator(q), click=q=>L(q).first().click({timeout:2100}),sleep=n=>p.waitForTimeout(n);
  p.on('pageerror',e=>fail(id,p.url(),e));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))fail(id,r.url(),r.status())});
@@ -138,6 +138,20 @@ async function runSite(browser,id){
       log.push({id,content:'add-preview-delete'});
     }
     if(full&&key==='dashboard'){
+      const home=L('a.portal-home'),services=L('#platform-list');
+      await home.hover();await services.waitFor();
+      if(await services.locator('button:disabled').count()!==2||await home.locator('svg').count()!==1)throw Error('service placeholders or extra icon');
+      await services.hover();await inspect(role+'/platforms',[1366]);if(role==='chamber')await shot('platforms');
+      await p.keyboard.press('Escape');await services.waitFor({state:'hidden',timeout:1000});
+      await p.mouse.move(560,250);await p.keyboard.press('Tab');await home.focus();await services.waitFor({timeout:1500});
+      await p.keyboard.press('Escape');await services.waitFor({state:'hidden',timeout:1000});
+      await p.setViewportSize({width:320,height:720});await sleep(125);
+      await home.tap();await services.waitFor({timeout:1500});const panel=await services.boundingBox();if(panel.x<0||panel.x+panel.width>320)throw Error('phone platform menu overflow '+JSON.stringify(panel));
+      if(role==='exporter')await shot('platforms-mobile');
+      await p.touchscreen.tap(235,490);await services.waitFor({state:'hidden',timeout:1000});
+      await p.setViewportSize({width:1366,height:860});await sleep(125);
+      log.push({id,role,destinations:'hover focus tap escape'});
+      
       await click('.portal-account');await inspect(role+'/account',[1366,390]);
       const rule=await p.evaluate(()=>[getComputedStyle(document.querySelector('.portal-who')).borderBottomWidth,getComputedStyle(document.querySelector('.shortcut-caption')).borderTopWidth]);
       await click('.edit-tools');await L('.quick-access-options').first().waitFor();

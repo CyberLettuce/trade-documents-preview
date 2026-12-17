@@ -1,6 +1,10 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["Customs Declarations","Douaneaangiften","Tollideklaratsioonid","Customs Declarations","Customs Declarations","Declarações aduaneiras","Customs Declarations"],
+  ["Shipping Documents","Verzenddocumenten","Veodokumendid","Shipping Documents","Shipping Documents","Documentos de transporte","Shipping Documents"],
+  ["Platforms","Platformen","Platvormid","Platforms","Platforms","Plataformas","Platforms"],
+  ["Links to other platforms are not connected in this preview.","De links naar andere platforms zijn niet actief in dit voorbeeld.","Teiste platvormide lingid ei ole selles eelvaates aktiivsed.","Links to other platforms are not connected in this preview.","Links to other platforms are not connected in this preview.","As ligações a outras plataformas não estão ativas nesta pré-visualização.","Links to other platforms are not connected in this preview."],
   ["{0} pending · priority first, then waiting longest","{0} in afwachting · eerst prioriteit, daarna langste wachttijd","{0} ootel · esmalt prioriteetsed, siis kauem oodanud","{0} pending · priority first, then waiting longest","{0} pending · priority first, then waiting longest","{0} pendentes · primeiro os prioritários, depois os mais antigos","{0} pending · priority first, then waiting longest"],
   ["1 pending · priority first, then waiting longest","1 in afwachting · eerst prioriteit, daarna langste wachttijd","1 ootel · esmalt prioriteetsed, siis kauem oodanud","1 pending · priority first, then waiting longest","1 pending · priority first, then waiting longest","1 pendente · primeiro os prioritários, depois os mais antigos","1 pending · priority first, then waiting longest"],
   ["Unassigned applications","Niet-toegewezen aanvragen","Määramata taotlused","Unassigned applications","Unassigned applications","Pedidos por atribuir","Unassigned applications"],

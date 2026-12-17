@@ -456,3 +456,14 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
 #main .chamber-dashboard .work-column .chamber-dashboard-actions button {white-space:normal;height:auto;max-width:100%}
 #main .chamber-list-upload::before,#main .chamber-list-upload::after{display:none}
 #main label.chamber-list-upload{isolation:isolate}
+
+.portal-top .platform-switch {position:relative;min-width:0;justify-self:start;max-width:100%}
+.portal-top .platform-list {position:absolute;inset-block-start:100%;inset-inline-start:0;width:min(292px,calc(100vw - 40px));padding:7px;background:var(--surface);border:1px solid var(--line);border-radius:7px;box-shadow:var(--shadow);z-index:4;max-height:calc(100dvh - var(--portal-header) - 12px);overflow:auto}
+.portal-top .platform-list :is(a,button) {display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:44px;width:100%;padding:8px 12px;font:inherit;font-size:.875rem;font-weight:600;text-align:start;text-decoration:none;white-space:normal;overflow-wrap:anywhere;border:0;border-radius:5px;background:none;color:inherit}
+.portal-top .platform-list .platform-active,.portal-top .platform-list a:hover {color:var(--brand);background:var(--tint)}
+.portal-top .platform-list button:disabled {opacity:1;color:var(--muted);cursor:default}
+.portal-top .platform-list small {display:block;border-block-start:1px solid var(--line);padding:10px 12px 6px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .portal-top .platform-list {inset-inline-start:-34px;width:min(292px,calc(100vw - 32px))}
+}
+@media print{.platform-list{display:none!important}}
