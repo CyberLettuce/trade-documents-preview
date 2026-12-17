@@ -1,6 +1,7 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["Reference / exporter","Referentie / exporteur","Viide / eksportija","Reference / exporter","Reference / exporter","Referência / exportador","Reference / exporter"],
   ["Customs Declarations","Douaneaangiften","Tollideklaratsioonid","Customs Declarations","Customs Declarations","Declarações aduaneiras","Customs Declarations"],
   ["Shipping Documents","Verzenddocumenten","Veodokumendid","Shipping Documents","Shipping Documents","Documentos de transporte","Shipping Documents"],
   ["Platforms","Platformen","Platvormid","Platforms","Platforms","Plataformas","Platforms"],

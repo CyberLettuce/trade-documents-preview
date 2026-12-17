@@ -71,6 +71,20 @@ async function runSite(browser,id){
     if(w!==p.viewportSize().width)await p.setViewportSize({width:w,height:860});
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
     const rec=await p.evaluate(scanPage,{id,name,w});log.push(rec);
+    if(/^chamber\/(applications$|queue-\d+$)/.test(name)){
+      const pair=await L('td.reference-col .queue-company').first();
+      const total=await L('td.reference-col .queue-company').count();
+      if(total){
+        const ok=await L('td.reference-col .queue-company').evaluateAll(els=>els.every(e=>{
+          const link=e.previousElementSibling,a=e.getBoundingClientRect(),b=link.getBoundingClientRect();
+          return !e.closest('button,a,[role=button]')&&!!link.matches('button.application-reference-link')&&a.top>=b.bottom-0.5&&a.width>0&&parseFloat(getComputedStyle(e).fontSize)<parseFloat(getComputedStyle(link).fontSize);
+        }));
+        if(!ok)log.push({id,name,w,style:await pair.evaluate(e=>[e.offsetHeight,e.previousElementSibling.offsetHeight,getComputedStyle(e).fontSize,getComputedStyle(e.previousElementSibling).fontSize])});
+        const old=p.url();await pair.click({timeout:2000});await sleep(30);
+        if(old!==p.url()||await L('dialog[open]').count())throw Error('plain company click opened a window');
+        rec.companyRows=total;
+      }
+    }
     const keyShot=full&&['chamber/setup/content','chamber/applications/sample-12','chamber/queue-1','chamber/queue-2','chamber/post','chamber/user','chamber/setup/staff','chamber/setup/exporters/account-1','chamber/dashboard','exporter/dashboard','chamber/applications','exporter/applications','chamber/claims','chamber/setup/exporters','exporter/stored/clients','exporter/settings/profile','chamber/reports','exporter/reports','chamber/applications/sample-0','exporter/applications/sample-draft-20261117-ata','exporter/guides','chamber/help','chamber/account','exporter/options'].includes(name);
     if((keyShot&&w!==768)||name==='chamber/dashboard'&&w===768&&id==='nl'||name==='exporter/dashboard'&&w===320&&id==='pt'||w===1366&&name.endsWith('/dashboard')||full&&took<12&&(rec.overflow>1||rec.hits.some(x=>x[0]==='collision'||x[0]==='cover'))){await shot(name+'-'+w);took++}
    }
@@ -175,6 +189,10 @@ async function runSite(browser,id){
       const tabs=L('.application-queue-tabs>button');
       for(let j=1;j<await tabs.count();j++){await tabs.nth(j).click();await inspect(role+'/queue-'+j,[1366,390])}
       await tabs.first().click();
+      if(role==='chamber'&&id==='en'){
+       await click('td.reference-col .application-reference-link');await L('.processing').first().waitFor({timeout:4500});log.push({id,refOpens:true});
+       await route('applications');await L('.application-table').waitFor();
+      }
     }
     if(full&&role==='chamber'&&key==='applications/sample-0'){
       for(let j=1;j<await L('.detail-tabs button').count();j++){await L('.detail-tabs button').nth(j).click();await inspect(role+'/pack-'+j,[1366,390])}

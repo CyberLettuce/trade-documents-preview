@@ -467,3 +467,22 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
  .portal-top .platform-list {inset-inline-start:-34px;width:min(292px,calc(100vw - 32px))}
 }
 @media print{.platform-list{display:none!important}}
+
+/* The application reference is the link. Names are selectable supporting text. */
+#main .application-table .reference-col small.queue-company,
+#main .chamber-dashboard .chamber-work-item small.queue-company {
+ display:block;max-width:100%;margin:2px 0 0;
+ font-size:.75rem!important;font-weight:400;line-height:1.4;
+ color:var(--muted);white-space:normal;overflow-wrap:anywhere;
+ text-align:start;text-decoration:none;cursor:text;user-select:text;
+}
+#main .chamber-dashboard .chamber-work-item .reference {min-height:26px;padding:1px 0;line-height:1.45}
+
+#main table.application-table td.reference-col:has(.queue-company) .application-reference-link,
+#main table.application-table td.reference-col:has(.queue-company) .application-reference-link bdi {
+ font-size:.875rem!important;line-height:1.35;
+}
+@media(max-width:760px){
+ #main table.application-table td.reference-col:has(.queue-company) .application-reference-link,
+ #main table.application-table td.reference-col:has(.queue-company) .application-reference-link bdi {font-size:.8125rem!important}
+}
