@@ -175,6 +175,12 @@ html[data-layout=horizontal] {
   html:not([lang=en]) #portal-links {gap:6px}
   html:not([lang=en]) #portal-links a {font-size:.845rem}
 }
+/* Keep the longer Dutch navigation labels together on smaller desktops. */
+@media screen and (min-width:1161px) and (max-width:1510px) {
+  html[lang="nl"] .portal-top {column-gap:14px}
+  html[lang="nl"] #portal-links {gap:6px}
+  html[lang="nl"] #portal-links a {padding-inline:3px;font-size:.855rem}
+}
 
 .portal-tools{display:flex;align-items:center;gap:12px}
 .portal-tools .chamber-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:44px;border:0;background:transparent;padding:6px 10px;font-weight:600;font-size:.875rem;white-space:nowrap}
@@ -683,24 +689,24 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
     background:#006888;
   }
 
-  /* The UK Chamber queue uses the same theme colours as Approve. */
+  /* Both UK Applications tables use the same theme colours as Approve. */
   /* Let the table meet the card's curved edges. Clip paint without creating
      a scroll container, so the heading stays pinned to the portal header. */
-  html[data-portal="en"] #main .queue-table-container.table-card:has(> .chamber-application-table) {
+  html[data-portal="en"] #main .queue-table-container.table-card:has(> .application-table) {
     padding-block-start:0;
     padding-inline:0;
     overflow:clip;
     border-block-start-color:var(--action);
   }
-  html[data-portal="en"] #main .chamber-application-table thead {
+  html[data-portal="en"] #main .application-table thead {
     position:sticky;
     top:var(--portal-header,0px);
     z-index:3;
     background:var(--action);
   }
-  html[data-portal="en"] #main .chamber-application-table thead th {position:static}
+  html[data-portal="en"] #main .application-table thead th {position:static}
   @container queue (max-width:975px) {
-    html[data-portal="en"] body #main .queue-table-container table.chamber-application-table tr > .reference-col {
+    html[data-portal="en"] body #main .queue-table-container table.application-table tr > .reference-col {
       padding-inline-start:10px!important;
     }
   }
@@ -709,17 +715,17 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
       padding-inline-start:10px!important;
     }
   }
-  html[data-portal="en"] #main .queue-table-container .chamber-application-table thead :is(tr, th) {
+  html[data-portal="en"] #main .queue-table-container .application-table thead :is(tr, th) {
     background-color: var(--action);
     color: #fff;
     border-block-end-color: var(--action-hover);
     --focus: #fff;
   }
-  html[data-portal="en"] #main .chamber-application-table thead .column-sort-button {
+  html[data-portal="en"] #main .application-table thead .column-sort-button {
     color: inherit;
     background: transparent;
   }
-  html[data-portal="en"] #main .chamber-application-table thead input[type="checkbox"] {
+  html[data-portal="en"] #main .application-table thead input[type="checkbox"] {
     color-scheme: light;
     accent-color: #fff;
   }
