@@ -70,12 +70,25 @@ async function qa(browser,id,mobile){
   });
   const nl=id==='nl';
   log.push({id,mobile,type:'generated',sample:numbers.rows[11].reference,n:numbers.rows.length,ok:numbers.active===nl&&numbers.rows.every(r=>r.valid&&r.assigned===nl)&&new Set(numbers.rows.map(r=>r.reference)).size===16&&(nl||numbers.placeholder==='—')});
+  phase='printed reference';
+  const printed=await page.evaluate(async()=>{
+    const {paperRecord}=await import('./native-paper.js?v=2026-12-17-numbering');
+    const {submitRecord}=await import('./model.js?v=2026-12-17-numbering');
+    const record=submitRecord({document:'ATA Carnet',exporterAccount:'DEM0053206',service:'eXpress',yourReference:'USER-104',invoices:[]},[]);
+    const cover=paperRecord(record);
+    const coo=paperRecord({...record,document:'UK Certificate of Origin'});
+    return {valid:cover.reference===record.reference&&coo.reference==='USER-104',number:cover.certificate,reference:record.reference}
+  });
+  log.push({type:'paper',id,mobile,...printed,ok:printed.valid&&/^DEM0053206\/[0-9]{9}X\/N$/.test(printed.reference)&&(nl?printed.number.length===10:printed.number==='—')});
   phase='Chamber manual number';role='chamber';await go('applications/sample-0');await first('#review-certificate').waitFor({state:'attached'});await delay(220);
-  const numberField=first('#review-certificate'),number=await numberField.inputValue();
+  const numberField=first('#review-certificate'),number=nl?await numberField.textContent():await numberField.inputValue();
   const assignedMsg=await page.locator('.native-paper').evaluateAll(a=>a.some(x=>x.textContent.includes('Assigned on submission')));
-  log.push({type:'reviewNumber',id,mobile,number,assignedMsg,ok:Boolean(number)===nl&&!assignedMsg});
+  log.push({type:'reviewNumber',id,mobile,number,assignedMsg,ok:(nl?/^[a-z0-9]{10}$/.test(number):number==='')&&!assignedMsg});
   if(!nl){
-   await numberField.fill('MANUAL-72');await delay(400);
+   phase='manual validation';await click('main footer .reject + .primary');
+   const error=await first('#certificate-error').isVisible();
+   await numberField.fill('MANUAL-72');
+   log.push({type:'required',id,mobile,error,ok:error&&!await first('#certificate-error').isVisible()});await delay(400);
    await go('dashboard');await first('.metrics button').waitFor();await go('applications/sample-0');await first('#review-certificate').waitFor({state:'attached'});
    log.push({type:'retained',id,mobile,ok:await first('#review-certificate').inputValue()==='MANUAL-72'});
   }
@@ -184,4 +197,34 @@ async function qa(browser,id,mobile){
   await shortcutButtons.nth(1-which).click();await click('.search-results button:nth-child(2)');await expectTab('Workspace search applications',0);
  }catch(e){error(e);await page.screenshot({path:path.join(out,'fail-'+id+'-'+mobile+'.png')}).catch(()=>{})}finally{save();await ctx.close()}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=['nl','et','en','ca','mt','ie','et-en'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
+async function icons(browser,preview){
+ const pages=["index.html","vue/index.html","vue/ca.html","vue/en.html","vue/et.html","vue/et-en.html","vue/mt.html","vue/ie.html","vue/nl.html","vue/pt.html"],expected=home+'assets/placeholder-logo.svg';
+ const ctx=await browser.newContext();const affected=pages.slice();
+ await Promise.all([1,2,3].map(async()=>{
+  const page=await ctx.newPage();
+  page.setDefaultTimeout(14500);
+  if(preview)await page.route('**/*',route=>{
+   const req=route.request(),url=new URL(req.url());
+   if(req.resourceType()==='document'){
+    const filename=url.pathname.slice(new URL(home).pathname.length)||'index.html';
+    if(pages.includes(filename))return route.fulfill({path:path.join('_site-check',filename),contentType:'text/html; charset=utf-8'});
+   }
+   if(req.resourceType()==='script'||req.resourceType()==='stylesheet')return route.abort();
+   return route.continue()
+  });
+  while(affected.length){
+   const name=affected.shift();
+   try{
+    const result=await page.goto(home+(name==='index.html'?'':name),{waitUntil:'domcontentloaded',timeout:25000});
+    const info=await page.evaluate(async()=>{
+     const links=[...document.querySelectorAll('link[rel~=icon]')];if(!links.length)return {};
+     const image=new Image();image.src=links.at(-1).href;await image.decode();
+     return {url:image.src,width:image.naturalWidth,num:links.length}
+    });
+    log.push({type:'favicon',name,...info,ok:result.ok()&&info.url===expected&&info.width===48&&info.num===1});
+   }catch(e){log.push({type:'favicon',name,error:String(e).slice(0,325),ok:false})}
+  }await page.close();
+ }));
+ await ctx.close();save();
+}
+(async()=>{const browser=await pw.chromium.launch(),jobs=['nl','et','en','ca','mt','ie','et-en'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await icons(browser,true);await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});

@@ -61,7 +61,26 @@ const ChamberCertificateApplication={
    const account=ws.accounts.find(account=>!record.sampleExporterId&&/^sample-\d+$/.test(record.id)&&account.name===record.exporter)
     ||ws.accounts.find(account=>account.id===(record.sampleExporterId||record.accountId));
    const applicant=certificateApplicant(record,ws.saved.signatories,account);
-   const details=renderCertificateDetails((tag,attrs,...children)=>h(tag,attrs,children),{
+   // The shared UK certificate view supplies a read-only number. Only manual
+   // portals need an input in place of that value during Chamber processing.
+   function detailNode(tag,attrs,...children){
+    if(tag!=='span'||attrs.id!=='review-certificate'||!props.writable||usesAutomaticNumbers()){
+     return h(tag,attrs,children);
+    }
+    const error=app.errors.value.certificate;
+    return h('div',{class:'certificate-review-input'},[
+     h('input',{id:attrs.id,type:'text',value:record.certificate,autocomplete:'off',spellcheck:false,
+      'aria-label':'Certificate number','aria-required':!!ws.settings.mandatoryCertificate,
+      'aria-invalid':error?'true':undefined,'aria-describedby':error?'certificate-error':undefined,
+      onInput:event=>{
+       record.certificate=event.target.value;
+       if(record.certificate.trim())delete app.errors.value.certificate;
+      },onBlur:()=>{record.certificate=(record.certificate||'').trim()}
+     }),
+     error?h('small',{id:'certificate-error',class:'field-error',role:'alert'},error):null
+    ]);
+   }
+   const details=renderCertificateDetails(detailNode,{
     record,applicant,expiry:account?.renewal,formatDate,writable:props.writable,
     update:changes=>Object.assign(record,changes),
     onNumberBlur:doc=>{checked.value[doc]=true},
