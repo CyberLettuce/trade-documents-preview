@@ -1,4 +1,4 @@
-/* Horizontal navigation is an opt-in layout. All other layouts stay intact. */
+/* Country portals share one navigation bar. */
 html[data-layout=horizontal] {
   --portal-gutter:clamp(18px,2.25vw,42px);
   --portal-header:62px;
@@ -159,15 +159,6 @@ html[data-layout=horizontal] {
     html[data-layout=horizontal] body #main .tabs-toolbar .application-queue-tabs.status-tabs {gap:3px}
     html[data-layout=horizontal] body #main .tabs-toolbar .application-queue-tabs.status-tabs>button {font-size:.81rem;gap:5px;padding-inline:7px}
   }
-  @media (min-width:761px) {
-    html[data-layout=sidebar] #workspace-sidebar .sidebar-heading {min-height:44px;margin-bottom:10px;align-items:center;gap:2px}
-    html[data-layout=sidebar] #workspace-sidebar .sidebar-heading .brand {gap:6px;white-space:nowrap}
-    html[data-layout=header] #workspace-sidebar .sidebar-heading {min-height:0;margin:0;position:relative;z-index:5}
-    html[data-layout=header] #workspace-sidebar .sidebar-heading .sidebar-collapse-toggle {position:absolute;inset-inline-end:0;top:1px}
-    html[data-layout=header]:not([data-sidebar-collapsed=true]) #workspace-sidebar nav {margin-top:0}
-    html[data-layout=header]:not([data-sidebar-collapsed=true]) #workspace-sidebar nav>button:first-child {padding-inline-end:38px}
-    html[data-layout=header][data-sidebar-collapsed=true] #workspace-sidebar .sidebar-heading .sidebar-collapse-toggle {position:static}
-  }
 }
 
 /* The mobile menu opens directly below its trigger, in the tooltip's usual position. */
@@ -180,4 +171,51 @@ html[data-layout=horizontal] {
   html:not([lang=en]) .portal-top {column-gap:16px}
   html:not([lang=en]) #portal-links {gap:6px}
   html:not([lang=en]) #portal-links a {font-size:.845rem}
+}
+
+.portal-tools{display:flex;align-items:center;gap:12px}
+.portal-tools .chamber-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:44px;border:0;background:transparent;padding:6px 10px;font-weight:600;font-size:.875rem;white-space:nowrap}
+.portal-tools .chamber-button:hover{background:var(--sidebar);color:var(--brand)}
+.portal-tools .chamber-button .icon{width:18px;height:18px}
+.portal-tools .portal-shortcuts{border-inline-start:1px solid var(--line);padding-inline-start:10px}
+.portal-country{font-weight:600}
+.chamber-help{display:grid;gap:18px;min-width:0;overflow-wrap:anywhere}
+.chamber-help>*{min-width:0;margin-block:0}
+.chamber-help .help-tabs{display:flex;gap:8px 20px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.help-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:6px 2px;min-height:42px;font-weight:500}
+.help-tabs button[aria-pressed=true],.help-tabs button:hover{border-color:var(--brand);color:var(--brand)}
+.help-tabs button[aria-pressed=true]{font-weight:700}
+.chamber-help .contact-info{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:18px 32px;padding-block:4px}
+.chamber-help .contact-info>div:last-child{border-inline-start:1px solid var(--line);padding-inline-start:28px}
+.contact-info :is(h2,h3,p){margin-block:0 6px}
+.contact-info h3:not(:first-child){margin-top:16px}
+.contact-info .contact-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-block:12px;font-weight:600}
+.contact-info .contact-links a{display:inline-flex;align-items:center;min-height:28px;min-width:0}
+.chamber-help .guide-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chamber-help .guide-cards button{margin:0;min-width:0;white-space:normal;text-align:start}
+.chamber-help details>summary{min-height:40px;cursor:pointer}
+.portal-setting{display:grid;align-content:start;gap:6px}
+.portal-setting>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:40px}
+.portal-setting img{width:24px;height:18px;object-fit:contain}
+.portal-setting a{margin-inline-start:6px}
+@media (min-width:1161px) and (max-width:1399px){
+ .portal-top{column-gap:18px}
+ #portal-links{gap:9px}
+ .portal-tools .chamber-button span:not(.icon){display:none}
+}
+@media (max-width:760px){
+ .portal-tools{gap:2px}
+ .portal-tools .chamber-button span:not(.icon){display:none}
+ .portal-tools .portal-shortcuts{padding-inline-start:3px}
+ .portal-launcher>summary.portal-account{padding-inline:4px;gap:5px}
+ .portal-launcher .account-unread{inset-inline-start:27px}
+ .chamber-help .help-tabs{gap:4px 14px}
+ .help-tabs button{font-size:.82rem}
+ .chamber-help .contact-info,.chamber-help .guide-cards{grid-template-columns:minmax(0,1fr)}
+ .chamber-help .contact-info>div:last-child{border:0;padding-inline:0}
+}
+@media (max-width:380px){
+ .portal-home small{white-space:normal}
+ .portal-home .portal-country{display:none}
+ .portal-top .portal-home{gap:0}
 }

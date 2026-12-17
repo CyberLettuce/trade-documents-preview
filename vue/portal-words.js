@@ -1,6 +1,14 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["Portal","Portaal","Portaal","Portal","Portal","Portal","Portal"],
+  ["Change portal","Ander portaal kiezen","Vaheta portaali","Change portal","Change portal","Mudar de portal","Change portal"],
+  ["Each portal has its own records and settings.","Elk portaal heeft eigen gegevens en instellingen.","Igal portaalil on oma andmed ja seaded.","Each portal has its own records and settings.","Each portal has its own records and settings.","Cada portal tem os seus próprios registos e definições.","Each portal has its own records and settings."],
+  ["Your chamber","Uw kamer","Teie koda","Your chamber","Your chamber","A sua câmara","Your chamber"],
+  ["Contact details","Contactgegevens","Kontaktandmed","Contact details","Contact details","Dados de contacto","Contact details"],
+  ["Announcements published.","Mededelingen gepubliceerd.","Teated on avaldatud.","Announcements published.","Announcements published.","Avisos publicados.","Announcements published."],
+  ["Announcements appear on the dashboard and in Your chamber.","Mededelingen verschijnen op het dashboard en onder Uw kamer.","Teated kuvatakse töölaual ja jaotises Teie koda.","Announcements appear on the dashboard and in Your chamber.","Announcements appear on the dashboard and in Your chamber.","Os avisos aparecem no painel e em A sua câmara.","Announcements appear on the dashboard and in Your chamber."],
+  ["Exporters, signatures, pricing and announcements","Exporteurs, handtekeningen, tarieven en mededelingen","Eksportijad, allkirjad, hinnad ja teated","Exporters, signatures, pricing and announcements","Exporters, signatures, pricing and announcements","Exportadores, assinaturas, preços e avisos","Exporters, signatures, pricing and announcements"],
   ["My Account","Mijn account","Minu konto","حسابي","Mitt konto","A minha conta","Min konto"],
   ["Account settings","Accountinstellingen","Konto seaded","إعدادات الحساب","Kontoinställningar","Definições da conta","Kontoindstillinger"],
   ["Each language has its own records and settings.","Elke taal heeft eigen gegevens en instellingen.","Igal keelel on oma kirjed ja seaded.","لكل لغة سجلاتها وإعداداتها الخاصة.","Varje språk har egna uppgifter och inställningar.","Cada idioma tem os seus próprios registos e definições.","Hvert sprog har sine egne data og indstillinger."],

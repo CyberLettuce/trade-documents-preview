@@ -1,3 +1,4 @@
+import {portal} from './edition.js';
 import {ref, nextTick, onMounted, onUnmounted, watch} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {useApp} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {QuickAccess} from './quick-access.js?v=top-navigation';
@@ -51,13 +52,13 @@ export const TopNavigation = {
       document.removeEventListener('pointerdown',dismiss);
       document.removeEventListener('focusin',dismiss);
     });
-    return {app,header,menu,expanded,close,toggle,follow};
+    return {app,portal,header,menu,expanded,close,toggle,follow};
   },
   template: `
     <header class="portal-top" ref="header" @keydown.esc="close(true)">
       <button type="button" ref="menu" class="navigation-trigger" aria-controls="portal-links" :aria-expanded="expanded" :aria-label="expanded?'Close navigation':'Open navigation'" @click="toggle"><Icon :name="expanded?'close':'menu'"/></button>
       <a class="brand portal-home" :href="'#/'+app.ui.workspace+'/dashboard'" @click="follow($event,'dashboard')" aria-label="Trade Documents dashboard">
-        <Icon name="applications"/><span><b translate="no">Trade Documents</b><small>{{app.chamber.value?'Chamber':'Exporter'}}</small></span>
+        <Icon name="applications"/><span><b translate="no">Trade Documents</b><small><span>{{app.chamber.value?'Chamber':'Exporter'}}</span><span class="portal-country" translate="no"> · {{portal.name}}</span></small></span>
       </a>
       <nav aria-label="Main navigation" id="portal-links" :class="{expanded}">
         <a v-for="[id,label,icon] in items" :key="id" :href="'#/'+app.ui.workspace+'/'+id"
@@ -68,7 +69,10 @@ export const TopNavigation = {
         </a>
       </nav>
       <div class="portal-tools">
-        <QuickAccess horizontal @account="$emit('account')"/>
+        <button type="button" class="chamber-button" aria-label="Your chamber" aria-haspopup="dialog" @click="close();app.go('help')">
+          <Icon name="exporters"/><span>Your chamber</span>
+        </button>
+        <QuickAccess @account="$emit('account')"/>
       </div>
     </header>`
 };

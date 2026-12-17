@@ -1,1 +1,1 @@
-const fs=require('node:fs');for(const code of ['en','nl','et','ar','sv','pt','da'])if(!fs.readFileSync('_site-check/vue/'+code+'.html','utf8').includes('data-site-language="'+code+'"'))throw Error(code);
+const fs=require('node:fs');for(const [id,language] of [["en","en"],["ca","en"],["et","et"],["ie","en"],["mt","en"],["nl","nl"],["pt","pt"],["et-en","en"]])if(!fs.readFileSync('_site-check/vue/'+id+'.html','utf8').includes('data-site-language="'+language+'"'))throw Error(id);

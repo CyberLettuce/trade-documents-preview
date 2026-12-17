@@ -1,10 +1,24 @@
-// Language editions use separate browser workspaces and PDF databases.
-const edition = globalThis.document?.documentElement?.dataset.siteLanguage;
-export const siteLanguage = ['en','nl','et','ar','sv','pt','da'].includes(edition) ? edition : '';
-export const siteKey = key => siteLanguage ? key + ':' + siteLanguage : key;
-export function siteLink(code) {
+// The English-speaking countries share translations only. Keep the existing
+// UK, Dutch, Estonian and Portuguese storage keys for returning visitors.
+export const portals = [
+  {"id":"en","name":"UK","language":"en","flag":"gb"},
+  {"id":"ca","name":"Canada","language":"en","flag":"ca"},
+  {"id":"et","name":"Estonia","language":"et","flag":"ee"},
+  {"id":"ie","name":"Ireland","language":"en","flag":"ie"},
+  {"id":"mt","name":"Malta","language":"en","flag":"mt"},
+  {"id":"nl","name":"Netherlands","language":"nl","flag":"nl"},
+  {"id":"pt","name":"Portugal","language":"pt","flag":"pt"}
+];
+const root=globalThis.document?.documentElement;
+const code=root?.dataset.portal || root?.dataset.siteLanguage || '';
+export const portal=portals.find(p=>p.id===code) || portals[0];
+export const siteLanguage=portal.id==='et'&&root?.dataset.siteLanguage==='en'?'en':portal.language;
+const workspaceKey=code==='et'&&siteLanguage==='en'?'et-en':code;
+export const siteKey=key=>workspaceKey?key+':'+workspaceKey:key;
+export function siteLink(id) {
   const [,workspace,page] = location.hash.split('/');
-  const portal = workspace==='exporter' ? 'exporter' : 'chamber';
-  const area = ['applications','stored','exporters','claims','reports','settings','help','setup','dashboard'].includes(page) ? page : 'dashboard';
-  return './' + code + '.html#/' + portal + '/' + area;
+  const role=workspace==='exporter'?'exporter':'chamber';
+  const area=['applications','stored','claims','reports','settings','setup','dashboard'].includes(page)?page:'dashboard';
+  const section=area==='settings'?'/appearance':'';
+  return './'+id+'.html#/'+role+'/'+area+section;
 }
