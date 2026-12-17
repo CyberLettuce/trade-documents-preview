@@ -17,7 +17,7 @@ export const QuickAccess={emits:['account'],setup(){const app=useApp(),editing=r
  watch(key,()=>editing.value=false);
  function label(item){return item.id==='theme'?(app.ui.theme==='dark'?'Light mode':'Dark mode'):item.label}
  function run(id){app.mobileNav.value=false;switch(id){case 'switch':app.chamberSwitch.value=true;return;case 'chat':app.chatOpen.value=true;return;case 'search':app.showDialog('search');return;case 'theme':app.ui.theme=app.ui.theme==='dark'?'light':'dark';return;case 'notifications':app.notificationsOpen.value=true;return;case 'new-application':app.showDialog('new');return;case 'new-signatory':case 'new-user':if(!admin.value)return;app.ui.quickCreate={kind:id==='new-user'?'users':'signatories',nonce:Date.now()};app.go('settings/'+app.ui.quickCreate.kind);return;}
- const queues={pending:'Pending',progress:'In Progress',approved:'Approved',rejected:'Rejected',drafts:'Drafts',submitted:'Submitted'};if(queues[id])return app.openQueue(queues[id]);app.go(({exporters:'setup/exporters',users:'settings/users',performance:'reports/users'})[id]||id);}
+ const queues={pending:'Pending',progress:'In Progress',approved:'Approved',rejected:'Rejected',drafts:'Drafts',submitted:'Submitted'};if(queues[id])return app.openQueue(queues[id]);app.go(({exporters:'setup/exporters',users:'settings/users',performance:'reports/users'})[id]||id,{fromMenu:true});}
  const person=computed(()=>app.chamber.value?ws.officer:activeUser.value.name);
  const initials=computed(()=>person.value.split(' ').filter(Boolean).map(n=>n[0]).slice(0,2).join('').toUpperCase());
  const sitesOpen=ref(false);

@@ -22,7 +22,7 @@ async function qa(browser,id,mobile){
  const page=await ctx.newPage();page.setDefaultTimeout(8200);
  let role='chamber',theme='light',w=0,phase='load';
  const error=e=>log.push({type:'error',mobile,id,role,theme,w,phase,error:String(e).slice(0,325)});page.on('pageerror',error);
- for(const f of ["app.js","profile.js","quick-access.js","portal-words.js","settings.js","top-navigation.css","accounts-claims.js","dashboard-image.js","interface-model.js","pages.js","reports.js","workspace-model.js"]){
+ for(const f of ["app.js","top-navigation.js","profile.js","quick-access.js","portal-words.js","settings.js","top-navigation.css","accounts-claims.js","dashboard-image.js","interface-model.js","pages.js","reports.js","workspace-model.js"]){
   const body=fs.readFileSync(path.resolve('_site-check/vue/'+f),'utf8');
   await page.route('**/vue/'+f+'*',route=>route.fulfill({body,contentType:f.endsWith('.js')?'application/javascript':'text/css'}))
  }
@@ -54,12 +54,40 @@ async function qa(browser,id,mobile){
  try{
   if(false){
    phase='before';await page.unrouteAll();await load(page,id);await delay(600);await go('claims');await openStages();w=mobile?390:1366;await measure(true);await page.goto('about:blank');
-   for(const f of ["app.js","profile.js","quick-access.js","portal-words.js","settings.js","top-navigation.css","accounts-claims.js","dashboard-image.js","interface-model.js","pages.js","reports.js","workspace-model.js"]){
+   for(const f of ["app.js","top-navigation.js","profile.js","quick-access.js","portal-words.js","settings.js","top-navigation.css","accounts-claims.js","dashboard-image.js","interface-model.js","pages.js","reports.js","workspace-model.js"]){
     const body=fs.readFileSync(path.resolve('_site-check/vue/'+f),'utf8');
     await page.route('**/vue/'+f+'*',route=>route.fulfill({body,contentType:f.endsWith('.js')?'application/javascript':'text/css'}))
    }
   }
   phase='load';await load(page,id);await delay(640);await resize(mobile?390:1366);
+
+  role='exporter';phase='exporter queue';await go('dashboard');
+  const tabs='.application-queue-tabs [role=tab]',active=async()=>page.locator(tabs).evaluateAll(els=>els.findIndex(x=>x.getAttribute('aria-selected')==='true'));
+  const nav=async(id)=>{
+    const menu=first('button.navigation-trigger');
+    if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
+    await click('#portal-links a[href$="/'+id+'"]');
+  };
+  const expectTab=async(label,n)=>{
+    phase=label;await first(tabs).waitFor({state:'attached'});await delay(90);
+    const i=await active(), search=await first('main .search-input input').inputValue();
+    log.push({id,mobile,type:'tab',label,active:i,search,ok:i===n&&search===''&&!!(await page.locator('.application-table tbody .application-reference-link').count())});
+  };
+  await click('main .metrics button:first-child');await expectTab('Drafts shortcut',1);
+  phase='open draft';await click('.application-table tbody .application-reference-link');
+  await click('.editor-back-applications');await expectTab('Back to Drafts',1);
+  phase='filtered drafts';await first('main .search-input input').fill('ZZZ unmatched 9876');await delay(180);
+  await nav('applications');await expectTab('Applications over filtered drafts',0);
+  phase='saved tab';await page.locator(tabs).nth(1).click();await nav('dashboard');await first('main .metrics button').waitFor();await delay(350);
+  await page.reload({waitUntil:'domcontentloaded'});await first('main .metrics button').waitFor();await delay(180);
+  await nav('applications');await expectTab('Applications after relaunch',0);
+  await nav('dashboard');await click('main .metrics button:nth-child(2)');await expectTab('Submitted shortcut',2);
+  await nav('applications');await expectTab('Applications after Submitted',0);
+  phase='nav from editor';await page.locator(tabs).nth(1).click();await delay(130);await click('.application-table tbody .application-reference-link');await first('.editor-back-applications').waitFor({state:'attached'});
+  await nav('applications');await expectTab('Applications from editor',0);
+  phase='chamber';role='chamber';await go('dashboard');await nav('applications');await expectTab('Chamber primary link',0);
+  await delay(150);save();
+
   role='exporter';await go('settings/profile');await inspect('exporterSettings','main .section-picker option',['My Workspace','Language & Display','Account Defaults','Company Details']);
   if(screens&&!mobile)await snap('settings',first('main .section-tabs'));
   await go('stored/declarations');await inspect('stored','main .section-picker option',['Invoice Declarations']);

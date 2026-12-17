@@ -75,7 +75,7 @@ export const TopNavigation = {
       event.preventDefault();
       close();
       hideServices();
-      app.go(id);
+      app.go(id,{fromMenu:true});
       if(phone.matches) nextTick(app.focusMain);
     }
     watch(()=>app.route.value,()=>{close();hideServices()});
