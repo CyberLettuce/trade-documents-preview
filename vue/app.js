@@ -25,7 +25,7 @@ const loadApplications=()=>import('./applications.js?v=2026-12-17-outline');
 const ApplicationList=defineAsyncComponent(()=>loadApplications().then(module=>module.ApplicationList));
 const ApplicationEditor=defineAsyncComponent(()=>import('./editor.js?v=2026-12-17-outline').then(module=>module.ApplicationEditor));
 const ReviewPage=defineAsyncComponent(()=>import('./review.js?v=2026-12-17-outline').then(module=>module.ReviewPage));
-import {installLanguage} from './language.js?v=2026-12-15-portal3';
+import {installLanguage} from './language.js?v=2026-12-17-outline';
 import{createApp,defineAsyncComponent,ref,reactive,computed,watch,nextTick,onMounted,onUnmounted,provide}from'./assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import{STORAGE,DOCS,OFFICERS,makeSamples,number10,submitRecord,decisionErrors,pdfStore}from'./model.js?v=2026-11-20-certificate-review-r1';
 

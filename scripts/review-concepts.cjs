@@ -63,7 +63,7 @@ const inspect=async (target,shot='')=>{
  const card=L(shot);if(await card.isVisible()){
  await page.evaluate(()=>window.scrollTo(0,0));await sleep(70);
  const b=await card.boundingBox(),y=Math.max(0,Math.floor(b.y)-2);
- await page.screenshot({path:path.join(out,[id,role,theme,w,target].join('_')+'.png'),clip:{x:Math.max(0,Math.floor(b.x)-1),y,width:Math.ceil(b.width)+2,height:Math.min(430,b.height+4)}})
+ await page.screenshot({fullPage:true,path:path.join(out,[id,role,theme,w,target].join('_')+'.png'),clip:{x:Math.max(0,Math.floor(b.x)-1),y,width:Math.ceil(b.width)+2,height:Math.min(430,b.height+4)}})
  }}
 };
 for(theme of ['light','dark']){
@@ -96,8 +96,8 @@ for(theme of ['light','dark']){
   }
   if(role==='chamber'){
     await tabs.nth(2).click();await sleep(85);await inspect('approved',shots?'.queue-table-container':'');
-    if([390,1660].includes(w)&&featured){
-     for(const t of (id==='nl'?[1,3,4]:[1,3])){await tabs.nth(t).click();await sleep(90);await inspect('tab'+t,id==='nl'&&t===3?'.queue-table-container':'')}
+    if([320,390,1660].includes(w)&&featured){
+     for(const t of (id==='nl'?[1,3,4]:[1,3])){await tabs.nth(t).click();await sleep(90);await inspect('tab'+t,(id==='nl'&&t===3||id==='et'&&t===1)?'.queue-table-container':'')}
     }
     await tab.click();await sleep(70)
   }
@@ -107,7 +107,7 @@ for(theme of ['light','dark']){
   await go('reports');await sleep(210);
   await inspect('reports',id==='en'||id==='et'?'.overview-grid':'');
   await go('applications');await sleep(140);await tab.click();await sleep(100);
-  const btn=L('main .application-table tbody tr:first-child .actions-col button');
+  const btn=L('main .application-table tbody tr:first-child .actions-col button:visible');
   if(await btn.isVisible()){
     await btn.click();await sleep(360);await inspect('detail');
   }
