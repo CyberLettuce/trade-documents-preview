@@ -679,8 +679,9 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
-  html[data-portal="et"] .portal-top .portal-home b { display:block; padding-block:2px; }
+  html[data-portal="et"] .portal-top .platform-switch .portal-home b { display:block; width:fit-content; padding:2px 6px; line-height:1.25; }
   html[data-portal="et"] .portal-top .portal-home small { padding-inline-start: 2px; }
+  html[data-portal="et"] .portal-top .platform-switch .portal-home { padding-block:5px; }
   html[data-portal="et"] #app button.primary.new-record:enabled { border-color:var(--ee-label); }
   html[data-portal="et"][data-theme="dark"] #app button.primary.new-record:enabled { border-color:var(--ee-accent); }
   html[data-portal="et"] #app .portal-top :is(.portal-home:is(:hover,:focus-visible) b, .chamber-button:not(.live-chat-button):is(:hover,:focus-visible) > span:not(.icon), .portal-account:is(:hover,:focus-visible) .account-title),
@@ -707,6 +708,6 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   html[data-portal="en"] #main .chamber-application-table th .column-sort-button:not(:hover,:focus-visible) { color:inherit; }
 }
 @media screen and (max-width:480px) {
-  html[data-portal="et"] .portal-top .portal-home b { padding-inline:4px; }
+  html[data-portal="et"] .portal-top .platform-switch .portal-home b { padding-inline:3px; }
 }
 

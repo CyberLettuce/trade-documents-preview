@@ -28,6 +28,7 @@ async function run(browser,id,mobile){
     for(let s of role==='chamber'?(key&&w>=1366?[primary,'claims','applications']:[primary]):(key&&w>=1366?['applications','dashboard','stored/buyers']:['applications'])){
      await go(s);await sleep(100);const focus=(role==='chamber'&&s===primary||role==='exporter'&&s==='applications');
      if(focus)await L('main table').waitFor();
+     if(id==='en'&&role==='chamber'){const approved=page.locator('.tabs-toolbar button,[role=tablist] button').filter({hasText:/^Approved/}).first();if(await approved.isVisible()){await approved.click();await sleep(195)}}
      const full=focus&&[1660,390].includes(w)&&['et','et-en','en'].includes(id);
      const take=async state=>{
        const file=[id,role,theme,w,s.replace('/','-'),state].join('_')+'.png';
@@ -45,6 +46,7 @@ async function run(browser,id,mobile){
        return {portal:document.documentElement.dataset.portal,actual:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth,header:$('.portal-top').offsetHeight,home:stats('.portal-home b'),chamber:stats('.chamber-button:not(.live-chat-button)>span:not(.icon)'),chat:stats('.live-chat-button'),account:stats('.account-title'),create:stats('main button.new-record'),th:stats('.application-table th.reference-col'),axe};
      },full);
      log.push({id,role,theme,w,screen,before,after,...row});
+     if(focus&&w===1024&&theme==='light'&&id.startsWith('et'))await take('after');
      if(focus&&w===1366&&id==='et'||focus&&w===320&&id==='et'&&theme==='light')await take('after');
      if(id==='en'&&role==='chamber'&&w===1660){
        const sort=L('th.reference-col button');await sort.click();await sleep(140);
