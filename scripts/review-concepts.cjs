@@ -72,7 +72,7 @@ async function run(browser,id,mobile){
  }
  }catch(e){error(e)}finally{await ctx.close();save()}
 }
-async function boards(browser,id,mobile,checkExporter){
+async function boards(browser,id,mobile,checkExporter,theme){
  const ctx=await browser.newContext({viewport:{width:mobile?390:1660,height:mobile?844:930},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'});
  const page=await ctx.newPage();page.setDefaultTimeout(5000);
  await page.route('**/*',async route=>{
@@ -83,8 +83,8 @@ async function boards(browser,id,mobile,checkExporter){
    return route.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});
  });
 
- const sleep=ms=>page.waitForTimeout(ms),w=mobile?390:1660,go=async key=>{await page.evaluate(h=>location.hash=h,'#/'+h,key);await sleep(135)};
- let role='chamber',theme=mobile?'dark':'light';
+ const sleep=ms=>page.waitForTimeout(ms),w=mobile?390:1660,go=async key=>{await page.evaluate(h=>location.hash=h,'#/'+key);await sleep(135)};
+ let role='chamber';
  page.on('pageerror',e=>log.push({type:'dashboard',id,theme,role,w,error:e.message.slice(0,185)}));
  try{
   await page.goto(base+'vue/'+id+'.html#/chamber/settings/appearance');
@@ -96,15 +96,17 @@ async function boards(browser,id,mobile,checkExporter){
     await page.locator('main .dashboard-grid').waitFor();await page.evaluate(()=>scrollTo(0,0));await sleep(190);
     Object.assign(record,await page.evaluate(()=>{
       const metrics=document.querySelector('main .metrics'),grid=document.querySelector('main .dashboard-grid'),nav=document.querySelector('.portal-top');
-      return {rows:document.querySelectorAll('main .metrics').length,top:metrics?.getBoundingClientRect().y,end:metrics?.getBoundingClientRect().bottom,grid:grid.getBoundingClientRect().y,nav:nav.getBoundingClientRect().bottom,overflow:document.documentElement.scrollWidth-innerWidth,
+      const bar=[...document.querySelectorAll('.portal-tools-divider')].map(x=>{let r=x.getBoundingClientRect();return [r.height,r.width,r.y,getComputedStyle(x).backgroundColor]});
+      const chamberButton=document.querySelector('.portal-tools .chamber-button:not(.live-chat-button)');
+      return {bar,title:document.title,link:document.querySelector('#portal-links a[href$="/dashboard"]')?.textContent.trim(),chamberText:chamberButton.textContent.trim(),tip:chamberButton.getAttribute('data-tip'),label:chamberButton.getAttribute('aria-label'),rows:document.querySelectorAll('main .metrics').length,top:metrics?.getBoundingClientRect().y,end:metrics?.getBoundingClientRect().bottom,grid:grid.getBoundingClientRect().y,nav:nav.getBoundingClientRect().bottom,overflow:document.documentElement.scrollWidth-innerWidth,
         first:!!metrics&&Array.from(document.querySelector('main').children).filter(x=>x.offsetHeight>3)[0]===metrics,
         totals:[...(metrics?.querySelectorAll('button')||[])].map(x=>[x.querySelector('span').innerText.trim(),x.querySelector('strong').innerText.trim()])}
     }));
     if(['en','et','nl'].includes(id)&&(role==='chamber'||checkExporter)){
-      record.file=[id,role,'dashboard',w].join('_')+'.png';
+      record.file=[id,role,'dashboard',theme,w].join('_')+'.png';
       await page.screenshot({path:path.join(out,record.file),clip:{x:0,y:0,width:w,height:mobile?565:398}});
     }
-    if(role==='exporter'&&!checkExporter){record.good=record.rows===0;continue}
+    
     if(!record.totals.length){record.good=false;continue}
     for(const [i,[status,total]] of record.totals.entries()){
       if(i>0)await go(role+'/dashboard');
@@ -119,6 +121,6 @@ async function boards(browser,id,mobile,checkExporter){
 }
 (async()=>{const browser=await pw.chromium.launch();const jobs=[
  ...['et','et-en','en','ca'].flatMap(id=>[false,true].map(m=>[run,id,m])),
- ...['en','ca','et','et-en','ie','mt','nl','pt'].flatMap(id=>[false,true].map(m=>[boards,id,m]))
- ];await Promise.all([1,2,3,4].map(async()=>{while(jobs.length){let [fn,id,m]=jobs.shift();await fn(browser,id,m,false)}}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
+ ...['en','ca','et','et-en','ie','mt','nl','pt'].flatMap(id=>[false,true].flatMap(m=>['light','dark'].map(t=>[boards,id,m,t])))
+ ];await Promise.all([1,2,3,4].map(async()=>{while(jobs.length){let [fn,id,m,t]=jobs.shift();await fn(browser,id,m,true,t)}}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
 

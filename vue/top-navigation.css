@@ -180,7 +180,6 @@ html[data-layout=horizontal] {
 .portal-tools .chamber-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:44px;border:0;background:transparent;padding:6px 10px;font-weight:600;font-size:.875rem;white-space:nowrap}
 .portal-tools .chamber-button:hover{background:var(--sidebar);color:var(--brand)}
 .portal-tools .chamber-button .icon{width:18px;height:18px}
-.portal-tools .portal-shortcuts{border-inline-start:1px solid var(--line);padding-inline-start:10px}
 .portal-country{font-weight:600}
 .chamber-help{display:grid;gap:18px;min-width:0;overflow-wrap:anywhere}
 .chamber-help>*{min-width:0;margin-block:0}
@@ -209,7 +208,6 @@ html[data-layout=horizontal] {
 @media (max-width:760px){
  .portal-tools{gap:2px}
  .portal-tools .chamber-button span:not(.icon){display:none}
- .portal-tools .portal-shortcuts{padding-inline-start:3px}
  .portal-launcher>summary.portal-account{padding-inline:4px;gap:5px}
  .portal-launcher .account-unread{inset-inline-start:27px}
  .chamber-help .help-tabs{gap:4px 14px}
@@ -570,7 +568,6 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   }
   @media (max-width:430px) {
     .portal-tools .chamber-button {min-width:34px;min-height:40px;padding:4px}
-    .portal-tools .portal-shortcuts {padding-inline-start:0}
     .portal-top {gap:4px;padding-inline:7px}
     .portal-home b {white-space:normal;line-height:1.15}
   }
@@ -622,7 +619,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
 
 /* Keep chat discoverable when help and account switch to compact controls. */
 html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.icon) {display:inline}
-.portal-tools-divider {display:block;flex:none;width:1px;height:26px;background:var(--control-stroke);margin-inline:2px}
+.portal-tools-divider {display:block;flex:none;width:1px;height:26px;background:var(--control-stroke);margin-inline:clamp(0px,calc(1vw - 5px),2px)}
 @media(max-width:1360px){
   .portal-tools .live-chat-button {gap:5px;padding-inline:6px;font-size:.8125rem}
 }
