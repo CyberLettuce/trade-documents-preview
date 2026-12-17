@@ -100,6 +100,19 @@ async function qa(browser,id,mobile){
   log.push({type:'sample',id,w,...model});
   for(role of ['exporter','chamber'])for(theme of ['light','dark']){
    phase='appearance';await go('settings/appearance');await first('select:has(option[value=dark])').selectOption(theme);await delay(120);
+   if(role==='chamber'){
+     phase='priority';await resize(mobile?390:1366);await go('dashboard');await delay(145);
+     const info=await page.evaluate(()=>{
+       const list=[...document.querySelectorAll('.chamber-work-item .state-label[data-tone="priority"]')];
+       const rect=e=>e.getBoundingClientRect(),a=list[0],b=a?.parentElement.querySelector('.state-label[data-tone="pending"]');
+       if(!a||!b)return {ok:false,reason:'missing'};
+       const style=getComputedStyle(a),other=getComputedStyle(b),x=rect(a),y=rect(b);
+       const same=['fontSize','lineHeight','fontWeight','minHeight','gap'].every(k=>style[k]===other[k]);
+       return {label:a.textContent,ink:style.color,bg:style.backgroundColor,same,n:list.length,ok:same&&style.backgroundColor==='rgba(0, 0, 0, 0)'&&!!a.querySelector('svg.status-icon path')&&(x.right<=y.left+1||x.left>=y.right-1||x.bottom<=y.top+1||x.top>=y.bottom-1)&&a.scrollWidth<=a.clientWidth+1}
+     });
+     log.push({type:'priority',id,w,role,theme,...info});
+     if(screens&&info.ok)await snap('priority',first('.chamber-work-item:has([data-tone="priority"])'));
+   }
    phase='applications';await go('applications');await first('.application-table tbody .application-reference-link').waitFor({state:'attached'});await delay(155);
    for(const [q,n] of [['table',1],['done',role==='chamber'?3:5],...(screens&&theme==='light'?[['second',2],['rejected',role==='chamber'&&id==='nl'?5:4]]:[])]){
     await click('main .application-queue-tabs button:nth-child('+n+')');

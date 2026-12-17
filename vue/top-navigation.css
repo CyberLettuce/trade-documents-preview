@@ -407,7 +407,7 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
 #main .chamber-work-item :is(.reference,small){white-space:normal;text-align:start;overflow-wrap:anywhere;justify-content:start}
 #main .chamber-work-item .status-stack{display:contents}
 #main .chamber-work-item .status-stack>.badge{grid-column:3;grid-row:1;justify-self:start;align-self:center}
-#main .chamber-work-item .status-stack>.priority{grid-column:2;grid-row:1}
+#main .chamber-work-item .status-stack>[data-tone="priority"]{grid-column:2;grid-row:1}
 #main .chamber-work-item .queue-action {grid-column:4;grid-row:1;justify-self:stretch;justify-content:center;min-height:38px;white-space:normal}
 #main .chamber-dashboard .chamber-column:has(>:only-child){grid-template-columns:minmax(0,1fr)}
 #main .dashboard-grid .card-heading{flex-wrap:wrap;row-gap:10px}
@@ -990,6 +990,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   height:17px;
 }
 .state-label[data-tone="pending"] {--state-ink:#924407}
+.state-label[data-tone="priority"] {--state-ink:#795200}
 .state-label[data-tone="progress"] {--state-ink:#12549d}
 .state-label[data-tone="success"] {--state-ink:#096341}
 .state-label[data-tone="negative"] {--state-ink:#ad2439}
@@ -997,6 +998,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 .state-label[data-tone="automatic"] {--state-ink:#036467}
 [data-theme=dark] .state-label {--state-ink:#d0d8e6}
 [data-theme=dark] .state-label[data-tone="pending"] {--state-ink:#ffca84}
+[data-theme=dark] .state-label[data-tone="priority"] {--state-ink:#ffda72}
 [data-theme=dark] .state-label[data-tone="progress"] {--state-ink:#9fceff}
 [data-theme=dark] .state-label[data-tone="success"] {--state-ink:#8ee4bb}
 [data-theme=dark] .state-label[data-tone="negative"] {--state-ink:#ffaab6}
