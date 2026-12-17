@@ -57,6 +57,7 @@ async function qa(browser,id,mobile){
     };
     head.forEach((h,i)=>issues(h,i,true));
     let buttons=0;for(const tr of rows){
+     const link=tr.querySelector('.reference-full');if(r.width>975&&vis(link)&&rect(link).height>28)errors.add('reference wraps');
      const cells=[...tr.cells].filter(vis);
      if(cells.length!==cols){errors.add('cells');continue}
      cells.forEach((cell,i)=>issues(cell,i));

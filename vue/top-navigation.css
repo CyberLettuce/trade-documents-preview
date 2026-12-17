@@ -696,7 +696,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   }
   @container queue (width > 975px) and (max-width: 1390px) {
     #main .application-table { --action-size: 26px; }
-    html body #main .queue-table-container table.chamber-application-table tr > th.reference-col {width:max(218px,20%)!important}
+    html body #main .queue-table-container table.application-table tr > th.reference-col {width:226px!important}
     html body #main .queue-table-container table.chamber-application-table tr > th.document-col {width:14%!important}
     html body #main .queue-table-container table.chamber-application-table tr > th.status-col {width:13%!important}
     /* Allow a certificate number and payment to share the available space. */
@@ -704,7 +704,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
       --action-size: 24px;
       & th.document-col {width:12%!important}
       & th.status-col {width:11%!important}
-      & th.reference-col {width:212px!important}
+      & th.reference-col {width:222px!important}
       & tr > :is(th,td):not(.selection,.actions-col) {padding-inline:3px!important}
     }
     html body #main .queue-table-container table.application-table tr > :is(th,td):not(.selection,.actions-col) {
