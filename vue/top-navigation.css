@@ -1,0 +1,309 @@
+/* Country portals share one navigation bar. */
+html[data-layout=horizontal] {
+  --portal-gutter:clamp(18px,2.25vw,42px);
+  --portal-header:62px;
+  scroll-padding-block-start:calc(var(--portal-header) + 12px);
+}
+.portal-top {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  column-gap:clamp(18px,2.25vw,44px);position:sticky;inset-block-start:0;z-index:30;
+  padding-inline:var(--portal-gutter);border-block-end:1px solid var(--line);background:var(--surface)
+}
+.portal-top .portal-home {gap:10px;line-height:1.25;padding-block:10px;white-space:nowrap}
+.portal-home b {font-size:15px;letter-spacing:-.025em}
+.portal-home small {display:block;margin-top:1px;font-size:12px;font-weight:500;color:var(--muted)}
+.portal-home>.icon {inline-size:32px;block-size:34px;background:var(--tint)}
+.portal-top .navigation-trigger,#portal-links>a>.icon {display:none}
+#portal-links {display:flex;align-items:stretch;align-self:stretch;gap:clamp(6px,1.05vw,25px);flex-wrap:wrap;min-width:0}
+#portal-links a {
+  display:flex;align-items:center;gap:6px;position:relative;text-decoration:none;
+  max-width:100%;min-height:61px;line-height:1.35;color:var(--muted);padding:6px 5px;
+  font-size:.875rem;font-weight:500;overflow-wrap:anywhere;
+}
+#portal-links a:hover {color:var(--brand)}
+#portal-links a[aria-current] {color:var(--brand);font-weight:700}
+#portal-links a[aria-current]::after {content:"";position:absolute;inset: auto 3px -1px;height:3px;background:var(--brand);border-radius:2px}
+#portal-links .count {font-size:.75rem;min-width:19px;min-height:19px;padding:0 5px;font-weight:600}
+#portal-links [aria-current] .count {background:var(--tint);color:var(--brand)}
+#portal-links a:focus-visible {outline-offset:-3px;border-radius:5px}
+.portal-tools {justify-self:end}
+.portal-launcher {position:relative}
+.portal-launcher>summary.portal-account {
+ display:flex;list-style:none;align-items:center;gap:9px;position:relative;min-height:44px;
+ padding:4px 6px;border-radius:6px;cursor:pointer;font-size:.875rem;font-weight:600;white-space:nowrap
+}
+.portal-launcher>summary:hover,.portal-launcher[open]>summary {background:var(--sidebar)}
+.portal-launcher>summary:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+.portal-launcher>summary::-webkit-details-marker,.portal-launcher>summary::before {display:none!important}
+.portal-launcher>summary::marker {content:""}
+.portal-account .avatar {width:33px;height:33px;display:inline-grid;place-items:center;border-radius:50%;font-size:.78rem;font-weight:650;background:#ebe9f8;color:#474384}
+[data-theme=dark] .portal-account .avatar {background:#43415b;color:#edeaff}
+.portal-account .account-unread {position:absolute;top:6px;inset-inline-start:30px;inline-size:10px;block-size:10px;background:var(--brand);border-radius:50%;border:2px solid var(--surface)}
+.portal-account .icon,.portal-account svg {width:13px;height:13px}
+.portal-launcher[open]>summary .icon,.site-change[aria-expanded=true] .icon {transform:rotate(180deg)}
+.portal-launcher .portal-shortcut-list {
+  position:absolute;inset-inline-end:0;inset-block-start:calc(100% + 8px);display:flex;flex-direction:column;
+  padding:12px;background:var(--surface);width:min(400px,calc(100vw - 20px));
+  border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);
+  max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain;z-index:51;gap:4px;
+}
+.portal-launcher .portal-shortcut-list>* {flex-shrink:0}
+.portal-launcher .portal-shortcut-list button,#language-sites a {display:flex;align-items:center;justify-content:flex-start;text-align:start;gap:9px;border:none;border-radius:5px;padding:7px 10px;min-height:40px;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere}
+.portal-launcher img {width:22px;height:16px;object-fit:contain;flex-shrink:0}
+.site-name {margin-inline-start:auto;color:var(--muted)}
+.portal-launcher .portal-who,.shortcut-caption {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;padding-inline-start:10px}
+.portal-who strong {font-size:1rem;overflow-wrap:anywhere}
+.portal-who {border-bottom:1px solid var(--line);padding-bottom:6px}
+.portal-launcher .portal-who button,.portal-launcher .shortcut-caption button {font-size:.81rem;color:var(--brand);min-height:33px;gap:4px}
+.portal-launcher .shortcut-caption {font-size:.81rem;color:var(--muted);padding-top:6px;border-block-start:1px solid var(--line)}
+.shortcut-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:3px;padding-block-end:6px}
+.shortcut-grid button .count {font-size:11px;color:var(--brand);background:var(--tint)}
+.shortcut-grid button .icon {color:var(--muted)}
+.portal-launcher .portal-shortcut-list .portal-sign-out {border-top:1px solid var(--line);border-radius:0;color:var(--brand);padding-block-end:4px}
+#language-sites {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px}
+#language-sites[hidden] {display:none}
+#language-sites small {grid-column:1/-1;padding:2px 10px 4px}
+#language-sites a {text-decoration:none;color:var(--text)}
+#language-sites a:hover,#language-sites a[aria-current] {background:var(--tint);color:var(--brand)}
+#language-sites a .icon {margin-inline-start:auto}
+@media screen {
+  html[data-layout=horizontal] body #app main#main {margin-inline:0!important;inline-size:100%;max-inline-size:none;padding-inline:var(--portal-gutter);padding-top:16px}
+  html[data-layout=horizontal] body #app main#main.application-editor-page {padding-block-start:8px}
+  html[data-layout=horizontal] body #app #main :is(.review-actions,.editor-action-bar) {inset-inline:0!important;padding-inline:var(--portal-gutter)}
+  /* Only a table that scrolls with the page sits behind the header.
+     Nested report tables have their own scroll origin. */
+  [data-layout=horizontal] #main .table-card th {top:var(--portal-header)}
+  [data-layout=horizontal] #main .table-card .table-scroll th {top:0}
+  [data-layout=horizontal] #main .tabs-toolbar {border:0;margin:0 0 12px}
+  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs {
+    display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;overflow:visible;
+  }
+  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button {
+    display:inline-flex;align-items:center;min-height:36px;min-width:0;gap:7px;
+    border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);
+    font-weight:500;font-size:.875rem;line-height:1.4;padding:6px 10px;white-space:normal
+  }
+  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button:hover {background:var(--sidebar);color:var(--text)}
+  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button:is([aria-selected=true],[aria-pressed=true]) {background:var(--tint);color:var(--brand);font-weight:650;border-color:color-mix(in srgb,var(--brand) 25%,transparent)}
+  html[data-layout=horizontal] body #main .status-tabs button::after {display:none}
+  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs .count {background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font-weight:600}
+  html[data-layout=horizontal] body #main .application-options {margin-block:10px 14px}
+  html[data-layout=horizontal] #main .application-options .search-field>span:first-child,
+  html[data-layout=horizontal] #main .application-options .list-options-count {
+    position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  html[data-layout=horizontal] body #main .application-options .list-options-bar {gap:10px;align-items:center}
+  html[data-layout=horizontal] body #main .application-options .list-options-search {flex:1 1 240px;min-width:0}
+  html[data-layout=horizontal] body #main .application-options .list-options-actions {align-self:center;flex:0 1 auto;margin-inline-start:auto}
+  html[data-layout=horizontal] body #main .application-options :is(.list-options-toggle,.list-options-actions button) {min-height:40px;line-height:1.3;align-self:center}
+  [data-layout=horizontal] #main .application-options .list-options-active {line-height:1.4;align-self:center}
+  [data-layout=horizontal] #main .queue-shortcuts {margin:0;gap:6px}
+  [data-layout=horizontal] #main .queue-shortcuts button {font-size:.8125rem;padding:6px 10px}
+  [data-layout=horizontal] #main>.list-options:first-of-type {margin-top:0}
+}
+@media screen and (min-width:941px) {
+  html[data-layout=horizontal] #main :is(.editor-outline,.editor-preview,.pack-files,.processing) {top:calc(var(--portal-header) + 10px)}
+  html[data-layout=horizontal] #main .editor-preview,html[data-layout=horizontal] #main .editor-outline {max-height:calc(100dvh - var(--portal-header) - 96px)}
+}
+@media (min-width:761px) and (max-width:1160px) {
+  .portal-top {grid-template-columns:1fr auto}
+  .portal-tools {grid-column:2;grid-row:1}
+  .portal-home {justify-self:start}
+  .portal-top .portal-home {padding-block:6px}
+  #portal-links {grid-row:2;grid-column:1/-1;gap:2px clamp(6px,1.4vw,19px)}
+  #portal-links a {min-height:42px;font-size:.855rem;padding-inline:3px}
+}
+@media screen and (max-width:760px) {
+  html[data-layout=horizontal] {--portal-gutter:14px}
+  .portal-top {grid-template-columns:auto 1fr auto;gap:4px;min-height:56px;padding-inline:8px}
+  .portal-top .navigation-trigger {display:inline-flex}
+  .portal-top .portal-home {padding-block:6px;min-width:0}
+  .portal-home b {font-size:.83rem}
+  .portal-home>.icon,.portal-account .account-title {display:none}
+  #portal-links {display:none}
+  #portal-links.expanded {display:flex;position:absolute;inset:100% 0 auto;flex-direction:column;flex-wrap:nowrap;gap:2px;overflow-y:auto;max-height:calc(100dvh - var(--portal-header));padding:8px;background:var(--surface);box-shadow:var(--shadow);border-block:1px solid var(--line)}
+  #portal-links a {min-height:44px;flex:none;padding-inline:16px;gap:12px;border-radius:5px}
+  #portal-links a>.icon {display:inline-flex}
+  #portal-links a[aria-current] {background:var(--tint)}
+  #portal-links a[aria-current]::after {display:none}
+  #portal-links .count {margin-inline-start:auto}
+  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs {gap:4px}
+  html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs>button {min-height:38px;padding:5px 7px;gap:5px;font-size:.8125rem}
+  html[data-layout=horizontal] body #main .application-options .list-options-search {flex:1 1 145px}
+  html[data-layout=horizontal] body #main .application-options .list-options-actions {flex-basis:100%;margin:0;justify-content:flex-start}
+  html[data-layout=horizontal] body #main .application-options .list-options-actions button {min-height:40px;padding-inline:8px}
+  [data-layout=horizontal] .portal-launcher .portal-shortcut-list {inset-inline-end:2px}
+}
+@media (max-width:378px){
+  .portal-home b {font-size:12px}
+  .portal-home small {font-size:.75rem;white-space:normal;overflow-wrap:anywhere}
+}
+@media print { .portal-top {display:none!important} }
+
+@media screen {
+  html[data-layout=horizontal] body #main .application-options .list-options-search .search-field {display:block;width:100%;min-width:0}
+  html[data-layout=horizontal] body #main .application-options .search-input {
+    width:100%;min-width:0;align-self:stretch;min-height:40px;
+    box-sizing:border-box;margin:0;height:auto;display:flex;align-items:center
+  }
+  html[data-layout=horizontal] body #main .application-options .search-input input {flex:1;width:100%;min-width:0}
+  html[data-layout=horizontal] body #main .application-options .list-options-bar {gap:8px}
+  html[data-layout=horizontal] body #main .tabs-toolbar:has(+ .application-options) {margin-bottom:12px}
+  html[data-layout=horizontal] body #main .tabs-toolbar:has(+ .application-options)+.application-options {margin-top:0}
+  html[data-layout=horizontal] body #main .application-options .list-options-actions:has(.queue-shortcuts){margin-inline-start:0}
+  html[data-layout=horizontal] body #main .application-options .queue-shortcuts {align-items:center}
+  .portal-top .navigation-trigger {padding:5px}
+  @container queue (min-width:976px) {
+    html[data-layout=horizontal] #main .queue-table-container table.application-table:not(.chamber-application-table) th.actions-col {width:180px!important}
+    html[data-layout=horizontal] #main .queue-table-container table.application-table:not(.chamber-application-table) td.actions-col :is(.row-actions,.carnet-row-actions) {display:flex!important;align-items:center;justify-content:center;gap:2px!important;flex-direction:row!important;flex-wrap:nowrap!important}
+    html[data-layout=horizontal] #main .queue-table-container table.application-table:not(.chamber-application-table) td.actions-col .icon-button {width:28px!important;min-width:28px!important;min-height:34px!important;padding-inline:3px!important}
+  }
+  @media(min-width:761px) and (max-width:940px) {
+    html[data-layout=horizontal] body #main .tabs-toolbar .application-queue-tabs.status-tabs {gap:3px}
+    html[data-layout=horizontal] body #main .tabs-toolbar .application-queue-tabs.status-tabs>button {font-size:.81rem;gap:5px;padding-inline:7px}
+  }
+}
+
+/* The mobile menu opens directly below its trigger, in the tooltip's usual position. */
+@media screen and (max-width:760px) {
+  html[data-layout=horizontal]:has(.navigation-trigger[aria-expanded=true]) #workspace-tooltip {display:none!important}
+  .portal-top .navigation-trigger {width:38px;min-height:40px;border-color:transparent;background:transparent}
+  .portal-top .navigation-trigger[aria-expanded=true] {background:var(--tint);color:var(--brand)}
+}
+@media (min-width:1161px) and (max-width:1360px) {
+  html:not([lang=en]) .portal-top {column-gap:16px}
+  html:not([lang=en]) #portal-links {gap:6px}
+  html:not([lang=en]) #portal-links a {font-size:.845rem}
+}
+
+.portal-tools{display:flex;align-items:center;gap:12px}
+.portal-tools .chamber-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:44px;border:0;background:transparent;padding:6px 10px;font-weight:600;font-size:.875rem;white-space:nowrap}
+.portal-tools .chamber-button:hover{background:var(--sidebar);color:var(--brand)}
+.portal-tools .chamber-button .icon{width:18px;height:18px}
+.portal-tools .portal-shortcuts{border-inline-start:1px solid var(--line);padding-inline-start:10px}
+.portal-country{font-weight:600}
+.chamber-help{display:grid;gap:18px;min-width:0;overflow-wrap:anywhere}
+.chamber-help>*{min-width:0;margin-block:0}
+.chamber-help .help-tabs{display:flex;gap:8px 20px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.help-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:6px 2px;min-height:42px;font-weight:500}
+.help-tabs button[aria-pressed=true],.help-tabs button:hover{border-color:var(--brand);color:var(--brand)}
+.help-tabs button[aria-pressed=true]{font-weight:700}
+.chamber-help .contact-info{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:18px 32px;padding-block:4px}
+.chamber-help .contact-info>div:last-child{border-inline-start:1px solid var(--line);padding-inline-start:28px}
+.contact-info :is(h2,h3,p){margin-block:0 6px}
+.contact-info h3:not(:first-child){margin-top:16px}
+.contact-info .contact-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-block:12px;font-weight:600}
+.contact-info .contact-links a{display:inline-flex;align-items:center;min-height:28px;min-width:0}
+.chamber-help .guide-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chamber-help .guide-cards button{margin:0;min-width:0;white-space:normal;text-align:start}
+.chamber-help details>summary{min-height:40px;cursor:pointer}
+.portal-setting{display:grid;align-content:start;gap:6px}
+.portal-setting>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:40px}
+.portal-setting img{width:24px;height:18px;object-fit:contain}
+.portal-setting a{margin-inline-start:6px}
+@media (min-width:1161px) and (max-width:1399px){
+ .portal-top{column-gap:18px}
+ #portal-links{gap:9px}
+ .portal-tools .chamber-button span:not(.icon){display:none}
+}
+@media (max-width:760px){
+ .portal-tools{gap:2px}
+ .portal-tools .chamber-button span:not(.icon){display:none}
+ .portal-tools .portal-shortcuts{padding-inline-start:3px}
+ .portal-launcher>summary.portal-account{padding-inline:4px;gap:5px}
+ .portal-launcher .account-unread{inset-inline-start:27px}
+ .chamber-help .help-tabs{gap:4px 14px}
+ .help-tabs button{font-size:.82rem}
+ .chamber-help .contact-info,.chamber-help .guide-cards{grid-template-columns:minmax(0,1fr)}
+ .chamber-help .contact-info>div:last-child{border:0;padding-inline:0}
+}
+@media (max-width:380px){
+ .portal-home small{white-space:normal}
+ .portal-home .portal-country{display:none}
+ .portal-top .portal-home{gap:0}
+}
+
+/* Keep labels readable at zoom and in translations with longer words. */
+html[data-layout=horizontal] :is(.portal-shortcut-list button,.help-tabs button,.chamber-help h2,.chamber-help h3,#main .section-tabs button,#main .card-heading h2,#main .button-row button,#main .field>span,#main .fields-grid label,#main .report-metric-label,#main .queue-shortcuts button,#main .table-card th,#main .table-card th button) {
+  min-inline-size:0;max-inline-size:100%;white-space:normal;word-break:normal;
+  overflow-wrap:anywhere;hyphens:auto;line-height:1.4;text-wrap:pretty;
+}
+#main .section-tabs button,.portal-shortcut-list button,#main .button-row button {block-size:auto}
+:is(.portal-shortcut-list button,.help-tabs button,#main .section-tabs button,#main .queue-shortcuts button) .icon{flex-shrink:0}
+#main :is(.fields-grid,.card-heading,.button-row,.section-picker)>* {min-inline-size:0}
+#main .portal-setting>div{min-height:40px}
+#main .portal-setting a{display:inline-block;overflow-wrap:anywhere}
+#main .portal-setting img{height:auto}
+#main .section-picker select{max-inline-size:100%}
+#main .report-table th button{block-size:auto}
+.chamber-help .guide-card strong{min-width:0;white-space:normal;hyphens:auto;overflow-wrap:anywhere}
+.chamber-help :is(.guide-card,.chamber-block){block-size:auto}
+dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
+.portal-tools .chamber-button>.icon{flex:none}
+@media(min-width:1161px) and (max-width:1280px){
+  html:not([lang=en]) .portal-account .account-title{display:none}
+}
+@media(min-width:1281px) and (max-width:1399px){
+  html[lang=en] .portal-tools .chamber-button span:not(.icon){display:inline}
+}
+@media(min-width:761px) and (max-width:900px){
+  #portal-links a{padding-inline:3px}
+  #portal-links{gap:4px}
+}
+@media(max-width:550px){
+  .chamber-help .help-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .chamber-help .help-tabs button{padding-inline:1px;min-height:46px;line-height:1.3;text-wrap:balance}
+  .chamber-help .guide-cards,.chamber-help .content-grid{grid-template-columns:minmax(0,1fr)}
+  .portal-home small {white-space:normal}
+  .portal-home .portal-country{overflow-wrap:anywhere}
+}
+
+.brief-caption{display:none}
+@media screen and (max-width:550px){
+ :is(.chamber-help .help-tabs,#main .application-table .actions-col,#main .report-table th:last-child) .full-caption{display:none}
+ :is(.chamber-help .help-tabs,#main .application-table .actions-col,#main .report-table th:last-child) .brief-caption{display:inline}
+ .chamber-help .help-tabs button{min-height:40px}
+ #main .report-table th .column-sort-button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-inline:0}
+ #main .report-table th .column-sort-button>span{max-inline-size:100%}
+ #main #report-results .overview-grid :is(th,td){padding-inline:3px}
+ #main #report-results .overview-grid th:first-child{width:33%}
+ #main #report-results .overview-grid th:nth-child(2){width:30%}
+ #main #report-results .overview-grid th:nth-child(5){width:22%}
+ #main #report-results .overview-grid th:last-child{width:15%}
+ #main #report-results .overview-grid td:first-child{font-variant-numeric:tabular-nums}
+ #main #report-results .table-scroll {min-width:0}
+}
+@media screen and (max-width:380px){
+ #main .report-table th .full-caption{display:none}
+ #main .report-table th .brief-caption{display:inline}
+}
+@media screen and (max-width:470px){
+ #main .application-table .column-sort-button{flex-wrap:wrap}
+}
+#main .section-tabs+section.card>form>.fields-grid+button.primary{margin-block-start:14px}
+
+/* Stack a reference with its document on narrow phones. Each sort control
+   stays directly above its values and the complete reference stays readable. */
+@media screen and (max-width:460px) {
+ #main #report-results .overview-grid,
+ #main #report-results .overview-grid :is(thead,tbody){display:block;width:100%}
+ #main #report-results .overview-grid tr{
+   display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr) 43px;
+   grid-template-areas:"ref status action" "doc status action";
+   align-items:center;border-block-end:1px solid var(--line);padding-block:6px;row-gap:2px
+ }
+ #main #report-results .overview-grid tr>:is(th,td){
+   width:auto!important;min-width:0;border-block:none;position:static;padding-block:2px;
+   height:auto;line-height:1.4;overflow-wrap:anywhere;hyphens:auto;white-space:normal
+ }
+ #main #report-results .overview-grid tr>:first-child{grid-area:ref;text-align:start}
+ #main #report-results .overview-grid tr>:nth-child(2){grid-area:doc;text-align:start}
+ #main #report-results .overview-grid tr>:nth-child(5){grid-area:status;text-align:center}
+ #main #report-results .overview-grid tr>:last-child{grid-area:action;text-align:center}
+ #main #report-results .overview-grid td:first-child{font-weight:600;font-size:.78rem}
+ #main #report-results .overview-grid td:nth-child(2){font-size:.78rem;color:var(--muted)}
+ #main #report-results .overview-grid th:not(:last-child) .full-caption{display:inline}
+ #main #report-results .overview-grid th:not(:last-child) .brief-caption{display:none}
+ #main #report-results .overview-grid th .column-sort-button{flex-direction:row;justify-content:flex-start;align-items:center;gap:4px;flex-wrap:wrap;min-height:26px;padding:0}
+ #main #report-results .overview-grid th:nth-child(5) .column-sort-button{justify-content:center}
+}

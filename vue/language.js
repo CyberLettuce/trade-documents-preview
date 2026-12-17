@@ -2,7 +2,7 @@ import {portalWords} from './portal-words.js?v=2026-12-15-portal3';
 import {loadLocale} from '../assets/locale-loader.js?v=2026-11-24-danish-density-r1';
 import {languageLoadFailure,languageLoadSuccess} from '../assets/language-load-status.js?v=2026-11-20-acceptance-r1';
 import {ref,computed,nextTick,onMounted,onUnmounted,watch} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
-export const LANGUAGES=[{code:'en',name:'English',flag:'gb'},{code:'nl',name:'Dutch',flag:'nl'},{code:'et',name:'Estonian',flag:'ee'},{code:'ar',name:'العربية',flag:'sa'},{code:'sv',name:'Swedish',flag:'se'},{code:'pt',name:'Portuguese',flag:'pt'},{code:'da',name:'Danish',flag:'dk'}];
+export const LANGUAGES=[{code:'en',name:'English',flag:'gb'},{code:'nl',name:'Dutch',flag:'nl'},{code:'et',name:'Estonian',flag:'ee'},{code:'pt',name:'Portuguese',flag:'pt'}];
 const dictionaries={},folded={};
 export async function ensureLanguage(language){if(language==='en'||dictionaries[language])return;const words={...await loadLocale(language),...portalWords(language)};dictionaries[language]=words;folded[language]=Object.fromEntries(Object.entries(words).map(([k,v])=>[k.toLowerCase(),v]));}
 const patterns={},escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -19,8 +19,19 @@ export function translate(text,language,depth=0){
 }
 // Translate rendered interface text while preserving original values and user data.
 // Vue continues to own the DOM and the data values; the observer never changes a form value.
+// Offer natural line breaks for long translated document names on devices
+// without a Dutch or Estonian hyphenation dictionary. Display text only.
+function cellText(node,language,output){
+ if(node.parentElement?.classList.contains('brief-caption') && node.parentElement.closest('.actions-col,th:last-child') && !node.parentElement.closest('.help-tabs'))return {et:'Ava',nl:'Open',pt:'Abrir'}[language]||output;
+ if(node.parentElement?.closest('.overview-grid td:nth-child(5)')){
+   return output.replace(/automaticamente/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/automaatselt/ig,word=>word.slice(0,4)+'\u00ad'+word.slice(4)).replace(/geaccepteerd/g,'geaccep\u00adteerd');
+ }
+ if(!['et','nl'].includes(language)||!node.parentElement?.closest('td.document-col, .overview-grid td:nth-child(2)'))return output;
+ return output.replace(/Importcertificaat/g,'Import\u00adcertificaat').replace(/Importsertifikaat/g,'Import\u00adsertifikaat')
+   .replace(/Ühendkuningriigi/g,'Ühend\u00adkuningriigi').replace(/päritolusertifikaat/g,'päritolu\u00adsertifikaat');
+}
 export function installLanguage(getLanguage,root=document.body){let observer,scheduled=false,generation=0,destroyed=false;const source=new WeakMap(),attributes=new WeakMap();const excluded=node=>node.closest?.('[translate="no"],script,style,svg,canvas,.certificate-sheet,.signature-thumb');
- async function run(){scheduled=false;const ticket=++generation,language=getLanguage()||'en';try{await ensureLanguage(language)}catch{if(destroyed||ticket!==generation||language!==(getLanguage()||'en'))return;observer?.disconnect();languageLoadFailure(run);return}if(destroyed||ticket!==generation||language!==(getLanguage()||'en'))return;languageLoadSuccess();observer?.disconnect();document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(excluded(node.parentElement)||!node.nodeValue.trim())continue;const old=source.get(node),original=old&&node.nodeValue===old.output?old.input:node.nodeValue;if(node.parentElement?.tagName==='OPTION'&&!node.parentElement.hasAttribute('value'))node.parentElement.value=original;const output=translate(original,language);source.set(node,{input:original,output});if(node.nodeValue!==output)node.nodeValue=output;}
+ async function run(){scheduled=false;const ticket=++generation,language=getLanguage()||'en';try{await ensureLanguage(language)}catch{if(destroyed||ticket!==generation||language!==(getLanguage()||'en'))return;observer?.disconnect();languageLoadFailure(run);return}if(destroyed||ticket!==generation||language!==(getLanguage()||'en'))return;languageLoadSuccess();observer?.disconnect();document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(excluded(node.parentElement)||!node.nodeValue.trim())continue;const old=source.get(node),original=old&&node.nodeValue===old.output?old.input:node.nodeValue;if(node.parentElement?.tagName==='OPTION'&&!node.parentElement.hasAttribute('value'))node.parentElement.value=original;const output=cellText(node,language,translate(original,language));source.set(node,{input:original,output});if(node.nodeValue!==output)node.nodeValue=output;}
  for(const el of root.querySelectorAll('[aria-label],[placeholder],[title],[data-tip]')){if(excluded(el))continue;const values=attributes.get(el)||{};for(const attr of ['aria-label','placeholder','title','data-tip'])if(el.hasAttribute(attr)){const current=el.getAttribute(attr),old=values[attr],input=old&&old.output===current?old.input:current,output=translate(input,language);values[attr]={input,output};if(current!==output)el.setAttribute(attr,output);}attributes.set(el,values);}observer?.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder','title','data-tip']});}
  function schedule(){if(!scheduled){scheduled=true;queueMicrotask(run)}}observer=new MutationObserver(schedule);run();return{update:run,destroy:()=>{destroyed=true;generation++;observer.disconnect()}};}
 let languageMenuId=0;

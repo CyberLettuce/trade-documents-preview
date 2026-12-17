@@ -4,6 +4,11 @@ import {STORAGE} from './model.js?v=2026-11-20-certificate-review-r1';
 import {freshWorkspace,clone,now,uid,canManageUsers} from './workspace-model.js?v=2026-11-20-acceptance-r1';
 const key=STORAGE+'-workspace';let saved;try{saved=JSON.parse(localStorage.getItem(key))}catch{}
 export const ws=reactive(saved?.version===2?saved:freshWorkspace());
+// Update only the original sample notice, leaving edited Chamber copy intact.
+for(const list of [ws.content.draft,ws.content.published]){
+  const welcome=list?.find(block=>block.id==='welcome2');
+  if(welcome?.body==='Find guidance, contact details and announcements in both dashboard views.')welcome.body='Open Your chamber for contact details, document guides and support.';
+}
 if(!ws.content.publishedAt){ws.content.published=clone(ws.content.draft);ws.content.publishedAt=now();}
 export const activeAccount=computed(()=>ws.accounts.find(a=>a.id===ws.activeAccount)||ws.accounts[0]);
 export const activeUser=computed(()=>ws.users.find(u=>u.id===ws.activeUser)||ws.users[0]);

@@ -22,6 +22,7 @@ function add(name) {
   if (!selected.has(name)) { selected.add(name); queue.push(name); }
 }
 add('index.html');
+add('react.html'); // Preserve the original application and all its assets.
 add('previews/slimmer-rows/index.html');
 add('previews/site-review/index.html');
 add('previews/wcag22/index.html');
