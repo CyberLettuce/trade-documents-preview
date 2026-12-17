@@ -659,34 +659,18 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   html body #main .queue-table-container table.chamber-application-table tr>.document-col {padding-block-start:1px!important}
 }
 
-/* Country branding stays independent of the interface language and status colours. */
+/* Only Estonia’s New actions use the country colour, in either language. */
 @media screen {
-  html[data-portal="et"] {
-    --ee-accent: #00a3da;
-    --ee-label: #007ea8;
-    --ee-hover: #006888;
-  }
-  html[data-portal="et"] #app .portal-top :is(.portal-home b, .chamber-button:not(.live-chat-button) > span:not(.icon), .portal-account .account-title),
   html[data-portal="et"] #app button.primary.new-record:enabled {
-    background: var(--ee-label);
+    --ee-accent: #00a3da;
+    background: #007ea8;
+    border-color: #007ea8;
     color: #fff;
     box-shadow: inset 0 -2px var(--ee-accent);
   }
-  html[data-portal="et"] .portal-top :is(.portal-home b, .chamber-button:not(.live-chat-button) > span:not(.icon), .portal-account .account-title) {
-    border-radius: 5px;
-    line-height: 1.4;
-    padding: 5px 8px;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  html[data-portal="et"] .portal-top .platform-switch .portal-home b { display:block; width:fit-content; padding:2px 6px; line-height:1.25; }
-  html[data-portal="et"] .portal-top .portal-home small { padding-inline-start: 2px; }
-  html[data-portal="et"] .portal-top .platform-switch .portal-home { padding-block:5px; }
-  html[data-portal="et"] #app button.primary.new-record:enabled { border-color:var(--ee-label); }
   html[data-portal="et"][data-theme="dark"] #app button.primary.new-record:enabled { border-color:var(--ee-accent); }
-  html[data-portal="et"] #app .portal-top :is(.portal-home:is(:hover,:focus-visible) b, .chamber-button:not(.live-chat-button):is(:hover,:focus-visible) > span:not(.icon), .portal-account:is(:hover,:focus-visible) .account-title),
   html[data-portal="et"] #app button.primary.new-record:enabled:is(:hover,:focus-visible) {
-    background:var(--ee-hover);
+    background:#006888;
   }
 
   /* UK Chamber queues only. The selection and sort controls share the same band. */
@@ -707,7 +691,3 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   }
   html[data-portal="en"] #main .chamber-application-table th .column-sort-button:not(:hover,:focus-visible) { color:inherit; }
 }
-@media screen and (max-width:480px) {
-  html[data-portal="et"] .portal-top .platform-switch .portal-home b { padding-inline:3px; }
-}
-
