@@ -22,13 +22,6 @@ async function qa(browser,id,mobile){
  const page=await ctx.newPage();page.setDefaultTimeout(8200);
  let role='chamber',theme='light',w=0,phase='load';
  const error=e=>log.push({type:'error',mobile,id,role,theme,w,phase,error:String(e).slice(0,325)});page.on('pageerror',error);
- const mount=async page=>{await page.route(home+'**',async route=>{
-  let p=new URL(route.request().url()).pathname.slice(new URL(home).pathname.length)||'index.html';
-  if(p.endsWith('/'))p+='index.html';
-  const file=path.resolve('_site-check',p);if(!file.startsWith(path.resolve('_site-check')+path.sep)||!fs.existsSync(file)){log.push({error:'missing '+p});return route.fulfill({status:404,body:'missing'})}
-  return route.fulfill({path:file})
- })};
- await mount(page);
  const go=async p=>{await page.evaluate(h=>location.hash='#/'+h,role+'/'+p);await delay(180);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))};
  const snap=async (type,node)=>{await page.mouse.move(0,0);await node.screenshot({path:path.join(out,[id,role,theme,w,type].join('_')+'.png')})};
  const resize=async width=>{w=width;await page.setViewportSize({width:w,height:mobile?844:800});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await delay(95)};
@@ -81,7 +74,7 @@ async function qa(browser,id,mobile){
   };
   if(id==='en'&&!mobile){
     phase='bookmarks';
-    const entry=await ctx.newPage();await mount(entry);entry.setDefaultTimeout(15000);
+    const entry=await ctx.newPage();entry.setDefaultTimeout(15000);
     for(const suffix of ['react.html#/chamber/applications','#/exporter/applications','']){
        await entry.goto(home+suffix,{waitUntil:'domcontentloaded'});await entry.locator('a[href*="en.html#/exporter/dashboard"]').first().waitFor();
        const urls=await entry.locator('a[href*="#/"]').evaluateAll(links=>links.map(e=>e.href));
@@ -127,7 +120,7 @@ async function qa(browser,id,mobile){
     await resize(mobile?390:1366);
     for(role of ['exporter','chamber']){
       phase='smoke';await go('applications');await click('main .application-queue-tabs button:first-child');
-      const header=await first('.application-table th.reference-col').evaluate(el=>el.textContent.replaceAll('\u00ad','').trim());
+      if(theme==='dark')await snap('selected',first('main .tabs-toolbar'));const header=await first('.application-table th.reference-col').evaluate(el=>el.textContent.replaceAll('\u00ad','').trim());
       const expected=id==='nl'?['Referentie(s)','Referentie / Exporteur']:id==='et'?['Viited','Viide / Eksportija']:['Reference(s)','Reference / Exporter'];
       const colors=await page.evaluate(()=>{
        const chosen=document.querySelector('.application-queue-tabs button:is([aria-selected="true"],[aria-pressed="true"])');
