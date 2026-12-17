@@ -23,10 +23,10 @@ import {WorkspacePages,ChamberContent,ChamberHelp,Notifications} from './pages.j
 const loadApplications=()=>import('./applications.js?v=2026-12-17-outline');
 const ApplicationList=defineAsyncComponent(()=>loadApplications().then(module=>module.ApplicationList));
 const ApplicationEditor=defineAsyncComponent(()=>import('./editor.js?v=2026-12-17-outline').then(module=>module.ApplicationEditor));
-const ReviewPage=defineAsyncComponent(()=>import('./review.js?v=2026-12-17-outline').then(module=>module.ReviewPage));
+const ReviewPage=defineAsyncComponent(()=>import('./review.js?v=2026-12-17-numbering').then(module=>module.ReviewPage));
 import {installLanguage} from './language.js?v=2026-12-17-outline';
 import{createApp,defineAsyncComponent,ref,reactive,computed,watch,nextTick,onMounted,onUnmounted,provide}from'./assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
-import{STORAGE,DOCS,OFFICERS,makeSamples,number10,submitRecord,decisionErrors,pdfStore}from'./model.js?v=2026-11-20-certificate-review-r1';
+import{STORAGE,DOCS,OFFICERS,makeSamples,clearLegacySampleNumber,number10,submitRecord,decisionErrors,pdfStore}from'./model.js?v=2026-12-17-numbering';
 
 const clone=value=>JSON.parse(JSON.stringify(value));
 
@@ -37,7 +37,7 @@ const autoAcceptance=portal.id==='nl',clientsEnabled=portal.id==='nl';
 // The Netherlands keeps a separate queue. Elsewhere retain completed work,
 // including archived applications and saved views from the earlier sample.
 function portalRecord(record){
- const result=normaliseApplication(record,ws);
+ const result=normaliseApplication(clearLegacySampleNumber(record),ws);
  if(!autoAcceptance){
    for(const key of ['status','previousStatus'])if(result[key]==='Auto Accepted')result[key]='Approved';
  }
