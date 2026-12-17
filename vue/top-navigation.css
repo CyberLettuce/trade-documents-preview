@@ -917,8 +917,11 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 
   /* Clip at the card's curved edges without creating a scroll container. */
   html:is([data-portal="en"],[data-portal="mt"],[data-portal="ie"],[data-portal="ca"],[data-portal="nl"],[data-portal="et"]) {
+    /* The selected tab uses a lighter orange in dark mode. */
+    --queue-ink:#fff;
+    &[data-theme="dark"]:not([data-portal="et"]) {--queue-ink:var(--bg)}
     & #main .queue-table-container.table-card:has(> .application-table) {
-      --queue-heading:var(--ee-action,var(--action));
+      --queue-heading:var(--ee-action,var(--brand));
       padding-block-start:0;
       padding-inline:0;
       overflow:clip;
@@ -943,9 +946,9 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     }
     & #main .queue-table-container .application-table thead :is(tr, th) {
       background-color:var(--queue-heading);
-      color:#fff;
-      border-block-end-color:var(--ee-accent,var(--action-hover));
-      --focus:#fff;
+      color:var(--queue-ink);
+      border-block-end-color:var(--ee-accent,var(--queue-heading));
+      --focus:var(--queue-ink);
     }
     & #main .application-table thead .column-sort-button {
       color:inherit;
@@ -953,7 +956,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     }
     & #main .application-table thead input[type="checkbox"] {
       color-scheme:light;
-      accent-color:#fff;
+      accent-color:var(--queue-ink);
     }
   }
   html[data-portal="et"] #main .application-table thead::after {
