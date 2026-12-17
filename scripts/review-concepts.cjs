@@ -32,7 +32,7 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
   await go('en','exporter/applications');await L('.application-table').waitFor();await inspect('exporter');
   await click('.list-options-toggle');await shot('options');await click('.list-options-toggle');
   await click('.portal-account');await click('.portal-who button');await L('dialog[open]').waitFor();await p.keyboard.press('Escape');
-  await p.setViewportSize({width:390,height:844});await inspect('mobile');await click('.navigation-trigger');await shot('mobile-nav');await click('#portal-links a[href$="/reports"]');await L('.section-tabs').first().waitFor();
+  await p.setViewportSize({width:390,height:844});await inspect('mobile');await click('.navigation-trigger');await p.waitForTimeout(170);await shot('mobile-nav');assert(!await L('#workspace-tooltip').isVisible());await click('#portal-links a[href$="/reports"]');await L('.section-tabs').first().waitFor();
   await click('.portal-account');await shot('mobile-account');await p.keyboard.press('Escape');
   results.push({engine,interaction:true});
  }catch(e){results.push({engine,interaction:false,error:e.message.slice(0,450)});await shot('issue1')}
@@ -47,7 +47,12 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
    await L('.shortcut-grid button').filter({hasText:'Dark mode'}).first().click();await shot('night');
    for(const code of ['nl','sv','pt','et','da','ar','en']){
     for(const portal of ['chamber','exporter']){
-      await go(code,portal+'/applications');await L('.application-table').waitFor();await inspect(code+'-'+portal)
+      await go(code,portal+'/applications');await L('.application-table').waitFor();await inspect(code+'-'+portal);
+      if(portal==='chamber'){
+        await p.setViewportSize({width:1161,height:800});await inspect('compact-'+code);
+        await p.setViewportSize({width:390,height:844});await inspect('phone-'+code);
+        await p.setViewportSize({width:1440,height:850});
+      }
     }
    }
    results.push(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('trade-documents-vue-comparison-v1')).map(k=>[k,JSON.parse(localStorage[k]).theme])));

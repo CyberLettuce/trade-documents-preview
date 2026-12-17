@@ -169,3 +169,15 @@ html[data-layout=horizontal] {
     html[data-layout=header][data-sidebar-collapsed=true] #workspace-sidebar .sidebar-heading .sidebar-collapse-toggle {position:static}
   }
 }
+
+/* The mobile menu opens directly below its trigger, in the tooltip's usual position. */
+@media screen and (max-width:760px) {
+  html[data-layout=horizontal]:has(.navigation-trigger[aria-expanded=true]) #workspace-tooltip {display:none!important}
+  .portal-top .navigation-trigger {width:38px;min-height:40px;border-color:transparent;background:transparent}
+  .portal-top .navigation-trigger[aria-expanded=true] {background:var(--tint);color:var(--brand)}
+}
+@media (min-width:1161px) and (max-width:1360px) {
+  html:not([lang=en]) .portal-top {column-gap:16px}
+  html:not([lang=en]) #portal-links {gap:6px}
+  html:not([lang=en]) #portal-links a {font-size:.845rem}
+}
