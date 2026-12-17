@@ -684,6 +684,31 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   }
 
   /* The UK Chamber queue uses the same theme colours as Approve. */
+  /* Let the table meet the card's curved edges. Clip paint without creating
+     a scroll container, so the heading stays pinned to the portal header. */
+  html[data-portal="en"] #main .queue-table-container.table-card:has(> .chamber-application-table) {
+    padding-block-start:0;
+    padding-inline:0;
+    overflow:clip;
+    border-block-start-color:var(--action);
+  }
+  html[data-portal="en"] #main .chamber-application-table thead {
+    position:sticky;
+    top:var(--portal-header,0px);
+    z-index:3;
+    background:var(--action);
+  }
+  html[data-portal="en"] #main .chamber-application-table thead th {position:static}
+  @container queue (max-width:975px) {
+    html[data-portal="en"] body #main .queue-table-container table.chamber-application-table tr > .reference-col {
+      padding-inline-start:10px!important;
+    }
+  }
+  @media (max-width:380px) {
+    html[data-portal="en"] body #main .queue-table-container table.chamber-application-table tr > .document-col {
+      padding-inline-start:10px!important;
+    }
+  }
   html[data-portal="en"] #main .queue-table-container .chamber-application-table thead :is(tr, th) {
     background-color: var(--action);
     color: #fff;
