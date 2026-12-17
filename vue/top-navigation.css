@@ -560,13 +560,12 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   html[data-theme=dark] #app :is(input,textarea)::placeholder {color:#c0c4cb;opacity:1}
   html[data-theme=light] #app :is(input,textarea)::placeholder {color:#666;opacity:1}
   html[data-theme=dark] #app :is(input,textarea,select):enabled {border-color:#939aa4}
-  html[data-theme=dark] #app button:enabled:not(.text-button,.reference,.icon-button,.primary,.danger,[aria-pressed=true]):where(:not(:hover)) {--control-edge:#949ba4}
   html[data-theme=dark] #app :is(.review-layout-actions,.pdf-controls,.button-row,.review-actions) button:enabled:not(.text-button,.primary,.danger,.icon-button):not(:hover) {border-color:#949ba4}
   html[data-theme=dark] #app :focus-visible {outline:3px solid #99d4ff;outline-offset:2px}
   #main .default-application-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:16px;margin-bottom:20px}
   #main .default-application-fields label {min-width:0;margin:0}
   .portal-tools {gap:6px}
-  @media (max-width:1430px) {
+  @media (max-width:1335px) {
     html[lang] .portal-tools .live-chat-button span:not(.icon) {display:none}
   }
   @media (max-width:1280px) {
@@ -588,7 +587,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   html body #main .queue-table-container table.chamber-application-table tr>td.actions-col {padding-inline:4px!important}
   html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:168px!important}
   html body #main .queue-table-container table.chamber-application-table td.actions-col .chamber-row-tools>button {
-    width:29px!important;min-width:29px!important;min-height:34px!important;padding:4px!important;
+    display:inline-flex!important;width:29px!important;min-width:29px!important;min-height:34px!important;padding:4px!important;
   }
   @media(max-width:1000px) {
     html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:110px!important}
@@ -596,5 +595,30 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   @media(max-width:600px) {
     html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:75px!important}
     #main .chamber-row-tools {gap:2px}
+  }
+}
+
+@media screen {
+  #main .site-review-pack #pack-page-list h2 {display:flex;gap:6px;align-items:center}
+  #main .site-review-pack #pack-page-list h2 .icon {width:16px;height:16px}
+  #main .site-review-pack #pack-details-panel {max-height:calc(100dvh - var(--portal-header) - 140px)}
+  #main .site-review-pack .review-layout-actions:empty {display:none}
+  #main table.chamber-application-table th.actions-col {text-align:center!important}
+  #main table.chamber-application-table .chamber-row-tools {width:100%}
+  #app :is(.review-layout-actions,.pdf-controls,.button-row,.review-actions,.dialog-actions,.queue-shortcuts,.list-options) button:enabled:not(.text-button,.primary,.danger,.icon-button,.reference,[aria-pressed=true]):not(:hover) {border-color:var(--control-stroke)}
+  html {--control-stroke:#828282}
+  html[data-theme=dark] {--control-stroke:#989fa7}
+  #app .button-row .icon-button:disabled {color:var(--muted);opacity:.85}
+  #app .proof-label {display:inline-block;color:var(--text);font-weight:600;margin-inline-end:10px}
+  @media(max-width:900px){
+    #main .site-review-pack #pack-details-panel {max-height:none}
+  }
+  @media(max-width:520px){
+    html body #main .queue-table-container table.chamber-application-table tr>:is(th,td) {padding-inline:3px!important}
+    html body #main .queue-table-container table.chamber-application-table tr>th.reference-col {width:27%!important}
+    html body #main .queue-table-container table.chamber-application-table tr>th.status-col {width:24%!important}
+    html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:70px!important}
+    #main table.chamber-application-table th .column-sort-button {overflow-wrap:anywhere;justify-content:flex-start}
+    #main table.chamber-application-table td.status-col .badge {border-radius:13px}
   }
 }

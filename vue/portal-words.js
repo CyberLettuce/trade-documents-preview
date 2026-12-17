@@ -1,6 +1,7 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["Draft copy","Conceptversie","Mustand","Draft copy","Draft copy","Rascunho","Draft copy"],
   ["Live Chat","Livechat","Vestlus","Live Chat","Live Chat","Chat em direto","Live Chat"],
   ["Payment","Betaling","Makse","Payment","Payment","Pagamento","Payment"],
   ["Buyers, consignees and manufacturers","Kopers, geadresseerden en fabrikanten","Ostjad, kaubasaajad ja tootjad","Buyers, consignees and manufacturers","Buyers, consignees and manufacturers","Compradores, destinatários e fabricantes","Buyers, consignees and manufacturers"],
