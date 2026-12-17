@@ -415,3 +415,44 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
  #main table.staff-table .reference {white-space:normal;overflow-wrap:anywhere}
 }
 
+/* Keep the exporter work lists compact without reducing the click targets. */
+#main .announcement-first :is(.work-column,.chamber-column) {gap:16px;min-width:0}
+#main .announcement-first :is(.work-column,.chamber-column)>.card {margin-block:0;padding:16px 18px;min-width:0}
+#main .announcement-first .work-column {container:exporttasks / inline-size}
+#main .announcement-first .card-heading {margin-block:0 10px;gap:6px 12px;align-items:center}
+#main .announcement-first .card-heading h2 {font-size:1.125rem;line-height:1.35;margin:0}
+#main .announcement-first .chamber-block {padding:14px 16px;overflow-wrap:anywhere}
+#main .announcement-first .chamber-block :is(h3,p){margin-block:5px 0}
+#main .announcement-first .rejection-followup {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:10px 12px;margin:0 0 8px}
+#main .announcement-first .rejection-followup>div {flex:1 1 190px;min-width:0}
+#main .announcement-first .rejection-followup button {padding:5px 9px;min-height:36px;height:auto;white-space:normal}
+#main .announcement-first .work-column :is(.recent-row,.exporter-work-item) {padding:8px 0;margin:0;min-height:0;gap:2px 10px;align-items:center;display:grid}
+#main .announcement-first .work-column :is(.recent-row,.exporter-work-item):last-child {padding-bottom:0}
+#main .announcement-first .work-column .reference {text-align:start;justify-content:flex-start;line-height:1.35;min-height:24px;height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:2px 0}
+#main .announcement-first .work-column .exporter-work-item {grid-template-columns:minmax(0,1fr) minmax(0,43%)}
+#main .announcement-first .exporter-work-item .dashboard-draft-action {font-size:.8125rem;height:auto;min-height:36px;text-align:end;justify-self:end;white-space:normal;max-width:100%;padding:4px;overflow-wrap:anywhere;line-height:1.4}
+#main .announcement-first .exporter-work-item>div {min-width:0;overflow-wrap:anywhere}
+#main .announcement-first .exporter-work-item small {margin-top:1px;line-height:1.35}
+#main .announcement-first .work-column .recent-row {grid-template-columns:minmax(0,1fr) fit-content(33%) 36px;grid-template-rows:auto auto}
+#main .announcement-first .recent-row>.reference {grid-column:1;grid-row:1;justify-self:start}
+#main .announcement-first .recent-row>span:not(.badge) {display:block;grid-column:1;grid-row:2;min-width:0;font-size:.8125rem;line-height:1.35;overflow-wrap:anywhere;color:var(--muted)}
+#main .announcement-first .recent-row>.badge {grid-column:2;grid-row:1/3;justify-self:end;white-space:normal;max-width:100%;hyphens:auto;overflow-wrap:anywhere;min-width:0}
+#main .announcement-first .recent-row>.icon-button {grid-column:3;grid-row:1/3;justify-self:center;min-width:36px;min-height:36px}
+@container exporttasks (min-width:620px){
+ #main .announcement-first .work-column .recent-row {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) fit-content(24%) 36px;grid-template-rows:auto}
+ #main .announcement-first .recent-row>span:not(.badge) {grid-column:2;grid-row:1}
+ #main .announcement-first .recent-row>.badge {grid-column:3;grid-row:1}
+ #main .announcement-first .recent-row>.icon-button {grid-column:4;grid-row:1}
+}
+@container exporttasks (max-width:370px){
+ #main .announcement-first .work-column>.card {padding:12px}
+ #main .announcement-first .work-column .recent-row {column-gap:5px}
+ #main .announcement-first .work-column .recent-row>.badge {padding-inline:4px}
+}
+
+#main .chamber-dashboard .work-column .card-heading>div:first-child {flex:1 1 285px;min-width:0}
+#main .chamber-dashboard .work-column .card-heading>div:first-child h2 {hyphens:auto}
+#main .chamber-dashboard .work-column .chamber-dashboard-actions {max-width:100%;flex-wrap:wrap}
+#main .chamber-dashboard .work-column .chamber-dashboard-actions button {white-space:normal;height:auto;max-width:100%}
+#main .chamber-list-upload::before,#main .chamber-list-upload::after{display:none}
+#main label.chamber-list-upload{overflow:hidden}

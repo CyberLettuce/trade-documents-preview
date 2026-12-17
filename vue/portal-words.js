@@ -1,9 +1,28 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["{0} pending · priority first, then waiting longest","{0} in afwachting · eerst prioriteit, daarna langste wachttijd","{0} ootel · esmalt prioriteetsed, siis kauem oodanud","{0} pending · priority first, then waiting longest","{0} pending · priority first, then waiting longest","{0} pendentes · primeiro os prioritários, depois os mais antigos","{0} pending · priority first, then waiting longest"],
+  ["1 pending · priority first, then waiting longest","1 in afwachting · eerst prioriteit, daarna langste wachttijd","1 ootel · esmalt prioriteetsed, siis kauem oodanud","1 pending · priority first, then waiting longest","1 pending · priority first, then waiting longest","1 pendente · primeiro os prioritários, depois os mais antigos","1 pending · priority first, then waiting longest"],
+  ["Unassigned applications","Niet-toegewezen aanvragen","Määramata taotlused","Unassigned applications","Unassigned applications","Pedidos por atribuir","Unassigned applications"],
+  ["Review application {0}","Aanvraag {0} beoordelen","Vaata taotlus {0} üle","Review application {0}","Review application {0}","Analisar pedido {0}","Review application {0}"],
+  ["View application {0}","Aanvraag {0} bekijken","Vaata taotlust {0}","View application {0}","View application {0}","Ver pedido {0}","View application {0}"],
+  ["Manage account {0}","Account van {0} beheren","Halda kontot {0}","Manage account {0}","Manage account {0}","Gerir conta de {0}","Manage account {0}"],
+  ["View records for {0}","Gegevens van {0} bekijken","Vaata kirjeid – {0}","View records for {0}","View records for {0}","Ver registos de {0}","View records for {0}"],
+  ["Awaiting review","Wacht op beoordeling","Ootab läbivaatamist","Awaiting review","Awaiting review","A aguardar análise","Awaiting review"],
+  ["Evidence requested","Bewijsstukken opgevraagd","Tõendid küsitud","Evidence requested","Evidence requested","Comprovativos solicitados","Evidence requested"],
+  ["Ready for certification","Klaar voor certificering","Sertifitseerimiseks valmis","Ready for certification","Ready for certification","Pronto para certificação","Ready for certification"],
+  ["Other Arrangement, please specify:","Andere regeling, graag toelichten","Muu kokkulepe, palun täpsusta","Other Arrangement, please specify:","Other Arrangement, please specify:","Outro método, especifique","Other Arrangement, please specify:"],
+  ["Number and type of packages: {0}","Aantal en soort verpakkingen – {0}","Pakendite arv ja liik – {0}","Number and type of packages: {0}","Number and type of packages: {0}","Número e tipo de volumes – {0}","Number and type of packages: {0}"],
+  ["Upload a document","Document uploaden","Laadi dokument üles","Upload a document","Upload a document","Carregar um documento","Upload a document"],
+  ["Preview: {0}","Voorbeeld van {0}","Eelvaade – {0}","Preview: {0}","Preview: {0}","Pré-visualização de {0}","Preview: {0}"],
+  ["Workspace","Werkruimte","Tööala","Workspace","Workspace","Área de trabalho","Workspace"],
+  ["Automatic","Automatisch","Automaatne","Automatic","Automatic","Automático","Automatic"],
+  ["{0} accounts","{0} accounts","{0} kontot","{0} accounts","{0} accounts","{0} contas","{0} accounts"],
+  ["Complete Supporting Evidence for {0}","Vul de bewijsstukken voor {0} aan","Lisa taotluse {0} tõendavad dokumendid","Complete Supporting Evidence for {0}","Complete Supporting Evidence for {0}","Completar os comprovativos de {0}","Complete Supporting Evidence for {0}"],
+  ["Sign out","Afmelden","Logi välja","Sign out","Sign out","Sair","Sign out"],
   ["Netherlands","Nederland","Madalmaad","Netherlands","Netherlands","Países Baixos","Netherlands"],
   ["Estonia","Estland","Eesti","Estonia","Estonia","Estónia","Estonia"],
-  ["Review unassigned","Niet-toegewezen aanvragen beoordelen","Vaata üle määramata taotlused","Review unassigned","Review unassigned","Analisar pedidos por atribuir","Review unassigned"],
+  ["Review unassigned","Niet-toegewezen beoordelen","Vaata määramata taotlusi","Review unassigned","Review unassigned","Analisar por atribuir","Review unassigned"],
   ["View all pending","Alle openstaande aanvragen","Vaata kõiki ootel taotlusi","View all pending","View all pending","Ver todos os pendentes","View all pending"],
   ["Not uploaded","Niet geüpload","Üles laadimata","Not uploaded","Not uploaded","Sem ficheiro","Not uploaded"],
   ["New User","Nieuwe gebruiker","Uus kasutaja","New User","New User","Novo utilizador","New User"],
@@ -104,7 +123,7 @@ const entries=[
   ["Zoom","Zoom","Suurendus","Zoom","Zoom","Ampliação","Zoom"],
   ["Feedback","Feedback","Tagasiside","Feedback","Feedback","Comentários","Feedback"],
   ["Norway","Noorwegen","Norra","Norway","Norway","Noruega","Norway"],
-  ["United States of America","Verenigde Staten van Amerika","Ameerika Ühendriigid","United States of America","United States of America","Estados Unidos da América","United States of America"],
+  ["United States of America","Verenigde Staten","Ameerika Ühendriigid","United States of America","United States of America","Estados Unidos da América","United States of America"],
   ["Chamber Content","Kamercontent","Kaubanduskoja sisu","Chamber Content","Chamber Content","Conteúdos da Câmara","Chamber Content"],
   ["Users & signatures","Gebruikers en handtekeningen","Kasutajad ja allkirjad","Users & signatures","Users & signatures","Utilizadores e assinaturas","Users & signatures"],
   ["Add a signature to a user who signs documents. Other users can leave it blank.","Voeg een handtekening toe voor gebruikers die documenten ondertekenen. Voor andere gebruikers is dit niet nodig.","Lisa allkiri dokumendi allkirjastajale. Teistel kasutajatel võib väli tühjaks jääda.","Add a signature to a user who signs documents. Other users can leave it blank.","Add a signature to a user who signs documents. Other users can leave it blank.","Adicione uma assinatura aos utilizadores que assinam documentos. Os restantes podem deixar o campo em branco.","Add a signature to a user who signs documents. Other users can leave it blank."],
@@ -223,4 +242,3 @@ export function portalWords(language){
   const index=languages.indexOf(language);
   return index>0?Object.fromEntries(entries.map(row=>[row[0],row[index]])):{};
 }
-
