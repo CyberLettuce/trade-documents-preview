@@ -26,15 +26,15 @@ export const QuickAccess={emits:['account'],setup(){const app=useApp(),editing=r
  return{shortcutLimit,person,initials,sitesOpen,siteLink,currentSite:portal,portals,closeLauncher,leaveLauncher,app,workspace,editing,overflow,draft,error,catalog,items,iconMap,open,save,label,run,defaults:()=>draft.value=permitted(shortcutDefaults(workspace.value,admin.value))};
 },template:String.raw`<div class="portal-shortcuts">
   <details ref="overflow" class="portal-launcher" @toggle="!$event.target.open&&(sitesOpen=false)" @keydown.esc.stop.prevent="closeLauncher" @focusout="leaveLauncher">
-    <summary class="portal-account" aria-label="My Account">
-      <span class="avatar" translate="no">{{initials}}</span><span class="account-title">My Account</span>
+    <summary class="portal-account" aria-label="My Workspace">
+      <span class="avatar" translate="no">{{initials}}</span><span class="account-title">My Workspace</span>
       <span v-if="items.some(i=>i.id==='notifications')&&app.unreadCount.value" class="account-unread" aria-hidden="true"></span>
       <Icon name="chevron"/>
     </summary>
     <div class="portal-shortcut-list">
       <div class="portal-who">
         <strong translate="no">{{person}}</strong>
-        <button type="button" @click="closeLauncher();$emit('account')">Account settings <Icon name="next"/></button>
+        <button type="button" @click="closeLauncher();$emit('account')">Workspace settings <Icon name="next"/></button>
       </div>
       <template v-if="items.some(i=>i.id==='language')"><button type="button" class="site-change" :aria-expanded="sitesOpen" aria-controls="language-sites" @click="sitesOpen=!sitesOpen">
         <img :src="'./assets/flag-'+currentSite.flag+'.svg'" alt=""><span>Portal</span><span class="site-name" translate="no">{{currentSite.name}}</span><Icon name="chevron"/>
