@@ -22,10 +22,6 @@ async function qa(browser,id,mobile){
  const page=await ctx.newPage();page.setDefaultTimeout(8200);
  let role='chamber',theme='light',w=0,phase='load';
  const error=e=>log.push({type:'error',mobile,id,role,theme,w,phase,error:String(e).slice(0,325)});page.on('pageerror',error);
- for(const f of ["app.js","profile.js","quick-access.js","portal-words.js","settings.js","top-navigation.css","accounts-claims.js","dashboard-image.js","interface-model.js","pages.js","reports.js","workspace-model.js","top-navigation.js","model.js","review.js","documents.js","native-paper.js"]){
-  const body=fs.readFileSync(path.resolve('_site-check/vue/'+f),'utf8');
-  await page.route('**/vue/'+f+'*',route=>route.fulfill({body,contentType:f.endsWith('.js')?'application/javascript':'text/css'}))
- }
  const go=async p=>{await page.evaluate(h=>location.hash='#/'+h,role+'/'+p);await delay(180);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))};
  const snap=async (type,node)=>{await page.mouse.move(0,0);await node.screenshot({path:path.join(out,[id,role,theme,w,type].join('_')+'.png')})};
  const resize=async width=>{w=width;await page.setViewportSize({width:w,height:mobile?844:800});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await delay(95)};
@@ -106,7 +102,80 @@ async function qa(browser,id,mobile){
     const i=await active(), search=await first('main .search-input input').inputValue();
     log.push({id,mobile,type:'tab',label,active:i,search,ok:i===n&&search===''&&!!(await page.locator('.application-table tbody .application-reference-link').count())});
   };
-  role='exporter';await go('settings/appearance');await first('select:has(option[value=dark])').selectOption('dark');theme='dark';await resize(mobile?390:1366);await go('applications');await first(tabs).waitFor({state:'attached'});
+  await click('main .metrics button:first-child');await expectTab('Drafts shortcut',1);
+  phase='open draft';await click('.application-table tbody .application-reference-link');
+  await click('.editor-back-applications');await expectTab('Back to Drafts',1);
+  phase='filtered drafts';await first('main .search-input input').fill('ZZZ unmatched 9876');await delay(180);
+  await nav('applications');await expectTab('Applications over filtered drafts',0);
+  phase='saved tab';await page.locator(tabs).nth(1).click();await nav('dashboard');await first('main .metrics button').waitFor();await delay(350);
+  await page.reload({waitUntil:'domcontentloaded'});await first('main .metrics button').waitFor();await delay(180);
+  await nav('applications');await expectTab('Applications after relaunch',0);
+  await nav('dashboard');await click('main .metrics button:nth-child(2)');await expectTab('Submitted shortcut',2);
+  await nav('applications');await expectTab('Applications after Submitted',0);
+  phase='nav from editor';await page.locator(tabs).nth(1).click();await delay(130);await click('.application-table tbody .application-reference-link');await first('.editor-back-applications').waitFor({state:'attached'});
+  await nav('applications');await expectTab('Applications from editor',0);
+  phase='chamber';role='chamber';await go('dashboard');await nav('applications');await expectTab('Chamber primary link',0);
+  await delay(150);save();
+
+  role='exporter';await go('settings/profile');await inspect('exporterSettings','main .section-picker option',['My Workspace','Language & Display','Account Defaults','Company Details']);
+  if(screens&&!mobile)await snap('settings',first('main .section-tabs'));
+  await go('stored/declarations');await inspect('stored','main .section-picker option',['Invoice Declarations']);
+  if(screens&&!mobile)await snap('stored',first('main .section-tabs'));
+  await go('reports');await inspect('exporterReports','main .section-tabs button',['Overview','Applications report']);
+  role='chamber';await go('settings/profile');await inspect('chamberSettings','main .section-picker option',['My Workspace','Language & Display']);
+  await go('setup/content');await inspect('setup','main .section-picker option',['Users & Signatures','Payments','Delivery Methods','Pricing','Workflow Steps']);
+  if(screens&&!mobile){await snap('chamber-tabs',first('main .section-tabs'))}
+  phase='content';await first('.chamber-posts').waitFor();const noBoxes=await page.locator('.post-body input[type=checkbox]').count();
+  if(screens&&!mobile)await snap('setup',first('main .section-tabs'));
+  await first('.post-bar select').selectOption('image');await click('.add-post');
+  const imageRow=page.locator('.post-body:visible').last();const size=imageRow.locator('select');
+  const toggles=await imageRow.locator('input[type=checkbox]').count();await size.selectOption('medium');
+  await imageRow.locator('input[type=text],input:not([type])').first().fill('Sample dashboard photo');
+  const png=await page.screenshot({clip:{x:0,y:0,width:60,height:45}});
+  await imageRow.locator('input[type=file]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:png});
+  await imageRow.locator('img').waitFor();
+  if(screens&&!mobile)await snap('image',imageRow);
+  await click('.preview-posts');const preview=await page.locator('.chamber-posts .exporter-dashboard-image[data-size=medium]').count();
+  await click('.publish-posts');role='exporter';await go('dashboard');await first('main .metrics button').waitFor();await delay(150);
+  const result=await page.locator('main .exporter-dashboard-image[data-size=medium]').count(),duplicates=await page.locator('main .chamber-block.image').count();
+  log.push({id,theme,w,type:'content',preview,result,noBoxes,toggles,duplicates,ok:preview===1&&result===1&&!noBoxes&&!toggles&&!duplicates});
+  await page.reload({waitUntil:'domcontentloaded'});await first('main .exporter-dashboard-image[data-size=medium]').waitFor();await delay(160);
+  const legacy=await page.evaluate(async()=>{
+   const source=[...performance.getEntriesByType('resource')].map(x=>x.name).find(x=>x.includes('/vue/interface-model.js'));
+   const {visibleContent}=await import(source);
+   return visibleContent([{title:'Legacy',visible:false},{title:'Expired',visible:true,expires:'2000-01-01'},{title:'Current',expires:'2200-01-01'}],'en').map(b=>b.title)
+  });log.push({type:'legacy',id,mobile,ok:equal(legacy,['Legacy','Current'])});
+  role='chamber';await go('reports');await inspect('chamberReports','main .chamber-report-tabs button',['Overview','BCC','Invoice','Audit','Aviva','Single Check','User Performance']);
+  if(screens&&!mobile)await snap('reports',first('main .chamber-report-tabs'));
+  await go('reports/bcc');await first('#report-results h2').waitFor();const bcc=await read('#report-results h2');log.push({id,mobile,type:'bcc',bcc,ok:bcc[0]==='BCC'});
+  for(theme of ['light','dark']){
+   phase='theme';await resize(mobile?390:1366);await go('settings/appearance');await first('select:has(option[value=dark])').selectOption(theme);await delay(110);
+   phase='claims';await go('claims');await first('.claims-table tbody td button').waitFor();await delay(95);
+   if(screens&&!mobile&&theme==='light')await snap('claims',first('main .status-tabs'));
+   const labels=await page.locator('main .status-tabs button').evaluateAll(b=>b.map(e=>e.childNodes[0].textContent.trim()));
+   await click('main .status-tabs button:nth-child(2)');const closed=(await read('main .claims-card h2'))[0];
+   await click('main .status-tabs button:nth-child(1)');const open=(await read('main .claims-card h2'))[0];
+   log.push({type:'claimnames',id,theme,w,labels,closed,open,ok:!english||open==='Open'&&closed==='Closed'});
+   phase='stages';await openStages();
+   for(const size of mobile?[390,320]:[1366,768]){await resize(size);await measure()}
+   phase='stage interaction';const chk=first('.claim-letter input[type=checkbox]'),date=first('.claim-letter input[type=date]');
+   await chk.check();const auto=await date.inputValue();await date.fill('2026-12-04');const manual=await date.inputValue();await chk.uncheck();const disabled=await date.isDisabled();log.push({type:'date',id,theme,w,ok:!!auto&&manual==='2026-12-04'&&disabled});
+   if(theme==='dark'){
+    const checks=page.locator('.claim-letter input[type=checkbox]'),dates=page.locator('.claim-letter input[type=date]');
+    for(let j=0;j<8;j++){
+      await checks.nth(j).check();if(!await dates.nth(j).inputValue())throw Error('No default date on letter '+j);
+      await dates.nth(j).fill('2026-11-0'+(j+1));
+    }
+    if(screens)await snap('completed',first('dialog[open]'));
+    phase='save claim';await click('dialog[open] .dialog-actions .primary');
+    await page.locator('dialog[open]').first().waitFor({state:'hidden'});
+    await openStages();const saved=await dates.evaluateAll(els=>els.map(x=>x.value));
+    log.push({type:'allDates',id,mobile,saved,ok:saved.length===8&&saved.every((d,j)=>d==='2026-11-0'+(j+1))});
+   }
+   await page.keyboard.press('Escape');await delay(130);save()
+  }
+
+  role='exporter';theme='dark';await resize(mobile?390:1366);await go('applications');await first(tabs).waitFor({state:'attached'});
 
   phase='set shortcuts';await click('summary.portal-account');await click('.shortcut-caption .edit-tools');
   const choices=page.locator('.quick-access-picker input[type=checkbox]');
@@ -155,4 +224,4 @@ async function icons(browser,preview){
  }));
  await ctx.close();save();
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=['nl','et','en','ca','mt','ie','et-en'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await icons(browser,true);await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
+(async()=>{const browser=await pw.chromium.launch(),jobs=['nl','et','en','ca','mt','ie','et-en'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await icons(browser,false);await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
