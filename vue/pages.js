@@ -18,9 +18,9 @@ export const ChamberHelp={
     const tab=ref(props.initial),guide=ref('');
     return {ws,tab,guide,documentTypes};
   },
-  template:String.raw`<Modal wide title="Your chamber" @close="$emit('close')">
+  template:String.raw`<Modal wide title="Your Chamber" @close="$emit('close')">
     <div class="chamber-help">
-      <div class="help-tabs" role="group" aria-label="Your chamber">
+      <div class="help-tabs" role="group" aria-label="Your Chamber">
         <button type="button" :aria-pressed="tab==='contact'" @click="tab='contact'"><span class="full-caption">Contact details</span><span class="brief-caption">Contact</span></button>
         <button type="button" :aria-pressed="tab==='guides'" @click="tab='guides'"><span class="full-caption">Document guides</span><span class="brief-caption">Guides</span></button>
         <button type="button" :aria-pressed="tab==='support'" @click="tab='support'"><span class="full-caption">Help & support</span><span class="brief-caption">Support</span></button>
