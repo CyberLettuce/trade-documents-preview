@@ -205,6 +205,8 @@ const entries=[
   ["Announcements published.","Mededelingen gepubliceerd.","Teated on avaldatud.","Announcements published.","Announcements published.","Avisos publicados.","Announcements published."],
   ["Announcements appear on the dashboard and in Your chamber.","Mededelingen verschijnen op het dashboard en onder Uw kamer.","Teated kuvatakse töölaual ja jaotises Teie koda.","Announcements appear on the dashboard and in Your chamber.","Announcements appear on the dashboard and in Your chamber.","Os avisos aparecem no painel e em A sua câmara.","Announcements appear on the dashboard and in Your chamber."],
   ["Exporters, signatures, pricing and announcements","Exporteurs, handtekeningen, tarieven en mededelingen","Eksportijad, allkirjad, hinnad ja teated","Exporters, signatures, pricing and announcements","Exporters, signatures, pricing and announcements","Exportadores, assinaturas, preços e avisos","Exporters, signatures, pricing and announcements"],
+  ["Delivery Methods","Bezorgwijzen","Tarneviisid","Delivery Methods","Delivery Methods","Métodos de entrega","Delivery Methods"],
+  ["Workflow Steps","Processtappen","Töövoo sammud","Workflow Steps","Workflow Steps","Etapas do fluxo de trabalho","Workflow Steps"],
   ["Payments","Betalingen","Maksed","Payments","Payments","Pagamentos","Payments"],
   ["Pricing","Tarieven","Hinnad","Pricing","Pricing","Preços","Pricing"],
   ["Search payments","Betalingen zoeken","Otsi makseid","Search payments","Search payments","Pesquisar pagamentos","Search payments"],

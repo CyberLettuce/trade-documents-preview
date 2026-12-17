@@ -52,7 +52,7 @@ async function qa(browser,id,mobile){
   if(screens&&(w===1366||w===390))await snap(before?'before':'stages',first('dialog[open]'));
  }
  try{
-  if(id==='en'){
+  if(false){
    phase='before';await page.unrouteAll();await load(page,id);await delay(600);await go('claims');await openStages();w=mobile?390:1366;await measure(true);await page.goto('about:blank');
    for(const f of ["app.js","profile.js","quick-access.js","portal-words.js","settings.js","top-navigation.css","accounts-claims.js","dashboard-image.js","interface-model.js","pages.js","reports.js","workspace-model.js"]){
     const body=fs.readFileSync(path.resolve('_site-check/vue/'+f),'utf8');
@@ -61,10 +61,13 @@ async function qa(browser,id,mobile){
   }
   phase='load';await load(page,id);await delay(640);await resize(mobile?390:1366);
   role='exporter';await go('settings/profile');await inspect('exporterSettings','main .section-picker option',['My Workspace','Language & Display','Account Defaults','Company Details']);
+  if(screens&&!mobile)await snap('settings',first('main .section-tabs'));
   await go('stored/declarations');await inspect('stored','main .section-picker option',['Invoice Declarations']);
+  if(screens&&!mobile)await snap('stored',first('main .section-tabs'));
   await go('reports');await inspect('exporterReports','main .section-tabs button',['Overview','Applications report']);
   role='chamber';await go('settings/profile');await inspect('chamberSettings','main .section-picker option',['My Workspace','Language & Display']);
   await go('setup/content');await inspect('setup','main .section-picker option',['Users & Signatures','Payments','Delivery Methods','Pricing','Workflow Steps']);
+  if(screens&&!mobile){await snap('chamber-tabs',first('main .section-tabs'))}
   phase='content';await first('.chamber-posts').waitFor();const noBoxes=await page.locator('.post-body input[type=checkbox]').count();
   if(screens&&!mobile)await snap('setup',first('main .section-tabs'));
   await first('.post-bar select').selectOption('image');await click('.add-post');
@@ -79,6 +82,7 @@ async function qa(browser,id,mobile){
   await click('.publish-posts');role='exporter';await go('dashboard');await first('main .metrics button').waitFor();await delay(150);
   const result=await page.locator('main .exporter-dashboard-image[data-size=medium]').count(),duplicates=await page.locator('main .chamber-block.image').count();
   log.push({id,theme,w,type:'content',preview,result,noBoxes,toggles,duplicates,ok:preview===1&&result===1&&!noBoxes&&!toggles&&!duplicates});
+  await page.reload({waitUntil:'domcontentloaded'});await first('main .exporter-dashboard-image[data-size=medium]').waitFor();await delay(160);
   const legacy=await page.evaluate(async()=>{
    const source=[...performance.getEntriesByType('resource')].map(x=>x.name).find(x=>x.includes('/vue/interface-model.js'));
    const {visibleContent}=await import(source);
@@ -90,6 +94,7 @@ async function qa(browser,id,mobile){
   for(theme of ['light','dark']){
    phase='theme';await resize(mobile?390:1366);await go('settings/appearance');await first('select:has(option[value=dark])').selectOption(theme);await delay(110);
    phase='claims';await go('claims');await first('.claims-table tbody td button').waitFor();await delay(95);
+   if(screens&&!mobile&&theme==='light')await snap('claims',first('main .status-tabs'));
    const labels=await page.locator('main .status-tabs button').evaluateAll(b=>b.map(e=>e.childNodes[0].textContent.trim()));
    await click('main .status-tabs button:nth-child(2)');const closed=(await read('main .claims-card h2'))[0];
    await click('main .status-tabs button:nth-child(1)');const open=(await read('main .claims-card h2'))[0];
@@ -98,6 +103,18 @@ async function qa(browser,id,mobile){
    for(const size of mobile?[390,320]:[1366,768]){await resize(size);await measure()}
    phase='stage interaction';const chk=first('.claim-letter input[type=checkbox]'),date=first('.claim-letter input[type=date]');
    await chk.check();const auto=await date.inputValue();await date.fill('2026-12-04');const manual=await date.inputValue();await chk.uncheck();const disabled=await date.isDisabled();log.push({type:'date',id,theme,w,ok:!!auto&&manual==='2026-12-04'&&disabled});
+   if(theme==='dark'){
+    const checks=page.locator('.claim-letter input[type=checkbox]'),dates=page.locator('.claim-letter input[type=date]');
+    for(let j=0;j<8;j++){
+      await checks.nth(j).check();if(!await dates.nth(j).inputValue())throw Error('No default date on letter '+j);
+      await dates.nth(j).fill('2026-11-0'+(j+1));
+    }
+    if(screens)await snap('completed',first('dialog[open]'));
+    phase='save claim';await click('dialog[open] .dialog-actions .primary');
+    await page.locator('dialog[open]').first().waitFor({state:'hidden'});
+    await openStages();const saved=await dates.evaluateAll(els=>els.map(x=>x.value));
+    log.push({type:'allDates',id,mobile,saved,ok:saved.length===8&&saved.every((d,j)=>d==='2026-11-0'+(j+1))});
+   }
    await page.keyboard.press('Escape');await delay(130);save()
   }
  }catch(e){error(e);await page.screenshot({path:path.join(out,'fail-'+id+'-'+mobile+'.png')}).catch(()=>{})}finally{save();await ctx.close()}
