@@ -133,7 +133,7 @@ async function qa(browser,id,mobile){
     }
   }
   if(screens&&!mobile){
-    phase='extra';await page.evaluate(async()=>{
+    phase='extra';await go("applications");await first("main .application-table tbody").waitFor();await page.evaluate(async()=>{
      const u=performance.getEntriesByType('resource').find(x=>x.name.includes('/vue/model.js?v=2026-12-17-samples'));
      const {STORAGE}=await import(u.name),k=STORAGE+'-ui',v=JSON.parse(localStorage.getItem(k));
      v.showDetails=true;v.density='compact';v.columns={destination:true,submitted:true,owner:true,payment:true,certificate:true};v.queues.exporter.columns={...v.columns};localStorage.setItem(k,JSON.stringify(v))
