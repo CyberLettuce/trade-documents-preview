@@ -30,8 +30,9 @@ for(const e of all){
  if(e.matches(':focus-visible')&&parseFloat(s.outlineWidth))check(e,'focus',s.outlineColor,3,e.title||txt||'',true);
  if(e.getBoundingClientRect().right>innerWidth+1&&overflow.length<6&&!e.closest('.table-scroll,.preview-scroll'))overflow.push(tag(e))
 }
+const cells=Array.from(document.querySelectorAll('.chamber-row-tools')).map(x=>[...x.children].map(b=>b.dataset.action+'/'+b.getBoundingClientRect().width)).slice(0,5);
 const geom=q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect();return [round(r.left),round(r.top),round(r.width),round(r.height)]};
-return {id,name,w,theme:document.documentElement.dataset.theme,totals,bad,states,small,icons,skipped:ignore.length,over:document.documentElement.scrollWidth-innerWidth,overflow,layout:['.review-layout','.pack-files','.document-pane','#pack-details-panel','.document-pane canvas','.document-pane svg:not(.icon)'].map(geom),info:(document.querySelector('main')?.innerText||'').slice(0,96)}
+return {id,name,w,theme:document.documentElement.dataset.theme,totals,bad,cells,states,small,icons,skipped:ignore.length,over:document.documentElement.scrollWidth-innerWidth,overflow,layout:['.review-layout','.pack-files','.document-pane','#pack-details-panel','.document-pane .native-paper','.document-pane .paper-space'].map(geom),info:(document.querySelector('main')?.innerText||'').slice(0,96)}
 }
 const fs=require('node:fs'),path=require('node:path'),pw=require('playwright'),out=path.resolve('qa-results');
 fs.mkdirSync(out,{recursive:true});
@@ -62,7 +63,7 @@ async function runSite(browser,id){
  const snap=async(name,widths,shot=false)=>{for(const w of widths){
   if(w!==p.viewportSize().width)await p.setViewportSize({width:w,height:860});await sleep(65);
   const m=await p.evaluate(measure,{id,name,w,theme});log.push(m);
-  if(shot)await p.screenshot({path:path.join(out,[id,theme,name.replaceAll('/','-'),w].join('_')+'.jpg'),quality:88,timeout:4400});
+  if(shot||(id==='en'&&theme==='dark'&&['chamber/setup','chamber/applications/Approved','exporter/applications/sample-draft-20261117-coo'].includes(name))||(id==='nl'&&name==='chamber/applications'&&theme==='dark'))await p.screenshot({path:path.join(out,[id,theme,name.replaceAll('/','-'),w].join('_')+'.jpg'),quality:88,timeout:4400});
  }};
  const go=async name=>{await p.evaluate(s=>location.hash='#/'+s,name);await sleep(98)};
  await p.goto(base+'vue/'+id+'.html#/chamber/dashboard',{timeout:20000});await sleep(370);
