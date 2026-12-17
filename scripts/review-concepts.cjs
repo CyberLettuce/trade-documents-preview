@@ -1,39 +1,3 @@
-function measure({id,name,w,theme}){
-const round=Math.round,show=el=>el&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0&&el.checkVisibility({checkVisibilityCSS:true,checkOpacity:true})&&getComputedStyle(el).clipPath!=='inset(50%)'&&el.offsetWidth>2,style=e=>getComputedStyle(e),tag=e=>e.tagName.toLowerCase()+'.'+String(e.getAttribute('class')||'').trim().replace(/ +/g,'.').slice(0,58),rgba=c=>{if(!c.startsWith('rgb')){const ctx=document.createElement('canvas').getContext('2d');ctx.fillStyle=c;ctx.fillRect(0,0,1,1);const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;return [r,g,b,a/255]}const [r,g,b,a=1]=c.match(/[\d.]+/g).map(Number);return [r,g,b,a]},mix=(a,b)=>{const alpha=a[3]+b[3]*(1-a[3]);return alpha?[0,1,2].map(i=>(a[i]*a[3]+b[i]*b[3]*(1-a[3]))/alpha).concat(alpha):[0,0,0,0]},lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)},hex=c=>'#'+c.slice(0,3).map(n=>round(n).toString(16).padStart(2,'0')).join(''),bad={},states={},ignore=[],totals={},ctxCache=new Map();
-function check(el,kind,c,threshold,txt,outside=false){
- const s=style(el),deactivated=el.closest(':disabled,[aria-disabled=true]');if(deactivated&&kind!=='text')return;
- let fg=rgba(c),bg=[0,0,0,0],unknown=false;
- for(let x=el;x;x=x.parentElement){
-  const st=style(x);
-  if(x!==el||!outside){if(st.backgroundImage!=='none'&&bg[3]<1)unknown=true;const base=rgba(st.backgroundColor);fg=mix(fg,base);bg=mix(bg,base)}
-  const alpha=Number(st.opacity);bg[3]*=alpha;fg[3]*=alpha
- }
- const canvas=[255,255,255,1];fg=mix(fg,canvas);bg=mix(bg,canvas);
- if(unknown){ignore.push(tag(el));return}
- const val=ratio(fg,bg),label=kind+(deactivated?'-inactive':''),pair=hex(fg)+'/'+hex(bg);
- totals[label]=(totals[label]||0)+1;
- if(kind==='text'&&el.closest('.badge,.pill,.status,.notice,.error,[role=alert],[role=status],.status-pill'))states[tag(el)+' '+pair+' '+txt.slice(0,29)]=+val.toFixed(3);
- if(val<threshold){const k=label+' '+pair+' '+tag(el);bad[k]??={t:txt.slice(0,42),n:0,v:+val.toFixed(3),on:tag(el.parentElement||el)};bad[k].n++}
-}
-let all=Array.from(document.querySelectorAll('body *')),overflow=[],small=[],icons=[];
-for(const e of all){
- if(!show(e)||e.closest('svg,script,style,.sr-only,.visually-hidden,.screen-reader-only'))continue;
- const s=style(e),c=s.color,sz=parseFloat(s.fontSize),min=sz>=24||sz>=18.66&&parseInt(s.fontWeight)>=700?3:4.5;
- const txt=Array.from(e.childNodes).filter(x=>x.nodeType===3).map(x=>x.textContent.trim()).join('')|| (e.matches('select')?e.selectedOptions[0]?.textContent:e.matches('input,textarea')&&!['checkbox','radio','file','hidden'].includes(e.type)?e.value:'');
- if(txt)check(e,e.matches('.arab-watermark[aria-hidden=true]')?'decorative':'text',c,min,txt);if(e.matches('button:enabled')&&parseFloat(s.borderLeftWidth)>0&&rgba(s.borderLeftColor)[3]>0)check(e,'buttonEdge',s.borderLeftColor,3,e.innerText||e.ariaLabel||'',true);
- if(e.placeholder&&!e.value){const ph=getComputedStyle(e,'::placeholder');check(e,'placeholder',ph.color,min,e.placeholder)}
- if(e.matches('input,select,textarea')&&!['checkbox','radio','file','hidden','range','color'].includes(e.type)&&parseFloat(s.borderTopWidth)>0)check(e,'border',s.borderTopColor,3,e.outerHTML.slice(0,42),true);
- if(e.matches('button,a,[role=button],input,textarea,select,summary')&&!e.matches(':disabled')){
- const rect=e.getBoundingClientRect();if((rect.width<23.99||rect.height<23.99)&&small.length<10)small.push([tag(e),round(rect.width),round(rect.height),(e.innerText||e.title||e.ariaLabel||'').slice(0,22)]);
- if(!e.innerText?.trim()&&e.querySelector('svg')&&e.matches('button,a')){check(e,'icon',c,3,e.title||e.ariaLabel||'');if(icons.length<24)icons.push([tag(e.parentElement),e.title||e.ariaLabel||''])}
- }
- if(e.matches(':focus-visible')&&parseFloat(s.outlineWidth))check(e,'focus',s.outlineColor,3,e.title||txt||'',true);
- if(e.getBoundingClientRect().right>innerWidth+1&&overflow.length<6&&!e.closest('.table-scroll,.preview-scroll'))overflow.push(tag(e))
-}
-const navH=document.querySelector('.portal-top')?.clientHeight; const overlap=[...document.querySelectorAll('.chamber-row-tools button,.portal-tools button,.document-tool')].filter(b=>{const r=b.getBoundingClientRect();if(r.width<1)return false;const p=b.closest('td,.pdf-controls,.portal-top')?.getBoundingClientRect();return p&&(r.x<p.x-2||r.right>p.right+2)}).map(b=>b.ariaLabel);const cells=Array.from(document.querySelectorAll('.chamber-row-tools')).map(x=>[...x.children].map(b=>b.dataset.action+'/'+b.getBoundingClientRect().width)).slice(0,5);
-const geom=q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect();return [round(r.left),round(r.top),round(r.width),round(r.height)]};
-return {id,name,w,theme:document.documentElement.dataset.theme,totals,bad,navH,overlap,cells,states,small,icons,skipped:ignore.length,over:document.documentElement.scrollWidth-innerWidth,overflow,layout:['.review-layout','.pack-files','.document-pane','#pack-details-panel','.document-pane .native-paper','.document-pane .paper-space'].map(geom),info:(document.querySelector('main')?.innerText||'').slice(0,96)}
-}
 function scanPage({id,name,w}){
  const root=document.querySelector('dialog[open]:last-of-type')||document.body,$=(q,node=root)=>node.querySelector(q),all=(q,node=root)=>[...node.querySelectorAll(q)],box=e=>e.getBoundingClientRect(),vis=e=>e&&!!(e.offsetHeight||e.getClientRects().length)&&getComputedStyle(e).visibility!=='hidden',tidy=s=>(s||'').replace(/[\s\u00a0]+/g,' ').replace(/\u00ad/g,'').trim();
  const hits=[],labels=new Set(),fields=new Set(),attrs=new Set(),seen=new Set();
@@ -107,100 +71,82 @@ function extraVisual(){
  const heading=all('#main h2,#main h3').map(short).slice(0,4),menu=all('#portal-links a').map(short);
  return {clipped:clipped.slice(0,5),tiny:tiny.slice(0,7),trapped:trapped.slice(0,5),missing:missing.slice(0,4),collisions:collisions.slice(0,5),pack,badImg,heading,menu};
 }
-async function run(browser,id,mobile){
- const w=mobile?390:1366, size=mobile?{width:w,height:844}:{width:w,height:850},ctx=await browser.newContext({viewport:size,deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',locale:'en-GB'});
- const p=await ctx.newPage();p.setDefaultTimeout(3250);p.setDefaultNavigationTimeout(21000);
- let role='',theme='light',name='chooser';
- const problem=(e)=>log.push({id,role,theme,name,device:w,error:String(e).slice(0,210)});
- const record=(test,ok,details='')=>log.push({id,role,theme,device:w,test,ok,details});
- const L=q=>p.locator(q).first(),sleep=n=>p.waitForTimeout(n);
- const click=async q=>{await L(q)[mobile?'tap':'click']();await sleep(100)};
- const act=async (q)=>{if(mobile)await click('.navigation-trigger');await click('#portal-links a[href$="/'+q+'"]')};
- const move=async target=>{const hash='#/'+role+'/'+target;if(!p.url().endsWith(hash))await p.evaluate(h=>location.hash=h,hash);await sleep(78)};
- const settle=async()=>{await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))};
- p.on('pageerror',e=>problem(e.message));
- p.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400&&!r.url().includes('favicon'))problem('HTTP '+r.status()+' '+r.url())});
- const go=async url=>{for(let i=0;i<2;i++)try{let r=await p.goto(url,{waitUntil:'domcontentloaded'});if(!r.ok())throw Error('HTTP '+r.status());return}catch(e){if(i)throw e;await sleep(620)}};
- const shot=async (target,keep=false,axe=false)=>{
-  name=role+'/'+target;
-  await settle();
-  const args={id,name,w:p.viewportSize().width,theme};
-  const row=await p.evaluate(args=>{const v=window.measure(args),x=window.scanPage(args);delete v.icons;delete v.small;delete x.fileDetails;delete x.labels;return {...v,...x,visual:window.extraVisual(),url:location.href,ready:document.querySelectorAll('#main').length}},args);
-  row.role=role;row.expected=theme;
-  if(axe)row.axe=await p.evaluate(async()=>{let results=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},resultTypes:['violations']});return results.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,n:v.nodes.length,first:v.nodes.slice(0,3).map(n=>[n.target,n.failureSummary?.slice(0,215)])}))});
-  if(row.theme!==theme||!row.ready||row.textLength<8)problem('Missing main or theme '+row.theme+' '+row.textLength);
-  if(keep||(row.visual.collisions.length||row.overflow>2||row.visual.trapped.length||row.visual.badImg.length)&&extra.includes(id)){
-   const file=[id,theme,name.replaceAll('/','-'),row.w].join('_')+'.jpg';
-   try{await p.screenshot({path:path.join(out,file),quality:79,timeout:5000,animations:'disabled'});row.file=file}catch(e){problem(e)}
+
+async function examine(b,engine,id){
+ const touch=engine==='webkit',w=touch?375:1280,ht=touch?812:800;
+ const ctx=await b.newContext({viewport:{width:w,height:ht},...(touch?{isMobile:true,hasTouch:true}:{}),deviceScaleFactor:1,locale:'en-GB',reducedMotion:'reduce'});
+ const p=await ctx.newPage();p.setDefaultTimeout(2800);p.setDefaultNavigationTimeout(20000);
+ const L=q=>p.locator(q).first(), sleep=n=>p.waitForTimeout(n),tap=async q=>{await L(q)[touch?'tap':'click']();await sleep(150)};
+ let role='chamber',theme='light',name='entry';const special=['nl','et','pt','en'].includes(id);
+ function fail(e){log.push({id,role,engine,theme,name,error:String(e).slice(0,225)})}
+ p.on('pageerror',e=>fail(e.message));
+ const go=async t=>{name=role+'/'+t;await p.evaluate(x=>location.hash=x,'#/'+name);await sleep(130)};
+ const shot=async(t,keep,stats=false)=>{
+  name=role+'/'+t;const dims=p.viewportSize();await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const o=await p.evaluate(a=>{
+    const vals=window.scanPage(a),v=window.extraVisual();delete vals.labels;delete vals.attrs;delete vals.fields;delete vals.fileDetails;
+    const z=q=>{const el=document.querySelector(q);if(el){const r=el.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)}};
+    const box=q=>[...document.querySelectorAll(q)].filter(e=>e.clientWidth).map(e=>[e.getAttribute('data-action')||e.tagName,e.clientWidth,e.clientHeight]).slice(0,6);
+    return {...vals,visual:v,theme:document.documentElement.dataset.theme,location:location.href,header:z('.portal-top'),footer:z('.editor-action-bar,.review-actions'),tools:box('.chamber-row-tools button,.portal-tools button'),editor:document.querySelector('.editor-fields')?.getAttribute('data-step'),live:document.querySelector('.live-chat-button')?.innerText};
+  },{name,id,w:dims.width});o.engine=engine;o.expected=theme;o.role=role;if(o.theme!==theme||!o.live||!o.textLength)fail('Expected '+theme+', got '+o.theme+' '+o.live+' '+o.textLength);
+  if(keep||o.overflow>1||o.visual.collisions.length||o.visual.trapped.length){
+    const file=[engine,id,theme,name.replaceAll('/','-'),dims.width].join('_')+'.jpg';
+    try{await p.screenshot({path:path.join(out,file),quality:78,timeout:5100});o.file=file}catch(e){fail(e)}
   }
-  log.push(row)
+  log.push(o)
  };
- const check=async(title,task)=>{name=role+'/'+title;try{await task()}catch(e){problem(e);await p.keyboard.press('Escape').catch(()=>{});await sleep(70)}};
  try{
- for(const current of ['chamber','exporter']){
-  role=current;name=role+'/entry';
-  if(id==='et-en')await go(base+'vue/'+id+'.html#/'+role+'/dashboard');
-  else{await go(base);await click('a[href$="/'+id+'.html#/'+role+'/dashboard"]')}
-  await L('.portal-tools .live-chat-button').waitFor({state:'visible',timeout:9500});await p.evaluate(()=>document.fonts.ready);await sleep(220);
-  record('Entry opens dashboard',p.url()===base+'vue/'+id+'.html#/'+role+'/dashboard',p.url());
-  const perf=await p.evaluate(()=>({nav:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),requests:performance.getEntriesByType('resource').length,bytes:performance.getEntriesByType('resource').reduce((a,x)=>a+x.transferSize,0)}));log.push({id,role,device:w,perf});
-  await p.addScriptTag({content:measure.toString()+'\n'+scanPage.toString()+'\n'+extraVisual.toString()});
-  await p.addScriptTag({content:axeCode});
+  const doc=base+'vue/'+id+'.html#/chamber/dashboard';const r=await p.goto(doc,{waitUntil:'domcontentloaded'});if(!r.ok())throw Error(r.status()+' on '+doc);
+  await L('.portal-tools').waitFor({timeout:15000});await p.evaluate(()=>document.fonts.ready);
+  await p.addScriptTag({content:scanPage.toString()+'\n'+extraVisual.toString()});await sleep(180);
   for(const mode of ['light','dark']){
-   theme=mode;
-   await check('settings',async()=>{
-    await act('settings');const value=await L('#main .section-picker select').inputValue();record('Settings opens profile',value==='profile',value);
-    await move('settings/appearance');await L('select:has(option[value="dark"])').selectOption(theme);await sleep(90);
-    record('Theme selected',await p.locator('html').getAttribute('data-theme')===theme);
-    await act('dashboard')
-   });
-   const keyStats=extra.includes(id);
-   const important=['dashboard','applications','reports','claims','setup/content','setup/exporters','applications/sample-0','applications/sample-draft-20261117-ata','settings/defaults','stored/buyers'];
-   const rich=['dashboard','applications','settings/profile','applications/sample-0','applications/sample-draft-20261117-ata','claims','reports','setup/content','settings/defaults','stored/buyers'];
-   for(const target of routes[role]){
-    if(target==='stored/clients'&&id!=='nl')continue;
-    await check(target,async()=>{
-     if(['applications','reports','claims'].includes(target))await act(target);
-     else if(target==='setup/content'){await act('setup');const value=await L('main .section-picker select').inputValue();record('Setup opens content',value==='content',value)}
-     else await move(target);
-     if(target.includes('sample-')){await L(role==='chamber'?'#pack-details-panel':'.editor-fields').waitFor({state:'visible',timeout:2400});await sleep(102)}
-     const screenshot=['dashboard','applications'].includes(target)||(keyStats&&important.includes(target))||id==='en'&&['settings/profile','settings/signatories','setup/staff','applications/sample-12','applications/sample-draft-20261117-coo'].includes(target);
-     await shot(target,screenshot,rich.includes(target)&&(id==='en'||keyStats&&['dashboard','applications'].includes(target)));
-     if(target==='dashboard'){
-      if(mobile){await click('.navigation-trigger');await shot('menu',keyStats&&theme==='dark');await click('.navigation-trigger')}
-      await click('.portal-account');await shot('my-account',id==='en'&&theme==='dark');await p.keyboard.press('Escape');await sleep(60);
-      await click('.live-chat-button');record('Chat opens',await L('dialog[open]').isVisible());await shot('chat',keyStats&&mobile&&theme==='dark');await p.keyboard.press('Escape');await sleep(90);
-      await click('.chamber-button:not(.live-chat-button)');await shot('help',keyStats&&mobile&&theme==='dark');await p.keyboard.press('Escape');await sleep(50)
+    theme=mode;
+    for(const site of ['chamber','exporter']){
+     role=site;await go('settings/appearance');await L('select:has(option[value="dark"])').selectOption(theme);await sleep(130);
+     for(let target of ['dashboard','applications','reports',...(role==='chamber'?['setup','setup/exporters','claims','applications/sample-0']:['stored','settings/defaults','applications/sample-draft-20261117-ata']),'settings']){
+       try{await go(target);
+        if(target.includes('sample-')){await L(role==='chamber'?'#pack-document-preview':'.editor-fields').waitFor({timeout:5100});await sleep(280)}
+        await shot(target,special&&((target==='dashboard'||target==='applications')&&theme==='dark'||target.includes('sample-')&&theme==='light'));
+        if(target==='dashboard'){
+         if(touch){
+           await tap('.navigation-trigger');await shot('navigation',special&&theme==='dark');await tap('.navigation-trigger')
+         }else{
+           await L('.portal-home').hover();await sleep(170);await shot('platforms',id==='en'&&theme==='dark');await p.mouse.move(10,340);await sleep(170)
+         }
+         if(special){await tap('.live-chat-button');await shot('chat',id==='en'&&theme==='light');await p.keyboard.press('Escape');await sleep(95)}
+        }
+        if(target==='applications'&&role==='chamber'&&special){
+         await tap('[data-action=exporter]');await shot('exporter-info',theme==='dark'&&touch);
+         await p.keyboard.press('Escape');await sleep(130)
+        }
+        if(role==='exporter'&&target.endsWith('-ata')&&special){
+         for(const key of ['intendedUse','countries','goods','security']){
+           if(await L('.mobile-step-picker').isVisible()&&!(await L('.editor-outline .outline-parent').isVisible()))await tap('.mobile-step-picker');
+           let selector='.outline-child[data-step="'+key+'"]';
+           if(!await L(selector).isVisible())await tap('.outline-group:nth-child(2) > .outline-parent');
+           await tap(selector);await sleep(100);await shot('ata-'+key,theme==='dark'&&touch||id==='en'&&theme==='light');
+         }
+        }
+       }catch(e){fail(e);await p.keyboard.press('Escape').catch(()=>{});await sleep(110)}
      }
-     if(target==='applications'){
-      await click('.list-options-toggle');await shot('filters',keyStats&&mobile&&theme==='dark');await click('.list-options-toggle');
-      const tabs=p.locator('#main [role=tablist] button');let count=await tabs.count();
-      for(let i=1;i<count;i++){await tabs.nth(i)[mobile?'tap':'click']();await sleep(54);await shot('queue-'+i,i===2&&keyStats&&theme==='dark'&&mobile)}
-      await tabs.first()[mobile?'tap':'click']();await sleep(90);record('Queue tabs',count>=5,count)
+     if(special&&theme==='dark'){
+      for(const width of (touch?[768,844]:[1024,1536])){
+       await p.setViewportSize({width,height:width===844?390:width===768?1024:850});await sleep(140);
+       for(const t of ['dashboard','applications',role==='chamber'?'applications/sample-0':'applications/sample-draft-20261117-coo']){
+        await go(t);await sleep(130);await shot(t,(id==='en'||id==='pt')&&[844,1024].includes(width));
+       }
+      }
+      await p.setViewportSize({width:w,height:ht})
      }
-     if(target==='applications/sample-0'){
-      const toggle=await p.locator('[aria-controls=pack-document-preview]').count();
-      record('Document pack',await L('#pack-page-list').isVisible()&&await L('#pack-document-preview').isVisible()&&await L('#pack-details-panel').isVisible()&&toggle===(id==='nl'?1:0));
-      if(id==='nl'){await click('[aria-controls=pack-document-preview]');await shot('hidden-preview',mobile&&theme==='dark');await click('#pack-page-list button')}
-      await click('#pack-page-list button:nth-of-type(2)');await sleep(300);await shot('attachment',keyStats&&mobile&&theme==='dark')
-     }
-    })
-   }
-   if(mobile){
-    await p.setViewportSize({width:320,height:690});
-    for(const target of ['dashboard','applications','reports',...(role==='chamber'?['applications/sample-0','setup/exporters']:['settings/defaults','applications/sample-draft-20261117-ata'])]){
-     await check(target,async()=>{await move(target);await sleep(78);await shot(target,keyStats&&['applications','dashboard'].includes(target)&&theme==='dark')})
+     save()
     }
-    await p.setViewportSize(size)
-   }
-   save()
   }
- }
- }catch(e){problem(e)}finally{await ctx.close();save()}
+ }catch(e){fail(e)}finally{await ctx.close();save()}
 }
 (async()=>{
- const b=await pw.chromium.launch();const queue=countries.flatMap(id=>[false,true].map(m=>[id,m]));
- await Promise.all([1,2,3,4].map(async()=>{while(queue.length)await run(b,...queue.shift())}));
- await b.close();save()
+ for(const engine of ['webkit','firefox']){
+  const b=await pw[engine].launch();let q=[...countries];
+  await Promise.all([1,2].map(async()=>{while(q.length)await examine(b,engine,q.shift())}));await b.close()
+ }
 })().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
 
