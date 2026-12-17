@@ -20,7 +20,7 @@ for(const e of all){
  if(!show(e)||e.closest('svg,script,style,.sr-only,.visually-hidden,.screen-reader-only'))continue;
  const s=style(e),c=s.color,sz=parseFloat(s.fontSize),min=sz>=24||sz>=18.66&&parseInt(s.fontWeight)>=700?3:4.5;
  const txt=Array.from(e.childNodes).filter(x=>x.nodeType===3).map(x=>x.textContent.trim()).join('')|| (e.matches('select')?e.selectedOptions[0]?.textContent:e.matches('input,textarea')&&!['checkbox','radio','file','hidden'].includes(e.type)?e.value:'');
- if(txt)check(e,'text',c,min,txt);if(e.matches('button:enabled')&&parseFloat(s.borderLeftWidth)>0&&rgba(s.borderLeftColor)[3]>0)check(e,'buttonEdge',s.borderLeftColor,3,e.innerText||e.ariaLabel||'',true);
+ if(txt)check(e,e.matches('.arab-watermark[aria-hidden=true]')?'decorative':'text',c,min,txt);if(e.matches('button:enabled')&&parseFloat(s.borderLeftWidth)>0&&rgba(s.borderLeftColor)[3]>0)check(e,'buttonEdge',s.borderLeftColor,3,e.innerText||e.ariaLabel||'',true);
  if(e.placeholder&&!e.value){const ph=getComputedStyle(e,'::placeholder');check(e,'placeholder',ph.color,min,e.placeholder)}
  if(e.matches('input,select,textarea')&&!['checkbox','radio','file','hidden','range','color'].includes(e.type)&&parseFloat(s.borderTopWidth)>0)check(e,'border',s.borderTopColor,3,e.outerHTML.slice(0,42),true);
  if(e.matches('button,a,[role=button],input,textarea,select,summary')&&!e.matches(':disabled')){
@@ -110,6 +110,7 @@ const inspectWorkflows=async()=>{
   if(nl){await click(toggle);check('Dutch preview hides independently',!(await L(panes[1]).isVisible())&&await L(panes[0]).isVisible()&&await L(panes[2]).isVisible());await click('#pack-page-list button');check('File restores preview',await L(panes[1]).isVisible())}
   for(let w of [1366,390,320]){await width(w);const rects=await Promise.all(panes.map(q=>L(q).boundingBox()));
    check('Panels '+w,rects.every(r=>r&&r.width>100&&r.x>=0&&r.x+r.width<=w+1)&&(w>900?rects[1].width>rects[2].width:rects[2].y>=rects[1].y+rects[1].height-1),JSON.stringify(rects))}
+  if(full&&theme==='dark')await snap('chamber/review-sizing',[1920,1440,1366,1280,1100,1024,901,900,768,600,390,320],true);
   await width(1366);const zoom=L('.document-preview-component > .pdf-controls select').last();
   await zoom.selectOption('page');await sleep(170);await snap('chamber/fit-page',[1366],full&&theme==='dark');await zoom.selectOption('width');
   await click('#pack-page-list button:nth-of-type(2)');await sleep(250);await snap('chamber/attachment',[1366,320],full&&theme==='dark');await width(1366);
@@ -121,6 +122,7 @@ const inspectWorkflows=async()=>{
   for(let i=0;i<num;i++){
     await width(1366);await tabs.nth(i).click();await sleep(155);
     await snap('chamber/status-'+i,full||nl?[1366,768,390,320]:[1366],(full||nl)&&[0,2].includes(i)&&theme==='dark');
+    if(i===0&&full&&theme==='dark')await snap('chamber/queue-compact',[320],true);
     const buttons=await L('.chamber-row-tools button').evaluateAll(els=>els.map(e=>[e.dataset.action,!!e.querySelector('svg'),e.getBoundingClientRect().width,e.getBoundingClientRect().height,!!e.ariaLabel,!!e.dataset.tip]));
     check('Visible named action icons '+i,buttons.every(o=>o[1]&&o[2]>=24&&o[3]>=24&&o[4]&&o[5]),JSON.stringify(buttons.slice(0,5)))
   }
@@ -141,6 +143,30 @@ const inspectWorkflows=async()=>{
   check('New draft uses six defaults',JSON.stringify(result)===JSON.stringify(['ATA Carnet','France','eXpress','signatory-1','delivery-3','Leeds',1]),JSON.stringify(result))
  });
 };
+if(theme==='dark'&&(full||nl||local)){
+ await test('header widths',async()=>{
+  await go('chamber/applications');await L('.live-chat-button').waitFor();
+  const widths=[320,375,430,768,1000,1180,1280,1366,1440,1680];
+  for(const role of ['chamber','exporter']){
+   await go(role+'/dashboard');
+   for(const w of widths){
+    await width(w);
+    const bounds=await p.evaluate(()=>{
+     const items=['.portal-home','.live-chat-button span:not(.icon)','.chamber-button:not(.live-chat-button)','.portal-account'].map(q=>document.querySelector(q)?.getBoundingClientRect());
+     const header=document.querySelector('.portal-top').getBoundingClientRect(),chat=document.querySelector('.live-chat-button');
+     return {ok:items.every((r,i)=>r&&r.width>0&&r.right<=innerWidth+1&&(!i||r.x>=items[i-1].right-1))&&getComputedStyle(chat,'::after').borderRightWidth==='1px',height:header.height,items:items.map(r=>r&&[r.x,r.width])}
+    });check(role+' chat text and divider '+w,bounds.ok,JSON.stringify(bounds));
+    if((full&&[320,390,1366].includes(w))||(local&&[320,1366].includes(w)))await snap(role+'/header',[w],true);
+   }
+  }
+ });
+ await test('resized text',async()=>{
+   await p.addStyleTag({content:'html {font-size:200%!important}'});
+   for(let key of ['chamber/applications','chamber/applications/sample-0','exporter/settings/defaults','exporter/applications']){
+    await go(key);await snap('text-200/'+key,[1366,768],false)
+   }
+ });
+}
 await inspectWorkflows();storeLog();
  await ctx.close()
  }
