@@ -1,10 +1,11 @@
+import {siteKey} from './edition.js';
 import {ref,watch} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {optionsStorage,optionsStorageKey,readOptionsOpen,writeOptionsOpen} from '../assets/list-options-model.js?v=2026-11-20-acceptance-r1';
 let nextId=0;
 export const ListOptions={
  props:{page:{type:String,default:'list'},active:{type:[Boolean,Number],default:false},result:{type:String,default:''}},
  setup(props){
-  const key=()=>optionsStorageKey(location.hash.startsWith('#/chamber')?'vue-chamber':'vue-exporter',props.page);
+  const key=()=>siteKey(optionsStorageKey(location.hash.startsWith('#/chamber')?'vue-chamber':'vue-exporter',props.page));
   const open=ref(readOptionsOpen(optionsStorage(),key())),button=ref(null),id='list-options-'+(++nextId);
   watch(()=>props.page,()=>open.value=readOptionsOpen(optionsStorage(),key()));
   function toggle(value=!open.value){open.value=value;writeOptionsOpen(optionsStorage(),key(),value)}

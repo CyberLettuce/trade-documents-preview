@@ -1,6 +1,11 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["My Account","Mijn account","Minu konto","حسابي","Mitt konto","A minha conta","Min konto"],
+  ["Account settings","Accountinstellingen","Konto seaded","إعدادات الحساب","Kontoinställningar","Definições da conta","Kontoindstillinger"],
+  ["Each language has its own records and settings.","Elke taal heeft eigen gegevens en instellingen.","Igal keelel on oma kirjed ja seaded.","لكل لغة سجلاتها وإعداداتها الخاصة.","Varje språk har egna uppgifter och inställningar.","Cada idioma tem os seus próprios registos e definições.","Hvert sprog har sine egne data og indstillinger."],
+  ["Top navigation","Bovennavigatie","Ülemine navigeerimisriba","شريط التنقل العلوي","Toppnavigering","Navegação superior","Topnavigation"],
+  ["Chamber Setup","Kamer instellen","Koja seadistamine","إعداد الغرفة","Kammarinställningar","Configuração da Câmara","Opsætning af kammer"],
   ["Exporter / reference","Exporteur / referentie","Eksportija / viide","المصدّر / المرجع","Exportör / referens","Exportador / referência","Eksportør / reference"],
   ["Reference / your reference","Referentie / uw referentie","Viide / teie viide","المرجع / مرجعك","Referens / din referens","Referência / a sua referência","Reference / din reference"],
   ["Priority / payment","Prioriteit / betaling","Prioriteet / makse","الأولوية / الدفع","Prioritet / betalning","Prioridade / pagamento","Prioritet / betaling"],
