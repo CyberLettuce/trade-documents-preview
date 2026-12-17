@@ -187,11 +187,6 @@ html[data-layout=horizontal] body #main :is(.status-tabs,.section-tabs)>button:i
   html[data-layout=horizontal] body #main .application-options .list-options-actions:has(.queue-shortcuts){margin-inline-start:0}
   html[data-layout=horizontal] body #main .application-options .queue-shortcuts {align-items:center}
   .portal-top .navigation-trigger {padding:5px}
-  @container queue (min-width:976px) {
-    html[data-layout=horizontal] #main .queue-table-container table.application-table:not(.chamber-application-table) th.actions-col {width:180px!important}
-    html[data-layout=horizontal] #main .queue-table-container table.application-table:not(.chamber-application-table) td.actions-col :is(.row-actions,.carnet-row-actions) {display:flex!important;align-items:center;justify-content:center;gap:2px!important;flex-direction:row!important;flex-wrap:nowrap!important}
-    html[data-layout=horizontal] #main .queue-table-container table.application-table:not(.chamber-application-table) td.actions-col .icon-button {width:28px!important;min-width:28px!important;min-height:34px!important;padding-inline:3px!important}
-  }
   @media(min-width:761px) and (max-width:940px) {
     html[data-layout=horizontal] body #main .tabs-toolbar .application-queue-tabs.status-tabs {gap:3px}
     html[data-layout=horizontal] body #main .tabs-toolbar .application-queue-tabs.status-tabs>button {font-size:.81rem;gap:5px;padding-inline:7px}
@@ -302,8 +297,8 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
 
 .brief-caption{display:none}
 @media screen and (max-width:550px){
- :is(.chamber-help .help-tabs,#main .application-table .actions-col,#main .report-table th:last-child) .full-caption{display:none}
- :is(.chamber-help .help-tabs,#main .application-table .actions-col,#main .report-table th:last-child) .brief-caption{display:inline}
+ :is(.chamber-help .help-tabs,#main .report-table th:last-child) .full-caption{display:none}
+ :is(.chamber-help .help-tabs,#main .report-table th:last-child) .brief-caption{display:inline}
  .chamber-help .help-tabs button{min-height:40px}
  #main .report-table th .column-sort-button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-inline:0}
  #main .report-table th .column-sort-button>span{max-inline-size:100%}
@@ -668,21 +663,84 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   }
 }
 
+/* Use the same action slots for every row, including mixed draft and Carnet queues.
+   The number of slots follows the largest set of actions on this page. */
 @media screen {
-  #main .chamber-row-tools {display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap}
-  #main .chamber-row-tools .icon-button :is(.icon,svg) {width:17px;height:17px;flex:none}
-  #main .chamber-row-tools .icon-button:hover {background:var(--tint);color:var(--brand)}
-  html body #main .queue-table-container table.chamber-application-table tr>td.actions-col {padding-inline:4px!important}
-  html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:168px!important}
-  html body #main .queue-table-container table.chamber-application-table td.actions-col .chamber-row-tools>button {
-    display:inline-flex!important;width:29px!important;min-width:29px!important;min-height:34px!important;padding:4px!important;
+  #main .application-table {
+    --action-count: 3;
+    --action-size: 28px;
+    --action-gap: 2px;
   }
-  @media(max-width:1000px) {
-    html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:110px!important}
+  #main .application-table:has(td.actions-col button:nth-child(4)) { --action-count: 4; }
+  #main .application-table:has(td.actions-col button:nth-child(5)) { --action-count: 5; }
+  #main .application-table:has(td.actions-col button:nth-child(6)) { --action-count: 6; }
+  #main .application-table:has(td.actions-col button:nth-child(7)) { --action-count: 7; }
+  html body #main .queue-table-container table.application-table tr > .actions-col {
+    text-align: center !important;
+    padding-inline: 4px !important;
   }
-  @media(max-width:600px) {
-    html body #main .queue-table-container table.chamber-application-table tr>th.actions-col {width:75px!important}
-    #main .chamber-row-tools {gap:2px}
+  #main .queue-table-container .application-table :is(th,td) {vertical-align:middle}
+  #main .application-table .chamber-row-tools .icon-button :is(.icon,svg) {width:17px;height:17px;flex:none}
+  #main .application-table .actions-col .icon-button:hover {background:var(--tint);color:var(--brand)}
+  @container queue (min-width: 976px) {
+    html body #main .queue-table-container table.application-table tr > th.actions-col {
+      width: calc(var(--action-count) * (var(--action-size) + var(--action-gap)) + 12px) !important;
+    }
+    html body #main .queue-table-container table.application-table tr > :is(th,td):not(.selection,.actions-col) {
+      padding-inline: 6px !important;
+    }
+  }
+  @container queue (min-width: 976px) and (max-width: 1210px) {
+    #main .application-table { --action-size: 26px; }
+    html body #main .queue-table-container table.chamber-application-table tr > th.reference-col {width:21%!important}
+    html body #main .queue-table-container table.chamber-application-table tr > th.document-col {width:14%!important}
+    html body #main .queue-table-container table.chamber-application-table tr > th.status-col {width:12%!important}
+    html body #main .queue-table-container table.application-table tr > :is(th,td):not(.selection,.actions-col) {
+      padding-inline: 4px !important;
+    }
+  }
+  @container queue (min-width: 976px) {
+    html body #main .queue-table-container table.application-table td.actions-col :is(.row-actions,.carnet-row-actions) {
+      display:grid !important;
+    }
+  }
+  html body #main .queue-table-container table.application-table td.actions-col :is(.row-actions,.carnet-row-actions,.chamber-row-tools) {
+    grid-template-columns:repeat(var(--action-count),var(--action-size));
+    justify-content:center !important;
+    align-items:center !important;
+    gap:var(--action-gap) !important;
+    margin:0;
+    width:100%;
+  }
+  html body #main .queue-table-container table.application-table td.actions-col .chamber-row-tools {display:grid}
+  html body #main .queue-table-container table.application-table td.actions-col :is(.row-actions,.carnet-row-actions,.chamber-row-tools) > button {
+    display:inline-flex !important;
+    width:var(--action-size) !important;
+    min-width:var(--action-size) !important;
+    min-height:32px !important;
+    padding:3px !important;
+    align-items:center;
+    justify-content:center;
+  }
+  @container queue (max-width: 975px) {
+    html body #main .queue-table-container table.chamber-application-table tr > th.actions-col {
+      width:calc(var(--action-count) * (var(--action-size) + var(--action-gap)) + 12px) !important;
+    }
+    html body #main .queue-table-container table.application-table tr > th.actions-col {width:80px!important}
+    html body #main .queue-table-container table.application-table td.actions-col .compact-actions {
+      flex-direction:row;
+      flex-wrap:nowrap;
+      justify-content:center;
+    }
+    html body #main .queue-table-container table.application-table td.actions-col .compact-actions button {
+      width:30px; min-width:30px!important; padding:3px;
+    }
+  }
+  @container queue (max-width: 600px) {
+    html body #main .queue-table-container table.application-table tr > th.actions-col {width:72px!important}
+    html body #main .queue-table-container table.application-table td.actions-col .chamber-row-tools {
+      grid-template-columns:repeat(2,var(--action-size));
+    }
   }
 }
 
@@ -690,8 +748,6 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   #main .site-review-pack #pack-page-list h2 {display:flex;gap:6px;align-items:center}
   #main .site-review-pack #pack-page-list h2 .icon {width:16px;height:16px}
   #main .pack-summary-tools .review-layout-actions:empty {display:none}
-  #main table.chamber-application-table th.actions-col {text-align:center!important}
-  #main table.chamber-application-table .chamber-row-tools {width:100%}
   #app :is(.review-layout-actions,.pdf-controls,.button-row,.review-actions,.dialog-actions,.queue-shortcuts,.list-options,.form-actions,.exporter-identity,.rejection-followup,.card-heading,.editor-action-bar,.pagination,.signature-methods) button:enabled:not(.text-button,.primary,.danger,.icon-button,.reference,[aria-pressed=true]),
   #app .preview-data button, #app button:has(.wide-manage), #app .exporter-notes textarea, #app .signature-methods button[aria-pressed=true] {border-color:var(--control-stroke)}
   #app .signature-methods button[aria-pressed=true] {box-shadow:inset 0 -3px var(--brand)}
@@ -731,24 +787,24 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
 
 @media screen and (max-width:380px) {
   /* The two descriptive columns share a track on very small screens. */
-  #main .queue-table-container table.chamber-application-table :is(thead,tbody) {display:block}
-  #main .queue-table-container table.chamber-application-table tr {
+  #main .queue-table-container table.application-table :is(thead,tbody) {display:block}
+  #main .queue-table-container table.application-table tr {
     display:grid;grid-template-columns:minmax(0,1fr) 31% 70px;
     grid-template-areas:"reference status actions" "document status actions";
     align-items:center;border-block-end:1px solid var(--line);
   }
-  #main .queue-table-container table.chamber-application-table tr:not(:has(.status-col)) {
+  #main .queue-table-container table.application-table tr:not(:has(.status-col)) {
     grid-template-areas:"reference actions" "document actions";grid-template-columns:minmax(0,1fr) 70px
   }
-  #main .chamber-application-table .reference-col {grid-area:reference}
-  #main .chamber-application-table .document-col {grid-area:document}
-  #main .chamber-application-table .actions-col {grid-area:actions}
-  #main .chamber-application-table .status-col {grid-area:status}
-  html body #main .queue-table-container table.chamber-application-table tr>:is(th,td):is(.reference-col,.document-col,.actions-col,.status-col) {
+  #main .application-table .reference-col {grid-area:reference}
+  #main .application-table .document-col {grid-area:document}
+  #main .application-table .actions-col {grid-area:actions}
+  #main .application-table .status-col {grid-area:status}
+  html body #main .queue-table-container table.application-table tr>:is(th,td):is(.reference-col,.document-col,.actions-col,.status-col) {
     width:100%!important;max-width:100%!important;min-width:0;box-sizing:border-box;border-block:0;
   }
-  html body #main .queue-table-container table.chamber-application-table tr>.reference-col {padding-block-end:1px!important}
-  html body #main .queue-table-container table.chamber-application-table tr>.document-col {padding-block-start:1px!important}
+  html body #main .queue-table-container table.application-table tr>.reference-col {padding-block-end:1px!important}
+  html body #main .queue-table-container table.application-table tr>.document-col {padding-block-start:1px!important}
 }
 
 /* Read-only form fields remain selectable and retain normal text contrast. */
@@ -866,7 +922,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
       }
     }
     @media (max-width:380px) {
-      & body #main .queue-table-container table.chamber-application-table tr > .document-col {
+      & body #main .queue-table-container table.application-table tr > .document-col {
         padding-inline-start:10px!important;
       }
     }

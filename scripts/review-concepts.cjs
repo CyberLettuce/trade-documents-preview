@@ -50,9 +50,9 @@ async function qa(browser,id,mobile){
    phase='applications';await go('applications');await first('.application-table tbody .application-reference-link').waitFor({state:'attached'});await delay(140);
    for(const [q,n] of [['table',1],['done',role==='chamber'?3:5]]){
     await click('main .application-queue-tabs button:nth-child('+n+')');
-    for(const width of mobile?[390,320]:[1820,1366,1024,768]){await resize(width);await inspect(q,true)}
+    for(const width of mobile?[390,320]:[1820,1366,1130,1024,768,551]){await resize(width);await inspect(q,true)}
    }
   }
  }catch(e){error(e);await page.screenshot({path:path.join(out,'fail-'+id+'-'+mobile+'.png')}).catch(()=>{})}finally{save();await ctx.close()}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=['en','nl'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
+(async()=>{const browser=await pw.chromium.launch(),jobs=['en','nl','et'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
