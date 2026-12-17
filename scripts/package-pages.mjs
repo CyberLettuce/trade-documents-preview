@@ -64,4 +64,3 @@ for (const name of [...selected].sort()) {
   bytes += stat.size;
 }
 console.log(JSON.stringify({ output, files: selected.size, bytes, modules: [...selected].filter(name => /\.(?:m?js|css)$/.test(name) && !name.startsWith('assets/pdfjs-5.6.205/')).sort() }, null, 2));
-

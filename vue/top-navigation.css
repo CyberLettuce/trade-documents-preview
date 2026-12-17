@@ -257,3 +257,27 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
   .portal-home small {white-space:normal}
   .portal-home .portal-country{overflow-wrap:anywhere}
 }
+
+.brief-caption{display:none}
+@media screen and (max-width:550px){
+ :is(.chamber-help .help-tabs,#main .application-table .actions-col,#main .report-table th:last-child) .full-caption{display:none}
+ :is(.chamber-help .help-tabs,#main .application-table .actions-col,#main .report-table th:last-child) .brief-caption{display:inline}
+ .chamber-help .help-tabs button{min-height:40px}
+ #main .report-table th .column-sort-button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-inline:0}
+ #main .report-table th .column-sort-button>span{max-inline-size:100%}
+ #main #report-results .overview-grid :is(th,td){padding-inline:3px}
+ #main #report-results .overview-grid th:first-child{width:33%}
+ #main #report-results .overview-grid th:nth-child(2){width:30%}
+ #main #report-results .overview-grid th:nth-child(5){width:22%}
+ #main #report-results .overview-grid th:last-child{width:15%}
+ #main #report-results .overview-grid td:first-child{font-variant-numeric:tabular-nums}
+ #main #report-results .table-scroll {min-width:0}
+}
+@media screen and (max-width:380px){
+ #main .report-table th .full-caption{display:none}
+ #main .report-table th .brief-caption{display:inline}
+}
+@media screen and (max-width:470px){
+ #main .application-table .column-sort-button{flex-wrap:wrap}
+}
+#main .section-tabs+section.card>form>.fields-grid+button.primary{margin-block-start:14px}

@@ -147,7 +147,9 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
     for(const code of ['nl','et','pt','en']){
      for(const route of ['chamber/setup/exporters','chamber/settings/appearance','chamber/reports','exporter/dashboard','exporter/settings']){
       await p.setViewportSize({width:1366,height:804});await go(code,route);await scan(code,route,1366);
-      for(const w of [768,390,320]){await p.setViewportSize({width:w,height:820});await scan(code,route,w)}
+      for(const w of [768,390,320]){await p.setViewportSize({width:w,height:820});await scan(code,route,w);if(route==='chamber/reports'&&w===320){
+         await L('#report-results').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));await p.waitForTimeout(140);await shot('report-small-'+code);
+      }}
       if(route==='exporter/dashboard'){
         await click('.chamber-button');await L('.chamber-help').waitFor();await scan(code,'contact',320);await shot('small-help-'+code);await click('.help-tabs button:nth-child(2)');await scan(code,'guides',320);await p.keyboard.press('Escape');
       }

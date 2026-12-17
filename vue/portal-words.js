@@ -1,6 +1,11 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["Contact","Contact","Kontakt","Contact","Contact","Contacto","Contact"],
+  ["Guides","Gidsen","Juhendid","Guides","Guides","Guias","Guides"],
+  ["Support","Hulp","Tugi","Support","Support","Ajuda","Support"],
+  ["Docs","Docs","Dok.","Docs","Docs","Docs","Docs"],
+  ["Ref.","Ref.","Viide","Ref.","Ref.","Ref.","Ref."],
   ["Portal","Portaal","Portaal","Portal","Portal","Portal","Portal"],
   ["Change portal","Ander portaal kiezen","Vaheta portaali","Change portal","Change portal","Mudar de portal","Change portal"],
   ["Each portal has its own records and settings.","Elk portaal heeft eigen gegevens en instellingen.","Igal portaalil on oma andmed ja seaded.","Each portal has its own records and settings.","Each portal has its own records and settings.","Cada portal tem os seus próprios registos e definições.","Each portal has its own records and settings."],
