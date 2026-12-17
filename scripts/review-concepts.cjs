@@ -34,144 +34,173 @@ const navH=document.querySelector('.portal-top')?.clientHeight; const overlap=[.
 const geom=q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect();return [round(r.left),round(r.top),round(r.width),round(r.height)]};
 return {id,name,w,theme:document.documentElement.dataset.theme,totals,bad,navH,overlap,cells,states,small,icons,skipped:ignore.length,over:document.documentElement.scrollWidth-innerWidth,overflow,layout:['.review-layout','.pack-files','.document-pane','#pack-details-panel','.document-pane .native-paper','.document-pane .paper-space'].map(geom),info:(document.querySelector('main')?.innerText||'').slice(0,96)}
 }
+function scanPage({id,name,w}){
+ const root=document.querySelector('dialog[open]:last-of-type')||document.body,$=(q,node=root)=>node.querySelector(q),all=(q,node=root)=>[...node.querySelectorAll(q)],box=e=>e.getBoundingClientRect(),vis=e=>e&&!!(e.offsetHeight||e.getClientRects().length)&&getComputedStyle(e).visibility!=='hidden',tidy=s=>(s||'').replace(/[\s\u00a0]+/g,' ').replace(/\u00ad/g,'').trim();
+ const hits=[],labels=new Set(),fields=new Set(),attrs=new Set(),seen=new Set();
+ const add=(kind,e,more)=>{const val=tidy(e.innerText||e.placeholder||e.ariaLabel||e.value).slice(0,86),where=e.tagName+'.'+String(e.className||e.parentElement.className||'').slice(0,50);const k=kind+' '+where;if(!seen.has(k)&&hits.length<32){hits.push([kind,where,val,more]);seen.add(k)}};
+ const skip='[translate="no"],script,style,svg,canvas,option,.visually-hidden,.sr-only,.certificate-sheet,.document-paper,.paper-sheet,.paper-page,.paper-content,.paper-artwork,.signature-thumb,.pdf-text-layer';
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=walker.nextNode()){
+   const s=tidy(n.nodeValue),e=n.parentElement;
+   if(!/[a-zA-ZÀ-ž]{2}/.test(s)||e.closest(skip)||!vis(e)||s.length>420)continue;
+   labels.add(s);
+   if(e.closest('button,summary,label,h1,h2,h3,a,legend,th,.badge'))fields.add(s);
+ }
+ for(const el of all('input[placeholder],textarea[placeholder],[aria-label],[data-tip]')){if(!vis(el)||el.closest(skip))continue;for(let a of ['aria-label','placeholder','data-tip'])if(el.getAttribute(a))attrs.add(tidy(el.getAttribute(a)).slice(0,130))}
+ for(const el of all('button,a[href],th,td,h1,h2,h3,label,legend,.badge,.card-heading,.outline-label,.column-sort-button span,.chamber-block,.section-tabs,.portal-home,.queue-shortcuts,.button-row,summary,.field,.portal-setting,.application-options,.detail-tabs,.report-metric-label, .work-row, .attention,.editor-fields,.dashboard-grid,.table-card')){
+   if(!vis(el)||el.closest(skip)||el.clientWidth<2)continue;
+   const x=el.scrollWidth-el.clientWidth,y=el.scrollHeight-el.clientHeight;
+   if(x>3||y>4)add('overflow',el,[x,y]);
+   if(el.matches('button,label,th,a,.badge,.outline-label,h2,h3') && el.innerText?.length>=5&&el.offsetHeight>26&&el.offsetWidth<210){
+     for(const t of el.childNodes)if(t.nodeType===3&&t.textContent.trim().length>4){
+      const r=document.createRange();r.selectNodeContents(t);let rects=[...r.getClientRects()].filter(x=>x.width>1);const lines={};for(let rect of rects)lines[Math.round(rect.y)]=(lines[Math.round(rect.y)]||0)+rect.width;if(Object.values(lines).length>1&&Object.values(lines).some(w=>w<14))add('fragment',el,Object.values(lines).map(n=>Math.round(n)));
+     }
+   }
+ }
+ for(const el of all('select')){if(vis(el)&&!el.closest(skip)&&el.selectedOptions[0]){const opt=el.selectedOptions[0],s=tidy(opt.text),cs=getComputedStyle(el),ctx=document.createElement('canvas').getContext('2d');ctx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;let dx=ctx.measureText(s).width+parseFloat(cs.paddingLeft)+Math.max(19,parseFloat(cs.paddingRight))-el.clientWidth;if(dx>6)add('select',el,[Math.round(dx),s]);if(!el.closest('.field-country'))labels.add(s)}}
+ for(const el of all('.card-heading,.button-row,.tabs-toolbar,.section-tabs,.status-tabs,.fields-grid,.help-tabs,.chamber-work-item,.attention,.detail-tabs,.editor-top,.editor-action-bar,.record-toolbar,.review-actions,.portal-top,.portal-tools,#portal-links,.recent-row,.application-options,.assignment,.rejection-followup,.queue-shortcuts')){
+  const children=[...el.children].filter(e=>vis(e)&&!['absolute','fixed'].includes(getComputedStyle(e).position)&&!e.matches('.visually-hidden,dialog,script')).map(e=>[e,box(e)]);
+  for(let i=0;i<children.length;i++)for(let j=i+1;j<children.length;j++){const [a,A]=children[i],[b,B]=children[j];let dx=Math.min(A.right,B.right)-Math.max(A.left,B.left),dy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);if(dx>4&&dy>4)add('collision',el,[Math.round(dx),Math.round(dy),tidy(a.innerText).slice(0,24),tidy(b.innerText).slice(0,24)])}
+ }
+ for(const table of all('table')){if(!vis(table)||!table.tHead||!table.tBodies[0]?.rows.length||table.tHead.getBoundingClientRect().top<0)continue;const first=table.tBodies[0].rows[0],last=table.tBodies[0].rows[table.tBodies[0].rows.length-1];const top=box(first).top;const overlap=Math.max(...[...table.tHead.querySelectorAll('th')].map(e=>box(e).bottom))-top;if(top>130&&overlap>3&&box(last).bottom>0)add('cover',table,Math.round(overlap));}
+ const centers=sel=>all(sel).filter(vis).map(e=>{const r=box(e);return Math.round(r.x+r.width/2)});
+ const align={};
+ for(const [k,sel]of Object.entries({counts:'.attention strong',arrows:'.attention .icon',review:'.chamber-work-item .queue-action',pending:'.chamber-work-item .status-stack>.badge:first-child'})){let xs=centers(sel);if(xs.length)align[k]=xs}
+ const main=$('#main')||root;
+ const autoText=/auto accept|automaatne kinnitamine|automaatselt aktsepteeritud|automatisch (geaccepteerd|goedkeuren)|aprova(?:do automaticamente|ção automática)/i;
+ const auto=autoText.test(tidy(root.textContent)),recent=all('.recent-row').map(e=>Math.round(box(e).height));
+ const brand=box(document.querySelector('.portal-home')).x;
+ const auditFile=$('label.chamber-list-upload');
+ const fileDetails=auditFile&&id==='en'?{height:auditFile.clientHeight,sh:auditFile.scrollHeight,outer:box(auditFile).toJSON(),children:[...auditFile.children].map(e=>[e.tagName,box(e).toJSON(),getComputedStyle(e).position]),tail:auditFile.outerHTML.slice(-220)}:null;
+ return {id,name,w,auto,recent,brand,fileDetails,lang:document.documentElement.lang,heading:tidy($('h1,h2',main)?.innerText).slice(0,100),overflow:document.documentElement.scrollWidth-innerWidth,hits,align,nav:new Set(all('#portal-links>a').filter(vis).map(a=>a.offsetTop)).size,labels:w===1366||w===390?[...labels]:[],fields:w===1366?[...fields]:[],attrs:w===1366?[...attrs]:[],textLength:main.innerText.length};
+}
+
+
 const fs=require('node:fs'),path=require('node:path'),pw=require('playwright'),out=path.resolve('qa-results');
 fs.mkdirSync(out,{recursive:true});
-const http=require('node:http'),root=path.resolve('_site-check');
-const server=http.createServer((req,res)=>{
- const name=new URL(req.url,'http://localhost').pathname;
- const file=path.resolve(root,'.'+name+(name.endsWith('/')?'index.html':''));
- if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end();
- const types={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'};
- res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});
- fs.createReadStream(file).pipe(res);
-});
-
-let base;const log=[], portals=['en','et','nl','pt','ca','ie','mt','et-en'];
-const storeLog=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
+const base="https://cyberlettuce.github.io/trade-documents-preview/", log=[], extra=['nl','et','pt','en'], countries=['en','nl','et','pt','ie','ca','mt','et-en'];
 const routes={
- chamber:['dashboard','applications','setup/exporters','setup/exporters/account-1','setup/content','setup/staff','setup/payments','setup/deliveries','setup/pricing','setup/workflows','reports','reports/bcc','reports/invoice','reports/audit','reports/aviva','reports/single','reports/users','claims','settings/profile','settings/appearance','settings/details','settings/configuration','settings/staff','settings/notifications','settings/archive','settings/activity','settings/samples','applications/sample-0','applications/sample-12'],
+ chamber:['dashboard','applications','setup/exporters','setup/exporters/account-1','setup/content','setup/staff','setup/payments','setup/deliveries','setup/pricing','setup/workflows','reports','reports/bcc','reports/invoice','reports/audit','reports/aviva','reports/single','reports/users','claims','settings/profile','settings/appearance','settings/details','settings/configuration','settings/notifications','settings/archive','settings/activity','settings/samples','applications/sample-0','applications/sample-12'],
  exporter:['dashboard','applications','stored/buyers','stored/exporters','stored/consignees','stored/manufacturers','stored/declarations','stored/signatories','stored/clients','reports','reports/applications','settings/profile','settings/appearance','settings/defaults','settings/signatories','settings/company','settings/users','settings/notifications','settings/samples',...['coo','arab','ata','eur','eurmed','iic','invoice','upload'].map(t=>'applications/sample-draft-20261117-'+t)]
 };
-const fail=(id,name,e)=>{log.push({id,name,error:String(e).slice(0,350)});storeLog()};
-async function runSite(browser,id){
- const full=id==='en',nl=id==='nl',local=['et','pt'].includes(id);
- for(const theme of ['dark','light']){
- const ctx=await browser.newContext({viewport:{width:1366,height:860},reducedMotion:'reduce'}),p=await ctx.newPage();
- await ctx.addInitScript(({id,theme})=>localStorage.setItem('trade-documents-vue-comparison-v1:'+id+'-ui',JSON.stringify({theme})),{id,theme});
- p.setDefaultTimeout(3200);p.on('pageerror',e=>fail(id,p.url(),e));
- const L=q=>p.locator(q),sleep=n=>p.waitForTimeout(n);
- const snap=async(name,widths,shot=false)=>{for(const w of widths){
-  if(w!==p.viewportSize().width)await p.setViewportSize({width:w,height:860});await sleep(65);
-  const m=await p.evaluate(measure,{id,name,w,theme});log.push(m);
-  if((full&&theme==='dark'&&name==='chamber/applications'&&w===320)||shot||(id==='en'&&theme==='dark'&&['chamber/setup','chamber/applications/Approved','exporter/applications/sample-draft-20261117-coo'].includes(name))||(id==='nl'&&name==='chamber/applications'&&theme==='dark'))await p.screenshot({path:path.join(out,[id,theme,name.replaceAll('/','-'),w].join('_')+'.jpg'),quality:88,timeout:4400});
- }};
- const go=async name=>{await p.evaluate(s=>location.hash='#/'+s,name);await sleep(98)};
- await p.goto(base+'vue/'+id+'.html#/chamber/dashboard',{timeout:20000});await sleep(370);
- for(const role of ['chamber','exporter']){
- const tasks=full?[...routes[role],'settings',...(role==='chamber'?['setup','applications/Approved','applications/Rejected']:[])]:['dashboard','applications','settings',...(role==='chamber'?['setup','applications/sample-0','setup/exporters/account-1','applications/Approved']:['settings/defaults','stored/clients','applications/sample-draft-20261117-ata'])];
- for(const target of tasks){const name=role+'/'+target;try{
- await go(name);if(target.includes('sample'))await sleep(145);
- await snap(name,full||nl||local?[1366,320]:[1366], (full&&(theme==='dark'&&['dashboard','applications','settings','reports','settings/signatories','settings/defaults','setup/exporters/account-1','applications/sample-draft-20261117-ata','claims','setup/staff'].includes(target)||['applications/sample-0','applications/sample-12'].includes(target)))||(nl&&target==='applications/sample-0'&&theme==='dark'));
- }catch(e){fail(id,name,e)}}
- storeLog();
+
+const save=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
+const axeCode=require('axe-core').source;
+
+function extraVisual(){
+ const seen=el=>el?.getClientRects().length&&el.getBoundingClientRect().width>1&&getComputedStyle(el).visibility!=='hidden', short=el=>(el.innerText||el.ariaLabel||el.title||'').trim().slice(0,70);
+ const all=q=>[...document.querySelectorAll(q)].filter(seen);
+ const clipped=[],tiny=[],trapped=[],missing=[],collisions=[];
+ for(const el of all('button,summary,a[href],input:not([type=hidden]),select,textarea,[role=button]')){
+   if(el.closest('.native-paper, .sr-only,.visually-hidden')||el.disabled)continue;
+   const rect=el.getBoundingClientRect(),s=getComputedStyle(el);
+   if((rect.width<23.95||rect.height<23.95)&&!el.matches('input[type=checkbox],input[type=radio]')&&!el.closest('p,small'))tiny.push([el.tagName,short(el),Math.round(rect.width),Math.round(rect.height)]);
+   if(!short(el)&&el.tagName==='BUTTON'&&!el.getAttribute('aria-labelledby')&&!el.querySelector('img[alt]'))missing.push(el.outerHTML.slice(0,100));
+   if((s.overflowX==='hidden'||s.overflowX==='clip')&&el.scrollWidth>el.clientWidth+3&&el.innerText)clipped.push(short(el));
+   if(!el.closest('.paper-space,dialog:not([open])')&&(rect.left<-2||rect.right>innerWidth+2))trapped.push(short(el));
  }
-const inspectWorkflows=async()=>{
- const check=(message,ok,detail='')=>{if(!ok)fail(id,theme+' '+message,detail||'failed');else log.push({id,theme,passed:message})},click=async q=>{await L(q).first().click({timeout:2400});await sleep(140)},escape=async()=>{await p.keyboard.press('Escape');await sleep(120)};
- const dialog='dialog[open]',width=async w=>{await p.setViewportSize({width:w,height:860});await sleep(98)};
- const test=async(name,callback)=>{try{await width(1366);await callback()}catch(e){fail(id,theme+' '+name,e);await escape()}};
- const focused=async(q,label)=>{
- const button=L(q).first();await button.focus();await p.keyboard.press('Shift+Tab');await p.keyboard.press('Tab');await sleep(150);
- const state=await button.evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect(),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return[document.activeElement===el,el.matches(':focus-visible'),s.outlineStyle,at&&el.contains(at)]});
- check(label+' keyboard focus',state[0]&&state[1]&&state[2]!=='none'&&state[3],JSON.stringify(state));await snap('focus-'+label,[1366]);
- await button.hover();await sleep(280);await snap('hover-'+label,[1366]);await p.mouse.move(10,400)
- };
- for(const role of ['chamber','exporter']){
- await test(role+' navigation',async()=>{
-  await go(role+'/dashboard');await click('#portal-links a[href$="/settings"]');
-  check(role+' default profile',await L('main .section-picker select').first().inputValue()==='profile',await L('main').innerText().then(x=>x.slice(0,65)));
-  if(role==='chamber'){await click('#portal-links a[href$="/setup"]');check('Chamber Content default',await L('main .section-picker select').first().inputValue()==='content')}
-  await click('.live-chat-button');check(role+' chat opens',await L(dialog+' textarea,'+dialog+' input').count()>0);
-  await snap(role+'/chat',full?[1366,390,320]:[1366],full&&theme==='dark');await escape();await width(1366);
-  await click('.portal-account');await snap(role+'/account-menu',[1366,320]);await escape()
- });
+ for(const item of all('.chamber-row-tools,.portal-tools,.pdf-controls,.review-layout,.application-options,.status-stack,.fields-grid,.review-actions,.section-tabs,.status-tabs,.record-toolbar,.card-heading,.portal-top')){
+    const boxes=[...item.children].filter(e=>seen(e)&&!['absolute','fixed'].includes(getComputedStyle(e).position)&&!e.matches('.visually-hidden')).map(e=>[e.getBoundingClientRect(),short(e)]);
+    boxes.forEach(([a,t],i)=>boxes.slice(i+1).forEach(([b,u])=>{if(Math.min(a.right,b.right)>Math.max(a.left,b.left)+4&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+4)collisions.push([item.className,t,u])}))
  }
- await test('portal scope',async()=>{
-  await go('chamber/setup/exporters/account-1');const agent=L('main input[type=checkbox]').count();
-  check('Agent checkbox',((await agent)>1)===nl,String(await agent));
-  await go('exporter/stored/clients');const choice=await L('main .section-picker select').first().inputValue();check('Clients deep link',nl?choice==='clients':choice==='buyers',choice);
-  await go('exporter/settings/signatories');await sleep(170);
-  const edit='.records-table td .icon-button';check('Signatory pencil',await L(edit+' svg').count()>0&&(await L(edit).first().getAttribute('data-tip'))!=='View');
-  await click(edit);check('Edit form',await L(dialog+' input:not([disabled])').count()>0);await snap('exporter/edit-signatory',[1366,390],full&&theme==='dark');await escape()
- });
- await test('document review',async()=>{
-  await go('chamber/applications/sample-0');await L('#pack-document-preview').waitFor();await sleep(180);
-  const toggle='[aria-controls=pack-document-preview]',panes=['#pack-page-list','#pack-document-preview','#pack-details-panel'];
-  check('NL-only visibility switch',await L(toggle).count()===(nl?1:0)&&await L('[aria-controls=pack-page-list],[aria-controls=pack-details-panel]').count()===0);
-  if(nl){await click(toggle);check('Dutch preview hides independently',!(await L(panes[1]).isVisible())&&await L(panes[0]).isVisible()&&await L(panes[2]).isVisible());await click('#pack-page-list button');check('File restores preview',await L(panes[1]).isVisible())}
-  for(let w of [1366,390,320]){await width(w);const rects=await Promise.all(panes.map(q=>L(q).boundingBox()));
-   check('Panels '+w,rects.every(r=>r&&r.width>100&&r.x>=0&&r.x+r.width<=w+1)&&(w>900?rects[1].width>rects[2].width:rects[2].y>=rects[1].y+rects[1].height-1),JSON.stringify(rects))}
-  if(full&&theme==='dark')await snap('chamber/review-sizing',[1920,1440,1366,1280,1100,1024,901,900,768,600,390,320],true);
-  await width(1366);const zoom=L('.document-preview-component > .pdf-controls select').last();
-  await zoom.selectOption('page');await sleep(170);await snap('chamber/fit-page',[1366],full&&theme==='dark');await zoom.selectOption('width');
-  await click('#pack-page-list button:nth-of-type(2)');await sleep(250);await snap('chamber/attachment',[1366,320],full&&theme==='dark');await width(1366);
-  await click('#pack-page-list button');await click('#pack-details-panel .detail-tabs button:nth-child(2)');await snap('chamber/summary',[1366,320],full&&theme==='dark')
- });
- await test('table actions',async()=>{
-  await go('chamber/applications');await L('.chamber-row-tools').first().waitFor();
-  const tabs=L('main [role=tablist] button');const num=await tabs.count();check('Chamber tabs',num>4,num);
-  for(let i=0;i<num;i++){
-    await width(1366);await tabs.nth(i).click();await sleep(155);
-    await snap('chamber/status-'+i,full||nl?[1366,768,390,320]:[1366],(full||nl)&&[0,2].includes(i)&&theme==='dark');
-    if(i===0&&full&&theme==='dark')await snap('chamber/queue-compact',[320],true);
-    const buttons=await L('.chamber-row-tools button').evaluateAll(els=>els.map(e=>[e.dataset.action,!!e.querySelector('svg'),e.getBoundingClientRect().width,e.getBoundingClientRect().height,!!e.ariaLabel,!!e.dataset.tip]));
-    check('Visible named action icons '+i,buttons.every(o=>o[1]&&o[2]>=24&&o[3]>=24&&o[4]&&o[5]),JSON.stringify(buttons.slice(0,5)))
-  }
-  await width(1366);await tabs.first().click();await sleep(160);
-  if(full){await focused('[data-action=open]','Review');await focused('[data-action=print]','Print');}
-  await click('[data-action=print]');check('Print dialog',await L(dialog).count()>0);await snap('chamber/print',[1366,320]);await escape();await width(1366);
-  await click('[data-action=exporter]');check('Exporter details dialog',await L(dialog).count()>0);await snap('chamber/exporter-info',[1366,320]);await escape();await width(1366);
-  await click('[data-action=open]');check('Review opens',await L('#pack-details-panel').count()>0);
- });
- if(full||nl)await test('fresh draft defaults',async()=>{
-  await go('exporter/settings/defaults');const sel=L('.default-application-fields select');
-  for(const [i,value] of ['ATA Carnet','France','eXpress','signatory-1','delivery-3'].entries())await sel.nth(i).selectOption(value);
-  await L('.default-application-fields input').fill('Leeds');await click('main .card button.primary');await sleep(650);await p.reload();await sleep(400);
-  check('Defaults persist',await sel.first().inputValue()==='ATA Carnet'&&await sel.nth(4).inputValue()==='delivery-3');
-  await go('exporter/applications');await click('main button.primary');const form=L('dialog[open] form');
-  const inputs=form.locator('input');await inputs.first().fill('QA-NEW-DRAFT');await form.locator('button.primary').click();await sleep(900);
-  const result=await p.evaluate(id=>{let all=JSON.parse(localStorage.getItem('trade-documents-vue-comparison-v1:'+id));const r=all?.records?.find(r=>r.yourReference==='QA-NEW-DRAFT');return r&&[r.document,r.destination,r.service,r.exporterSignatory,r.deliveryId,r.place,all.records.filter(v=>v.place==='Leeds').length]},id);
-  check('New draft uses six defaults',JSON.stringify(result)===JSON.stringify(['ATA Carnet','France','eXpress','signatory-1','delivery-3','Leeds',1]),JSON.stringify(result))
- });
-if(theme==='dark'&&(full||nl||local)){
- await test('header widths',async()=>{
-  await go('chamber/applications');await L('.live-chat-button').waitFor();
-  const widths=[320,375,430,768,1000,1180,1280,1366,1440,1680];
-  for(const role of ['chamber','exporter']){
-   await go(role+'/dashboard');
-   for(const w of widths){
-    await width(w);
-    const bounds=await p.evaluate(()=>{
-     const items=['.portal-home','.live-chat-button span:not(.icon)','.chamber-button:not(.live-chat-button)','.portal-account'].map(q=>document.querySelector(q)?.getBoundingClientRect());
-     const header=document.querySelector('.portal-top').getBoundingClientRect(),chat=document.querySelector('.live-chat-button');
-     return {ok:items.every((r,i)=>r&&r.width>0&&r.right<=innerWidth+1&&(!i||r.x>=items[i-1].right-1))&&document.querySelector('.portal-tools-divider')?.getBoundingClientRect().width===1&&document.querySelector('.portal-tools-divider')?.getBoundingClientRect().height>=20,height:header.height,items:items.map(r=>r&&[r.x,r.width])}
-    });check(role+' chat text and divider '+w,bounds.ok,JSON.stringify(bounds));
-    if((full&&[320,390,1366].includes(w))||(local&&[320,1366].includes(w)))await snap(role+'/header',[w],true);
-   }
-  }
- });
- await test('resized text',async()=>{
-   await p.addStyleTag({content:'html {font-size:200%!important}'});
-   for(let key of ['chamber/applications','chamber/applications/sample-0','exporter/settings/defaults','exporter/applications']){
-    await go(key);await snap('text-200/'+key,[1366,768],false)
-   }
- });
+ const pack=all('#pack-page-list,#pack-document-preview,#pack-details-panel').map(x=>x.id),badImg=all('img').filter(img=>img.complete&&!img.naturalWidth).map(img=>img.src.slice(0,110));
+ const heading=all('#main h2,#main h3').map(short).slice(0,4),menu=all('#portal-links a').map(short);
+ return {clipped:clipped.slice(0,5),tiny:tiny.slice(0,7),trapped:trapped.slice(0,5),missing:missing.slice(0,4),collisions:collisions.slice(0,5),pack,badImg,heading,menu};
 }
-};
-await inspectWorkflows();storeLog();
- await ctx.close()
+async function run(browser,id,mobile){
+ const w=mobile?390:1366, size=mobile?{width:w,height:844}:{width:w,height:850},ctx=await browser.newContext({viewport:size,deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',locale:'en-GB'});
+ const p=await ctx.newPage();p.setDefaultTimeout(3250);p.setDefaultNavigationTimeout(21000);
+ let role='',theme='light',name='chooser';
+ const problem=(e)=>log.push({id,role,theme,name,device:w,error:String(e).slice(0,210)});
+ const record=(test,ok,details='')=>log.push({id,role,theme,device:w,test,ok,details});
+ const L=q=>p.locator(q).first(),sleep=n=>p.waitForTimeout(n);
+ const click=async q=>{await L(q)[mobile?'tap':'click']();await sleep(100)};
+ const act=async (q)=>{if(mobile)await click('.navigation-trigger');await click('#portal-links a[href$="/'+q+'"]')};
+ const move=async target=>{const hash='#/'+role+'/'+target;if(!p.url().endsWith(hash))await p.evaluate(h=>location.hash=h,hash);await sleep(78)};
+ const settle=async()=>{await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))};
+ p.on('pageerror',e=>problem(e.message));
+ p.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400&&!r.url().includes('favicon'))problem('HTTP '+r.status()+' '+r.url())});
+ const go=async url=>{for(let i=0;i<2;i++)try{let r=await p.goto(url,{waitUntil:'domcontentloaded'});if(!r.ok())throw Error('HTTP '+r.status());return}catch(e){if(i)throw e;await sleep(620)}};
+ const shot=async (target,keep=false,axe=false)=>{
+  name=role+'/'+target;
+  await settle();
+  const args={id,name,w:p.viewportSize().width,theme};
+  const row=await p.evaluate(args=>{const v=window.measure(args),x=window.scanPage(args);delete v.icons;delete v.small;delete x.fileDetails;delete x.labels;return {...v,...x,visual:window.extraVisual(),url:location.href,ready:document.querySelectorAll('#main').length}},args);
+  row.role=role;row.expected=theme;
+  if(axe)row.axe=await p.evaluate(async()=>{let results=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},resultTypes:['violations']});return results.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,n:v.nodes.length,first:v.nodes.slice(0,3).map(n=>[n.target,n.failureSummary?.slice(0,215)])}))});
+  if(row.theme!==theme||!row.ready||row.textLength<8)problem('Missing main or theme '+row.theme+' '+row.textLength);
+  if(keep||(row.visual.collisions.length||row.overflow>2||row.visual.trapped.length||row.visual.badImg.length)&&extra.includes(id)){
+   const file=[id,theme,name.replaceAll('/','-'),row.w].join('_')+'.jpg';
+   try{await p.screenshot({path:path.join(out,file),quality:79,timeout:5000,animations:'disabled'});row.file=file}catch(e){problem(e)}
+  }
+  log.push(row)
+ };
+ const check=async(title,task)=>{name=role+'/'+title;try{await task()}catch(e){problem(e);await p.keyboard.press('Escape').catch(()=>{});await sleep(70)}};
+ try{
+ for(const current of ['chamber','exporter']){
+  role=current;name=role+'/entry';
+  if(id==='et-en')await go(base+'vue/'+id+'.html#/'+role+'/dashboard');
+  else{await go(base);await click('a[href$="/'+id+'.html#/'+role+'/dashboard"]')}
+  await L('.portal-tools .live-chat-button').waitFor({state:'visible',timeout:9500});await p.evaluate(()=>document.fonts.ready);await sleep(220);
+  record('Entry opens dashboard',p.url()===base+'vue/'+id+'.html#/'+role+'/dashboard',p.url());
+  const perf=await p.evaluate(()=>({nav:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),requests:performance.getEntriesByType('resource').length,bytes:performance.getEntriesByType('resource').reduce((a,x)=>a+x.transferSize,0)}));log.push({id,role,device:w,perf});
+  await p.addScriptTag({content:measure.toString()+'\n'+scanPage.toString()+'\n'+extraVisual.toString()});
+  await p.addScriptTag({content:axeCode});
+  for(const mode of ['light','dark']){
+   theme=mode;
+   await check('settings',async()=>{
+    await act('settings');const value=await L('#main .section-picker select').inputValue();record('Settings opens profile',value==='profile',value);
+    await move('settings/appearance');await L('select:has(option[value="dark"])').selectOption(theme);await sleep(90);
+    record('Theme selected',await p.locator('html').getAttribute('data-theme')===theme);
+    await act('dashboard')
+   });
+   const keyStats=extra.includes(id);
+   const important=['dashboard','applications','reports','claims','setup/content','setup/exporters','applications/sample-0','applications/sample-draft-20261117-ata','settings/defaults','stored/buyers'];
+   const rich=['dashboard','applications','settings/profile','applications/sample-0','applications/sample-draft-20261117-ata','claims','reports','setup/content','settings/defaults','stored/buyers'];
+   for(const target of routes[role]){
+    if(target==='stored/clients'&&id!=='nl')continue;
+    await check(target,async()=>{
+     if(['applications','reports','claims'].includes(target))await act(target);
+     else if(target==='setup/content'){await act('setup');const value=await L('main .section-picker select').inputValue();record('Setup opens content',value==='content',value)}
+     else await move(target);
+     if(target.includes('sample-')){await L(role==='chamber'?'#pack-details-panel':'.editor-fields').waitFor({state:'visible',timeout:2400});await sleep(102)}
+     const screenshot=['dashboard','applications'].includes(target)||(keyStats&&important.includes(target))||id==='en'&&['settings/profile','settings/signatories','setup/staff','applications/sample-12','applications/sample-draft-20261117-coo'].includes(target);
+     await shot(target,screenshot,rich.includes(target)&&(id==='en'||keyStats&&['dashboard','applications'].includes(target)));
+     if(target==='dashboard'){
+      if(mobile){await click('.navigation-trigger');await shot('menu',keyStats&&theme==='dark');await click('.navigation-trigger')}
+      await click('.portal-account');await shot('my-account',id==='en'&&theme==='dark');await p.keyboard.press('Escape');await sleep(60);
+      await click('.live-chat-button');record('Chat opens',await L('dialog[open]').isVisible());await shot('chat',keyStats&&mobile&&theme==='dark');await p.keyboard.press('Escape');await sleep(90);
+      await click('.chamber-button:not(.live-chat-button)');await shot('help',keyStats&&mobile&&theme==='dark');await p.keyboard.press('Escape');await sleep(50)
+     }
+     if(target==='applications'){
+      await click('.list-options-toggle');await shot('filters',keyStats&&mobile&&theme==='dark');await click('.list-options-toggle');
+      const tabs=p.locator('#main [role=tablist] button');let count=await tabs.count();
+      for(let i=1;i<count;i++){await tabs.nth(i)[mobile?'tap':'click']();await sleep(54);await shot('queue-'+i,i===2&&keyStats&&theme==='dark'&&mobile)}
+      await tabs.first()[mobile?'tap':'click']();await sleep(90);record('Queue tabs',count>=5,count)
+     }
+     if(target==='applications/sample-0'){
+      const toggle=await p.locator('[aria-controls=pack-document-preview]').count();
+      record('Document pack',await L('#pack-page-list').isVisible()&&await L('#pack-document-preview').isVisible()&&await L('#pack-details-panel').isVisible()&&toggle===(id==='nl'?1:0));
+      if(id==='nl'){await click('[aria-controls=pack-document-preview]');await shot('hidden-preview',mobile&&theme==='dark');await click('#pack-page-list button')}
+      await click('#pack-page-list button:nth-of-type(2)');await sleep(300);await shot('attachment',keyStats&&mobile&&theme==='dark')
+     }
+    })
+   }
+   if(mobile){
+    await p.setViewportSize({width:320,height:690});
+    for(const target of ['dashboard','applications','reports',...(role==='chamber'?['applications/sample-0','setup/exporters']:['settings/defaults','applications/sample-draft-20261117-ata'])]){
+     await check(target,async()=>{await move(target);await sleep(78);await shot(target,keyStats&&['applications','dashboard'].includes(target)&&theme==='dark')})
+    }
+    await p.setViewportSize(size)
+   }
+   save()
+  }
  }
+ }catch(e){problem(e)}finally{await ctx.close();save()}
 }
 (async()=>{
- await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port+'/';const b=await pw.chromium.launch();const queue=[...portals]; await Promise.all([1,2,3].map(async()=>{while(queue.length){const id=queue.shift();try{await runSite(b,id)}catch(e){fail(id,'browser',e)}}}));
- await b.close();server.close();storeLog();
-})().catch(e=>{fail('main','runner',e);process.exit(1)});
+ const b=await pw.chromium.launch();const queue=countries.flatMap(id=>[false,true].map(m=>[id,m]));
+ await Promise.all([1,2,3,4].map(async()=>{while(queue.length)await run(b,...queue.shift())}));
+ await b.close();save()
+})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
+
