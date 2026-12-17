@@ -1,3 +1,4 @@
+import {usesAutomaticNumbers} from './model.js?v=2026-12-17-numbering';
 import {ExporterDetailsDialog} from './exporter-review-details.js?v=2026-12-15-portal3';
 import {SECURITY_FILES_TITLE,securityFiles} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
 import {UK_CERTIFICATE,UK_EVIDENCE_OPTIONS} from './uk-certificate-fields.js?v=2026-12-09-uk-certificate';
@@ -9,7 +10,7 @@ import {copiedDraft} from './applications.js?v=2026-12-15-portal3';
 import {eligiblePrintActions,changePrintAccess,printActions} from './approved-actions.js?v=2026-11-20-certificate-review-r1';
 import {h,ref,computed,watch,nextTick,onMounted,onUnmounted} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {ws,useApp,audit,formatDate,money,download} from './workspace.js?v=2026-11-24-dashboard-image-r1';
-import {DocumentPreview} from './documents.js?v=2026-12-15-portal3';
+import {DocumentPreview} from './documents.js?v=2026-12-17-numbering';
 import {SupportingFiles} from './form-controls.js?v=2026-12-15-portal3';
 import {StampEditor} from './stamping.js?v=2026-11-24-dashboard-image-r1';
 import {quoteDocuments} from './form-model.js?v=2026-12-09-uk-certificate';
@@ -60,7 +61,26 @@ const ChamberCertificateApplication={
    const account=ws.accounts.find(account=>!record.sampleExporterId&&/^sample-\d+$/.test(record.id)&&account.name===record.exporter)
     ||ws.accounts.find(account=>account.id===(record.sampleExporterId||record.accountId));
    const applicant=certificateApplicant(record,ws.saved.signatories,account);
-   const details=renderCertificateDetails((tag,attrs,...children)=>h(tag,attrs,children),{
+   // The shared UK certificate view supplies a read-only number. Only manual
+   // portals need an input in place of that value during Chamber processing.
+   function detailNode(tag,attrs,...children){
+    if(tag!=='span'||attrs.id!=='review-certificate'||!props.writable||usesAutomaticNumbers()){
+     return h(tag,attrs,children);
+    }
+    const error=app.errors.value.certificate;
+    return h('div',{class:'certificate-review-input'},[
+     h('input',{id:attrs.id,type:'text',value:record.certificate,autocomplete:'off',spellcheck:false,
+      'aria-label':'Certificate number','aria-required':!!ws.settings.mandatoryCertificate,
+      'aria-invalid':error?'true':undefined,'aria-describedby':error?'certificate-error':undefined,
+      onInput:event=>{
+       record.certificate=event.target.value;
+       if(record.certificate.trim())delete app.errors.value.certificate;
+      },onBlur:()=>{record.certificate=(record.certificate||'').trim()}
+     }),
+     error?h('small',{id:'certificate-error',class:'field-error',role:'alert'},error):null
+    ]);
+   }
+   const details=renderCertificateDetails(detailNode,{
     record,applicant,expiry:account?.renewal,formatDate,writable:props.writable,
     update:changes=>Object.assign(record,changes),
     onNumberBlur:doc=>{checked.value[doc]=true},
@@ -89,8 +109,10 @@ export const ReviewPage={props:['record'],components:{DocumentPreview,Supporting
  watch(reviewable,writable=>{
   const record=f.value;
   if(!writable||!certificateReview.value||record.status!=='Pending')return;
-  const numbered=ensureCertificateNumber(record,app.records.value,ws.officer);
-  if(numbered!==record)Object.assign(record,numbered);
+  if(usesAutomaticNumbers()){
+    const numbered=ensureCertificateNumber(record,app.records.value,ws.officer);
+    if(numbered!==record)Object.assign(record,numbered);
+  }
   Object.assign(record,certificateDateDefaults(record));
  },{immediate:true});
  // Opening a record may initialise dates and its certificate number. They

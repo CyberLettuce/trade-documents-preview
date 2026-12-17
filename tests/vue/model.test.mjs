@@ -1,10 +1,45 @@
 import test from'node:test';import assert from'node:assert/strict';
-import{makeSamples,number10,submitRecord,decisionErrors,OFFICERS,DOCS}from'../../vue/model.js';
+import{makeSamples,clearLegacySampleNumber,number10,submitRecord,decisionErrors,OFFICERS,DOCS}from'../../vue/model.js';
 import {certificateForPrint,certificateNumberError,certificateNumberErrors,ensureCertificateNumber} from '../../assets/certificate-numbering2.js';
 import {certificateDateDefaults} from '../../assets/chamber-certificate-review.js';
 test('sample queue covers multiple users, ownership and automatic acceptance',()=>{const rows=makeSamples();assert.equal(new Set(rows.map(r=>r.id)).size,24);for(const state of ['Pending','In Progress','Draft','Approved','Rejected','Auto Accepted'])assert(rows.some(r=>r.status===state));assert(rows.some(r=>r.status==='In Progress'&&r.owner==='Taylor Smith'));for(const user of OFFICERS)assert(rows.some(r=>r.owner===user&&r.status==='Approved'));});
 test('certificate numbers contain both lowercase letters and digits, without punctuation',()=>{for(let i=0;i<1000;i++)assert.match(number10(),/^(?=[a-z0-9]{10}$)(?=.*[a-z])(?=.*[0-9])/);});
-test('submission preserves the entered reference and assigns correct document identifiers',()=>{const existing=makeSamples();for(const[document,code]of Object.entries(DOCS)){const source={...existing.find(r=>r.status==='Draft'),yourReference:'CUSTOM-123',document,certificate:'',service:'eXpress'},submitted=submitRecord(source,existing);assert.match(submitted.reference,new RegExp('^DEM0053204/\\d{9}X/'+code+'$'));assert.equal(submitted.yourReference,'CUSTOM-123');assert.equal(submitted.status,'Pending');assert.match(submitted.certificate,document==='EUR1'?/^[a-z]\d{7,8}$/:document==='Arab Certificate of Origin'?/^[a-z]{1,2}\d{6,9}$/:/^(?=[a-z0-9]{10}$)(?=.*[a-z])(?=.*[0-9])/);assert.equal(source.status,'Draft');}});
+test('every portal generates the exporter reference, nine digits, eXpress marker and document code',()=>{
+ const codes={'UK Certificate of Origin':'E','Arab Certificate of Origin':'A',EUR1:'U','EUR-MED':'M','ATA Carnet':'N','Import certificate':'G','Commercial invoice':'I','Uploaded document':'E'};
+ assert.deepEqual(DOCS,codes);
+ const existing=makeSamples();
+ for(const country of ['en','ca','ie','mt','et','nl','pt']){
+  for(const [document,code] of Object.entries(codes)){
+   for(const service of ['Standard','eXpress']){
+    const source={status:'Draft',exporterAccount:'DEM0053206',yourReference:'CUSTOM-123',document,certificate:'',service};
+    const submitted=submitRecord(source,existing,country);
+    assert.match(submitted.reference,new RegExp('^DEM0053206/[0-9]{9}'+(service==='eXpress'?'X':'')+'/'+code+'$'));
+    assert.equal(submitted.yourReference,'CUSTOM-123');
+    assert.equal(submitted.status,'Pending');
+    assert(!existing.some(row=>row.reference===submitted.reference));
+    existing.push(submitted);
+    if(country==='nl')assert.match(submitted.certificate,document==='EUR1'?/^[a-z]\d{7,8}$/:document==='Arab Certificate of Origin'?/^[a-z]{1,2}\d{6,9}$/:/^(?=[a-z0-9]{10}$)(?=.*[a-z])(?=.*[0-9])/);
+    else assert.equal(submitted.certificate,'');
+    assert.equal(source.status,'Draft');
+   }
+  }
+ }
+});
+test('only the Netherlands assigns numbers to combined certificates',()=>{
+ const record={document:'UK Certificate of Origin',documents:['UK Certificate of Origin','EUR1']};
+ const uk=submitRecord(record,[]);
+ assert.equal(uk.certificate,'');
+ assert.equal(uk.certificateNumbers,undefined);
+ assert.equal(submitRecord({...record,certificate:'MANUAL-123'},[],'ie').certificate,'MANUAL-123');
+ const nl=submitRecord(record,[],'nl');
+ assert.match(nl.certificate,/^[a-z0-9]{10}$/);
+ assert.match(nl.certificateNumbers.eur,/^[a-z][0-9]{8}$/);
+});
+test('open sample numbers may be cleared without changing manual or issued numbers',()=>{
+ const seed={...makeSamples()[0],certificate:'a'+(750210).toString(36)+'m'+(21890).toString(36)};
+ assert.equal(clearLegacySampleNumber(seed).certificate,'');
+ for(const r of [{...seed,certificate:'manual'},{...seed,id:'custom-id'},{...seed,status:'Approved'}])assert.equal(clearLegacySampleNumber(r),r);
+});
 test('approval requires a number, an active signatory without a review checklist',()=>{assert.deepEqual(Object.keys(decisionErrors({certificate:' ',signatory:'Former reviewer',checks:[true,false,true]})),['certificate','signatory']);assert.deepEqual(decisionErrors({certificate:'ab1234cd56',signatory:'Alex Morgan',checks:[false,false,false]}),{});});
 test('EUR1 and Arab C of O enforce their own certificate number formats',()=>{
   for(const valid of ['A1234567','b00000000'])assert.equal(certificateNumberError('eur',valid),'');

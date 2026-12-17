@@ -1,4 +1,9 @@
-import {dashboardImageSize} from '../assets/dashboard-image.js?v=2026-11-24-dashboard-image-size-r1';
+import {dashboardImageSize,dashboardImageIsValid} from '../assets/dashboard-image.js?v=2026-11-24-dashboard-image-size-r1';
+
+// Images are featured in the Chamber's chosen order, including older posts.
+export function dashboardImages(blocks) {
+  return blocks.filter(block=>block.type==='image' && dashboardImageIsValid(block.image));
+}
 
 export const FeaturedDashboardImage = {
   props:{block:Object},

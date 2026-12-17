@@ -141,6 +141,29 @@ html[data-layout=horizontal] {
 }
 @media print { .portal-top {display:none!important} }
 
+/* Keep each claim letter beside its date, including at phone widths. */
+#app .claim-stages h3 {margin:0 0 4px}
+#app .claim-stages p {margin:0 0 10px;color:var(--muted)}
+#app .claim-stages .claim-letter {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(9.25rem,11rem);
+  align-items:center;gap:10px;padding-block:4px;
+}
+#app .claim-stages .claim-letter label {
+  margin:0;padding:0;min-width:0;gap:8px;line-height:1.35;
+}
+#app .claim-stages .claim-letter .checkbox-row {
+  display:flex;align-items:center;min-height:34px;font-size:.875rem;overflow-wrap:anywhere;
+}
+#app .claim-stages input[type=date] {
+  margin:0;min-width:0;width:100%;min-height:34px;height:34px;
+  padding:3px 7px;font-size:.875rem;line-height:1.3;
+}
+@media (max-width:530px) {
+  #app .claim-stages .claim-letter {grid-template-columns:minmax(0,1fr) minmax(0,9rem);gap:6px}
+  #app .claim-stages .claim-letter .checkbox-row {font-size:.8125rem;gap:6px;min-height:38px}
+  #app .claim-stages input[type=date] {font-size:.8125rem;height:38px;padding-inline:4px}
+}
+
 @media screen {
   html[data-layout=horizontal] body #main .application-options .list-options-search .search-field {display:block;width:100%;min-width:0}
   html[data-layout=horizontal] body #main .application-options .search-input {
@@ -182,7 +205,7 @@ html[data-layout=horizontal] {
   html[lang="nl"] #portal-links {gap:6px}
   html[lang="nl"] #portal-links a {padding-inline:3px}
 }
-@media screen and (min-width:1161px) and (max-width:1230px) {
+@media screen and (min-width:1161px) and (max-width:1330px) {
   html[lang="nl"] .portal-top {column-gap:10px;padding-inline-end:14px}
   html[lang="nl"] #portal-links {gap:4px}
 }
