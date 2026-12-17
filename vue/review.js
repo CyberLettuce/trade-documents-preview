@@ -116,7 +116,7 @@ export const ReviewPage={props:['record'],components:{DocumentPreview,Supporting
  <h1 class="pack-summary-heading">Application document pack</h1>
  <button type="button" class="text-button pack-summary-back" @click="app.go('applications')"><Icon name="back"/>Back to Applications</button>
  <p class="pack-summary-identity"><strong translate="no">{{f.reference}}</strong><span translate="no">{{f.exporter}}</span></p>
- <div class="pack-summary-status"><span class="badge" :class="app.badge(f)"><StatusIcon :status="app.label(f)"/>{{app.label(f)}}</span></div>
+ <div class="pack-summary-status"><StatusLabel :status="app.label(f)"/></div>
  <div class="pack-summary-tools">
   <div class="review-layout-actions" role="group" aria-label="Review layout">
    <button v-if="app.chamber.value&&f.status==='Pending'" type="button" aria-haspopup="dialog" @click="exporterDetailsOpen=true">View exporter details</button>

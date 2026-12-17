@@ -5,12 +5,12 @@ import {ref,computed,watch,defineAsyncComponent} from './assets/vue.esm-browser.
 import {ws,useApp,activeAccount,admin,safeLink,formatDate,audit} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {STORED_TYPES,SETUP_TYPES,documentTypes} from './workspace-model.js?v=2026-11-20-acceptance-r1';
 const RecordManager=defineAsyncComponent(()=>import('./records.js?v=2026-12-15-portal3').then(module=>module.RecordManager));
-const ReportsPage=defineAsyncComponent(()=>import('./reports.js?v=2026-12-15-portal3').then(module=>module.ReportsPage));
+const ReportsPage=defineAsyncComponent(()=>import('./reports.js?v=2026-12-17-outline').then(module=>module.ReportsPage));
 const SettingsPage=defineAsyncComponent(()=>import('./settings.js?v=2026-12-15-portal3').then(module=>module.SettingsPage));
 const ContentManager=defineAsyncComponent(()=>import('./settings.js?v=2026-12-15-portal3').then(module=>module.ContentManager));
-const ExportersPage=defineAsyncComponent(()=>import('./accounts-claims.js?v=2026-12-15-portal3').then(module=>module.ExportersPage));
-const ClaimsPage=defineAsyncComponent(()=>import('./accounts-claims.js?v=2026-12-15-portal3').then(module=>module.ClaimsPage));
-const DocumentGuide=defineAsyncComponent(()=>import('./editor.js?v=2026-12-15-portal3').then(module=>module.DocumentGuide));
+const ExportersPage=defineAsyncComponent(()=>import('./accounts-claims.js?v=2026-12-17-outline').then(module=>module.ExportersPage));
+const ClaimsPage=defineAsyncComponent(()=>import('./accounts-claims.js?v=2026-12-17-outline').then(module=>module.ClaimsPage));
+const DocumentGuide=defineAsyncComponent(()=>import('./editor.js?v=2026-12-17-outline').then(module=>module.DocumentGuide));
 export const ChamberContent={props:['compact','hideImageId'],setup(props){const app=useApp(),reading=ref(null),blocks=computed(()=>visibleContent(ws.content.published,app.ui.language).filter(block=>block.id!==props.hideImageId));return{blocks,reading,safeLink}},template:String.raw`<section class="card chamber-content"><div class="card-heading"><h2>From your chamber</h2></div><div class="content-grid" :class="{compact}"><article v-for="block in blocks" :key="block.id" :class="'chamber-block '+block.type"><img v-if="block.image" :src="block.image" :alt="block.alt||block.title" class="content-image"><small v-if="['announcement','notice'].includes(block.type)">{{block.type==='notice'?'Important notice':'Chamber update'}}</small><h3 translate="no">{{block.title}}</h3><p translate="no">{{compact?block.body.slice(0,140):block.body}}</p><button v-if="block.body.length>140&&compact" class="text-button" @click="reading=block">Read announcement <Icon name="next"/></button><a v-if="block.type==='link'&&safeLink(block.url)" :href="safeLink(block.url)" target="_blank" rel="noopener">{{block.linkLabel||'Open link'}} ↗</a></article></div><p v-if="!blocks.length">Your chamber has not published any current updates.</p></section><Modal v-if="reading" :title="reading.title" @close="reading=null"><p class="pre-line" translate="no">{{reading.body}}</p></Modal>`};
 export const ChamberHelp={
   props:['initial'],emits:['close'],components:{ChamberContent,DocumentGuide,Feedback},
@@ -18,9 +18,9 @@ export const ChamberHelp={
     const tab=ref(props.initial),guide=ref('');
     return {ws,tab,guide,documentTypes};
   },
-  template:String.raw`<Modal wide title="Your Chamber" @close="$emit('close')">
+  template:String.raw`<Modal wide title="Your chamber" @close="$emit('close')">
     <div class="chamber-help">
-      <div class="help-tabs" role="group" aria-label="Your Chamber">
+      <div class="help-tabs" role="group" aria-label="Your chamber">
         <button type="button" :aria-pressed="tab==='contact'" @click="tab='contact'"><span class="full-caption">Contact details</span><span class="brief-caption">Contact</span></button>
         <button type="button" :aria-pressed="tab==='guides'" @click="tab='guides'"><span class="full-caption">Document guides</span><span class="brief-caption">Guides</span></button>
         <button type="button" :aria-pressed="tab==='support'" @click="tab='support'"><span class="full-caption">Help & support</span><span class="brief-caption">Support</span></button>

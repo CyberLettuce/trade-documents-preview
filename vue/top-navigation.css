@@ -180,6 +180,7 @@ html[data-layout=horizontal] {
 .portal-tools .chamber-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:44px;border:0;background:transparent;padding:6px 10px;font-weight:600;font-size:.875rem;white-space:nowrap}
 .portal-tools .chamber-button:hover{background:var(--sidebar);color:var(--brand)}
 .portal-tools .chamber-button .icon{width:18px;height:18px}
+.portal-tools .portal-shortcuts{border-inline-start:1px solid var(--line);padding-inline-start:10px}
 .portal-country{font-weight:600}
 .chamber-help{display:grid;gap:18px;min-width:0;overflow-wrap:anywhere}
 .chamber-help>*{min-width:0;margin-block:0}
@@ -208,6 +209,7 @@ html[data-layout=horizontal] {
 @media (max-width:760px){
  .portal-tools{gap:2px}
  .portal-tools .chamber-button span:not(.icon){display:none}
+ .portal-tools .portal-shortcuts{padding-inline-start:3px}
  .portal-launcher>summary.portal-account{padding-inline:4px;gap:5px}
  .portal-launcher .account-unread{inset-inline-start:27px}
  .chamber-help .help-tabs{gap:4px 14px}
@@ -553,7 +555,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   #app .badge {border-radius:999px;padding:3px 10px;line-height:1.35;min-height:24px;
     text-align:center;font-weight:600;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 20%,transparent)}
   #app .badge .icon {flex-shrink:0}
-  html[data-theme=dark] #app .badge:not(.pending,.priority,.draft,.rejected,.in-progress,.approved,.auto-accepted) {background:#3c4149;color:#edf1f7}
+  html[data-theme=dark] #app .badge:not(.state-label,.pending,.priority,.draft,.rejected,.in-progress,.approved,.auto-accepted) {background:#3c4149;color:#edf1f7}
   html[data-theme=dark] #app .badge.auto-accepted {background:#173e3c;color:#a4efe2}
   html[data-theme=dark] #app :is(input,textarea)::placeholder {color:#c0c4cb;opacity:1}
   html[data-theme=light] #app :is(input,textarea)::placeholder {color:#666;opacity:1}
@@ -568,6 +570,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   }
   @media (max-width:430px) {
     .portal-tools .chamber-button {min-width:34px;min-height:40px;padding:4px}
+    .portal-tools .portal-shortcuts {padding-inline-start:0}
     .portal-top {gap:4px;padding-inline:7px}
     .portal-home b {white-space:normal;line-height:1.15}
   }
@@ -619,7 +622,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
 
 /* Keep chat discoverable when help and account switch to compact controls. */
 html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.icon) {display:inline}
-.portal-tools-divider {display:block;flex:none;width:1px;height:26px;background:var(--control-stroke);margin-inline:clamp(0px,calc(1vw - 5px),2px)}
+.portal-tools-divider {display:block;flex:none;width:1px;height:26px;background:var(--control-stroke);margin-inline:2px}
 @media(max-width:1360px){
   .portal-tools .live-chat-button {gap:5px;padding-inline:6px;font-size:.8125rem}
 }
@@ -656,33 +659,52 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   html body #main .queue-table-container table.chamber-application-table tr>.document-col {padding-block-start:1px!important}
 }
 
-/* Read-only form fields remain selectable and retain normal text contrast. */
-@media screen {
-  #main .form-field > input[readonly] {
-    background-color:var(--sidebar);
-    color:var(--text);
-    cursor:text;
-  }
-  #main .form-field > input[readonly]::selection {
-    background-color:var(--focus);
-    color:var(--surface);
-  }
+/* The text carries the meaning even with colour or icons disabled. */
+#app .badge.state-label {
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:6px;
+  min-height:24px;
+  max-width:100%;
+  padding:0;
+  box-shadow:none;
+  background:transparent;
+  color:var(--state-ink, #485364);
+  font-size:.8125rem;
+  font-weight:600;
+  line-height:1.3;
+  vertical-align:middle;
+  text-align:start;
+  white-space:normal;
+}
+#app .state-label > span {min-width:0; overflow-wrap:anywhere}
+#app #main .state-label > .status-icon {
+  display:block;
+  flex:none;
+  width:17px;
+  height:17px;
+}
+.state-label[data-tone="pending"] {--state-ink:#924407}
+.state-label[data-tone="progress"] {--state-ink:#12549d}
+.state-label[data-tone="success"] {--state-ink:#096341}
+.state-label[data-tone="negative"] {--state-ink:#ad2439}
+.state-label[data-tone="sent"] {--state-ink:#5f3ea3}
+.state-label[data-tone="automatic"] {--state-ink:#036467}
+[data-theme=dark] .state-label {--state-ink:#d0d8e6}
+[data-theme=dark] .state-label[data-tone="pending"] {--state-ink:#ffca84}
+[data-theme=dark] .state-label[data-tone="progress"] {--state-ink:#9fceff}
+[data-theme=dark] .state-label[data-tone="success"] {--state-ink:#8ee4bb}
+[data-theme=dark] .state-label[data-tone="negative"] {--state-ink:#ffaab6}
+[data-theme=dark] .state-label[data-tone="sent"] {--state-ink:#ceb6ff}
+[data-theme=dark] .state-label[data-tone="automatic"] {--state-ink:#8ae9e4}
+@media screen and (max-width:760px) {
+  #app .badge.state-label {font-size:.75rem;gap:4px}
+  #app #main .state-label > .status-icon {width:15px;height:15px}
+  #app #main .queue-table-container table.application-table td.status-col .state-label {padding:0!important}
 }
 
-/* Only Estonia’s New actions use the country colour, in either language. */
 @media screen {
-  html[data-portal="et"] #app button.primary.new-record:enabled {
-    --ee-accent: #00a3da;
-    background: #007ea8;
-    border-color: #007ea8;
-    color: #fff;
-    box-shadow: inset 0 -2px var(--ee-accent);
-  }
-  html[data-portal="et"][data-theme="dark"] #app button.primary.new-record:enabled { border-color:var(--ee-accent); }
-  html[data-portal="et"] #app button.primary.new-record:enabled:is(:hover,:focus-visible) {
-    background:#006888;
-  }
-
   /* The UK Chamber queue uses the same theme colours as Approve. */
   html[data-portal="en"] #main .queue-table-container .chamber-application-table thead :is(tr, th) {
     background-color: var(--action);
@@ -699,6 +721,7 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
     accent-color: #fff;
   }
 }
+
 
 /* Compact Applications headings. Leave room for translated labels to wrap. */
 @media screen and (min-width:761px) {

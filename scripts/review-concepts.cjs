@@ -1,45 +1,121 @@
-const template="<!doctype html><html lang=\"en\" data-theme=\"light\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Application statuses · Trade Documents</title>\n<style>__FONTS__\n*{box-sizing:border-box}\n:root{color-scheme:light;--paper:#f8f8f8;--surface:#fff;--ink:#20232b;--sub:#515963;--line:#dcdfe1;--control:#81858a;--accent:#a83c00;--head:#c54700;--headtext:white;--hover:#fff5ed;--focus:#0657b2;--table:#f3f4f5}\n:root[data-theme=dark]{color-scheme:dark;--paper:#191919;--surface:#252525;--ink:#fafafa;--sub:#c4c7cc;--line:#48484b;--control:#939a9f;--accent:#ffb387;--head:#373737;--headtext:#fafafa;--hover:#412e23;--focus:#9fc9ff;--table:#303030}\nbody{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 \"DM Sans\",sans-serif;font-variant-numeric:tabular-nums}\nmain{width:min(100% - 40px,1070px);margin:0 auto;padding:24px 0 48px}\nh1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,28px);line-height:1.2;letter-spacing:-.025em}h2{font-size:19px;letter-spacing:-.016em}\np{color:var(--sub);margin-top:5px;text-wrap:pretty}::selection{color:var(--surface);background:var(--accent)}\nbutton,select{font:inherit;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--control);border-radius:5px;min-height:36px;padding:6px 12px;cursor:pointer}select{padding-inline-end:8px}\nbutton:hover,select:hover{background:var(--hover)}button:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}\n.tools,header,.controls,.title{display:flex;align-items:center;flex-wrap:wrap;gap:10px}\nheader,.tools{justify-content:space-between;margin-bottom:14px}\nlabel{display:flex;gap:7px;align-items:center;font-size:13px}\n#theme{display:flex;gap:8px;align-items:center;justify-content:center}\nsvg{flex:none;display:block;width:16px;height:16px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}\ntable{width:100%;border-spacing:0;text-align:left;font-size:13px;table-layout:fixed}td,th{padding:9px 16px;vertical-align:middle;overflow-wrap:anywhere}\ntd{border-top:1px solid var(--line)}tbody tr:hover{background:var(--hover)}\nth{font-weight:600;text-align:left}\n.surface{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}\n#matrix th{padding-block:14px;background:var(--table);font-size:14px}\n#matrix td{height:43px}\n#matrix td+td,#matrix th+th{border-left:1px solid var(--line)}\n#matrix th small{font-size:12px;color:var(--sub);display:block;font-weight:400;margin-top:2px}\n#matrix thead th:first-child,#matrix td:first-child{width:23%}\n#matrix .mobile{display:none}\n#matrix td:first-child{background:color-mix(in srgb,var(--table) 45%,transparent)}\n.tag{display:inline-flex;align-items:center;font-size:13px;font-weight:600;line-height:1.3;vertical-align:middle;gap:6px;min-height:24px;max-width:100%;overflow-wrap:anywhere}\n.tag>span{min-width:0}\n.pen{--colour:#924407;--fill:#fff0d9;--solid:#a65405}\n.done{--colour:#096341;--fill:#e1f5ed;--solid:#087653}\n.work{--colour:#12549d;--fill:#e4efff;--solid:#1a63b0}\n.bad{--colour:#ad2439;--fill:#ffe8eb;--solid:#c33047}\n.neutral{--colour:#485364;--fill:#ebeff4;--solid:#596475}\n.sent{--colour:#5f3ea3;--fill:#f0eaff;--solid:#7150b4}\n.auto{--colour:#036467;--fill:#dbf5f4;--solid:#006e73}\n[data-theme=dark] .pen{--colour:#ffca84;--fill:#49331b;--solid:#ffb964}\n[data-theme=dark] .done{--colour:#8ee4bb;--fill:#123e30;--solid:#68d4a4}\n[data-theme=dark] .work{--colour:#9fceff;--fill:#173959;--solid:#83bdff}\n[data-theme=dark] .bad{--colour:#ffaab6;--fill:#50222e;--solid:#ff91a2}\n[data-theme=dark] .neutral{--colour:#d0d8e6;--fill:#373f4c;--solid:#becad8}\n[data-theme=dark] .sent{--colour:#ceb6ff;--fill:#3b2b57;--solid:#bf9bff}\n[data-theme=dark] .auto{--colour:#8ae9e4;--fill:#0a3f40;--solid:#61d6d0}\n.v1{color:var(--colour)}.v1 svg{width:17px;height:17px;stroke-width:1.95}\n.v2{font-size:12.5px;border-radius:7px;color:var(--colour);background:var(--fill);padding:4px 9px}\n.v2 i{background:var(--solid);border-radius:50%;width:7px;height:7px;flex:none}\n.v3{gap:7px;color:var(--ink)}\n.v3 svg{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--solid);color:var(--surface);stroke-width:2.35}\n.v0{font-size:12px;padding:3px 6px;gap:5px;border-radius:999px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 20%,transparent);color:#454545;background:#eee;justify-content:center;text-align:center}\n.v0 svg{fill:currentColor;stroke:none;width:14px;height:14px}\n.v0.pen{color:#914000;background:#fff0e6}.v0.done{background:#e5f4e9;color:#176535}.v0.work,.v0.sent{background:#e4eefc;color:#17578e}.v0.bad{background:#fce8eb;color:#9d2130}.v0.auto{background:#ffe9d9;color:#8a3200}\n[data-theme=dark] .v0{background:#444;color:#f1f1f1}\n[data-theme=dark] .v0.pen{background:#57321b;color:#ffbe96}[data-theme=dark] .v0.done{background:#173e26;color:#a7e3b8}[data-theme=dark] .v0.work,[data-theme=dark] .v0.sent{background:#183b56;color:#a8d6ff}[data-theme=dark] .v0.bad{background:#4f2328;color:#ffb8c1}[data-theme=dark] .v0.auto{background:#173e3c;color:#a4efe2}\n.tools{margin-top:28px}\n.sample{padding:5px 16px 0}\n.sample th{background:var(--head);color:var(--headtext);font-size:12px;height:35px;padding-block:6px}\n.sample tr:first-child td{border:0}\n.sample td{height:59px}\n.sample th:first-child{width:31%}.sample th:last-child{width:23%}\n.sample th:nth-child(3){width:18%}\n.sample b{font-size:13px;font-weight:600;color:var(--accent)}.sample small{display:block;font-size:12px;margin-top:3px;color:var(--sub)}\n#note{font-size:13px;margin-top:12px}\n@media(max-width:820px){td,th{padding:7px 9px}#matrix th{font-size:13px}#matrix th small{font-size:11px}.sample th:nth-child(3),.sample td:nth-child(3){display:none}.sample th:first-child{width:37%}.sample th:last-child{width:29%}}\n@media(max-width:675px){\nmain{width:calc(100% - 24px);padding:14px 0 28px}\nheader{gap:8px}header p{font-size:13px}button,select{min-height:40px}#matrix thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}#matrix, #matrix tbody{display:block}\n#matrix tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}\n#matrix tr+tr{border-top:1px solid var(--control)}\n#matrix .mobile{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-bottom:3px}\n#matrix tr td{height:auto;padding:9px 10px;min-width:0}#matrix tr td:first-child{width:auto}\n#matrix td:nth-child(3){border-left:0}#matrix td:nth-child(-n+2){border-top:0}\n.controls{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:grid;gap:4px}select{min-width:0;max-width:100%;padding:4px}\n.tag{font-size:12px;gap:4px}.v2{padding:4px 6px}.v3 svg{width:18px;height:18px}\n.sample{padding:5px 5px 0}.sample th:nth-child(2),.sample td:nth-child(2){display:none}.sample th:first-child{width:55%}.sample th:last-child{width:45%}.sample th,.sample td{padding:6px}.sample b,.sample small{font-size:12px}\n}\n@media(forced-colors:active){.v3 svg,.v1 svg{stroke:CanvasText}.v2 i{border:3px solid CanvasText}.v2,.v0{outline:1px solid CanvasText}}</style>\n<main><header><div><h1>Application statuses</h1><p>Compare the three designs, then try them in the sample table below.</p></div><button id=\"theme\" type=\"button\">Dark mode</button></header>\n<div class=\"surface\" id=\"gallery\">\n<table id=\"matrix\" aria-label=\"Status design comparison\"><thead><tr>\n<th scope=\"col\">Current<small>Outlined labels</small></th><th scope=\"col\">1 · Outline icons<small>Coloured icon and text</small></th><th scope=\"col\">2 · Soft labels<small>Light tint with a dot</small></th><th scope=\"col\">3 · Solid icons<small>Strong icon and neutral text</small></th></tr></thead><tbody id=\"badges\"></tbody></table></div>\n<p id=\"note\">Auto Accepted appears only in the Netherlands. Paid and Awaiting payment appear in the Chamber’s Pending queue.</p>\n<section aria-labelledby=\"title\"><div class=\"tools\"><h2 id=\"title\">Sample applications</h2>\n<div class=\"controls\"><label>View<select id=\"portal\"><option>Chamber</option><option>Exporter</option><option>Payment</option></select></label><label>Design<select id=\"design\"><option value=\"0\">Current</option><option value=\"1\" selected>1 · Outline icons</option><option value=\"2\">2 · Soft labels</option><option value=\"3\">3 · Solid icons</option></select></label></div></div>\n<div class=\"sample surface\"><table aria-label=\"Sample application rows\"><thead><tr><th scope=\"col\" id=\"ref\">Reference / exporter</th><th scope=\"col\">Documents</th><th scope=\"col\">Destination</th><th scope=\"col\" id=\"last\">Status</th></tr></thead><tbody id=\"rows\"></tbody></table></div></section></main>\n<script>\nconst old=__SHAPES__;\nconst get=id=>document.getElementById(id);\nconst tags={\n'Pending':['pen','M12 7v5l3.7 2.1','M12 5v7l5 3'],\n'In Progress':['work','M6 3h12M6 21h12M7 3v3c0 3 2 4 5 6-3 2-5 3-5 6v3M17 3v3c0 3-2 4-5 6 3 2 5 3 5 6v3','M5 4h14M5 20h14M7 4v3l10 10v3M17 4v3L7 17v3'],\n'Approved':['done','M7.5 12.2L10.5 15.2L16.5 8.9','m5 12 4.5 4.5L19 7'],\n'Rejected':['bad','M8.6 8.6L15.4 15.4M15.4 8.6L8.6 15.4','M6.8 6.8 17.2 17.2M17.2 6.8 6.8 17.2'],\n'Draft':['neutral','M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z M14 3v5h5M9 12h6m-6 4h4','M4 20l1.3-5.2L16 4a2.8 2.8 0 0 1 4 4L9.1 18.8 4 20Z M14 6l4 4'],\n'Submitted':['sent','m21 3-6 18-4-8-8-4 18-6Zm0 0L11 13','M4 12h16m-7-7 7 7-7 7'],\n'Completed':['done','M2 12.4 6.7 17l9-10M10.6 15.7 12 17l10-10','M1.8 12 6.6 17 16 7M11 15.5l1.4 1.5 9.8-10'],\n'Auto Accepted':['auto','M13.2 2 4 13h7l-.4 9L20 10h-7l.2-8Z'],\n'Paid':['done','M4 5.5h16a2 2 0 0 1 2 2V10H2V7.5a2 2 0 0 1 2-2ZM2 10v7a2 2 0 0 0 2 2h7m3-3 2.4 2.5L22 13','m5 12 4.5 4.5L19 7'],\n'Awaiting payment':['pen','M3 10V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3H3Zm0 0v7a2 2 0 0 0 2 2h4m8-5v2.5l1.7 1M22 16.5a5 5 0 1 0-10 0 5 5 0 0 0 10 0Z','M12 5v7l5 3']};\nconst svg=path=>'<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"'+path+'\"/></svg>';\nfunction badge(name,v){\nconst [tone,path,filled]=tags[name];let icon='';\nif(v===0){\n const d=old[name==='Completed'?'Approved':name];\n if(d)icon='<svg aria-hidden=\"true\" viewBox=\"0 0 '+d.size+' '+d.size+'\">'+d.paths.map(p=>'<path d=\"'+p+'\"/>').join('')+'</svg>'\n}else if(v===1){\n const ring=['Pending','Approved','Rejected'].includes(name)?'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0Z ':'';\n icon=svg(ring+path)\n}else if(v===2)icon='<i aria-hidden=\"true\"></i>';\nelse icon=svg(filled||path);\nconst cls=v===0&&name==='Submitted'?'work':tone;\nreturn '<span class=\"tag v'+v+' '+cls+'\">'+icon+'<span>'+name+'</span></span>'\n}\nget('badges').innerHTML=Object.keys(tags).map(n=>'<tr>'+[0,1,2,3].map(v=>'<td><span class=\"mobile\">'+['Current','1 · Outline icons','2 · Soft labels','3 · Solid icons'][v]+'</span>'+badge(n,v)+'</td>').join('')+'</tr>').join('');\nconst sets={Chamber:['Pending','In Progress','Approved','Rejected'],Exporter:['Draft','Submitted','Completed','Rejected'],Payment:['Awaiting payment','Paid','Paid','Awaiting payment']};\nconst samples=[['DEM0053205/178778162X/G','Northshore Exports','Import certificate','Canada'],['DEM0053204/100000001X/E','Harbour Engineering Ltd','UK Certificate of Origin','Germany'],['DEM0053207/156270116X/E','Summit Manufacturing','Uploaded document','France'],['DEM0053206/917000001/N','Green Fields Trading','ATA Carnet','Ireland']];\nfunction update(){\nconst portal=get('portal').value,v=Number(get('design').value),ex=portal==='Exporter';\nget('ref').textContent=ex?'Reference / your reference':'Reference / exporter';\nget('last').textContent=portal==='Payment'?'Payment':'Status';\nget('rows').innerHTML=sets[portal].map((tag,i)=>{\nconst [ref,name,doc,dest]=samples[i];return '<tr><td><b>'+(tag==='Draft'?'EXP-2026-1059':ref)+'</b><small>'+(ex?'Order '+(5218+i):name)+'</small></td><td>'+doc+'</td><td>'+dest+'</td><td>'+badge(tag,v)+'</td></tr>'\n}).join('')\n}\nget('portal').onchange=get('design').onchange=update;update();\nconst theme=get('theme');\nfunction setTheme(dark){\ndocument.documentElement.dataset.theme=dark?'dark':'light';\ntheme.innerHTML=(dark?svg('M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.4 1.4m13.2 13.2L20 20M4 20l1.4-1.4M18.6 5.4 20 4'):svg('M20.5 14a9 9 0 0 1-11-11 9.1 9.1 0 1 0 11 11Z'))+(dark?'Light mode':'Dark mode')\n}\ntheme.onclick=()=>setTheme(document.documentElement.dataset.theme!=='dark');setTheme(false)\n</script></html>";
-const compile=folder=>{
-const icons=fs.readFileSync(path.join(folder,'status-icons.js'),'utf8');
-const shapes=JSON.parse(icons.match(/const shapes=(.*);/)[1]);
-const fonts=fs.readdirSync(path.join(folder,'assets')).filter(n=>/^dm-sans-latin-[46]00-normal.*woff2$/.test(n)).map(n=>"@font-face{font-family:'DM Sans';font-weight:"+n.split('-')[3]+";src:url(data:font/woff2;base64,"+fs.readFileSync(path.join(folder,'assets',n)).toString('base64')+") format('woff2')}").join('\n');
-if(!fonts||!shapes.Pending)throw Error('assets');
-const result=template.replace('__FONTS__',()=>fonts).replace('__SHAPES__',()=>JSON.stringify(shapes));
-new Function(result.split('<script>')[1].split('</script>')[0]);
-return result.replace('<html lang=',"<!-- "+icons.slice(0,icons.indexOf('const shapes=')).replaceAll('--','- -')+" -->\n<html lang=")
-};
-const fs = require('node:fs'), path=require('node:path'),pw=require('playwright'),out=path.resolve('qa-results');fs.mkdirSync(out,{recursive:true});
-const log=[];const save=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
-(async()=>{
-const doc=compile(path.resolve('_site-check/vue'));
-const browser=await pw.chromium.launch();
-try{
-const page=await browser.newPage();page.setDefaultTimeout(4000);page.on('pageerror',x=>log.push({error:String(x)}));
-await page.setContent(doc);await page.evaluate(()=>document.fonts.ready);await page.addScriptTag({content:require('axe-core').source});
-for(const theme of ['light','dark']){
- if(theme==='dark')await page.click('#theme');
- for(const w of [1040,768,390,320]){
-  await page.setViewportSize({width:w,height:920});await page.evaluate(()=>window.scrollTo(0,0));
-  const shot=n=>path.join(out,theme+'-'+w+'-'+n+'.png');
-  if(w===1040||w===390)await page.locator('#gallery').screenshot({path:shot('options')});
-  const overshoot=await page.evaluate(()=>[...document.querySelectorAll('.tag:not(.v0) svg path')].filter(p=>{const b=p.getBBox();return b.x<0||b.y<0||b.x+b.width>24.05||b.y+b.height>24.05}).map(p=>p.closest('.tag').textContent));if(overshoot.length)log.push({error:overshoot});const r=await page.evaluate(async()=>{const res=await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa']});return res.violations.map(x=>[x.id,x.nodes.length,x.nodes[0].target,x.nodes[0].failureSummary?.slice(-150)])});
-  let a={theme,w,violations:r,variants:0,overflow:0,clip:[],contrast:100};log.push(a);
-  for(const view of ['Chamber','Exporter','Payment']){
-   await page.selectOption('#portal',view);
-   for(let i=0;i<4;i++){
-    await page.selectOption('#design',String(i));
-    const m=await page.evaluate(()=>{
-    const tags=[...document.querySelectorAll('.tag')],clip=tags.filter(t=>t.scrollWidth>t.clientWidth+1||t.getBoundingClientRect().right>t.closest('td').getBoundingClientRect().right+1).map(t=>t.textContent);
-    const L=s=>s.match(/\d+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
-    const ct=tags.filter(t=>!t.classList.contains('v0')).map(t=>{const s=getComputedStyle(t),fg=L(s.color),bg=L(t.classList.contains('v2')?s.backgroundColor:getComputedStyle(t.closest('.surface')).backgroundColor);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)});
-    return {clip,contrast:Math.min(...ct),overflow:Math.max(document.documentElement.scrollWidth-innerWidth,...[...document.querySelectorAll('.surface')].map(x=>x.scrollWidth-x.clientWidth))}});
-    a.variants++;a.overflow=Math.max(a.overflow,m.overflow);a.clip.push(...m.clip);a.contrast=Math.min(a.contrast,m.contrast);
-    if(view==='Chamber'&&w===1040&&i)await page.locator('.sample').screenshot({path:shot('chamber'+i)});
-    if(view==='Exporter'&&w===390&&i===1)await page.locator('.sample').screenshot({path:shot('exporter')})
+const fs=require('node:fs'),path=require('node:path'),pw=require('playwright'),out=path.resolve('qa-results');
+fs.mkdirSync(out,{recursive:true});
+const log=[],save=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
+const base='http://localhost:8780/',mime={'.css':'text/css','.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json','.png':'image/png','.pdf':'application/pdf','.jpg':'image/jpeg'};
+async function run(browser,id,mobile){
+ const ctx=await browser.newContext({viewport:{width:mobile?390:1660,height:mobile?844:930},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'});
+ const page=await ctx.newPage();page.setDefaultTimeout(5000);
+ await page.route('**/*',async route=>{
+   const url=new URL(route.request().url());
+   if(url.origin+'/'!==base)return route.abort();
+   const root=path.resolve('_site-check'),file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:'missing'});
+   return route.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});
+ });
+ let theme='light',role='exporter',w=mobile?390:1660,screen;
+ const L=s=>page.locator(s).first(), sleep=ms=>page.waitForTimeout(ms),go=async s=>{screen=s;await page.evaluate(h=>location.hash=h,'#/'+role+'/'+s);await sleep(150)};
+ const error=e=>log.push({id,theme,role,w,screen,error:String(e).slice(0,220)});
+ page.on('pageerror',error);
+ try{
+ await page.goto(base+'vue/'+id+'.html#/exporter/dashboard');await L('.portal-top').waitFor({timeout:12000});await page.evaluate(()=>document.fonts.ready);await page.addScriptTag({content:require('axe-core').source});
+
+ const setCompact=on=>page.evaluate(on=>{
+   const s=[...document.styleSheets].find(s=>s.href?.includes('top-navigation.css'));
+   if(!window.newDensity){
+     window.newDensity=[...s.cssRules].slice(-2).map(r=>[r,r.media.mediaText]);
+     if(!window.newDensity[0][0].cssText.includes('queue-table-container.table-card')||!window.newDensity[1][0].cssText.includes('column-sort-button'))throw Error('Missing new density rules')
    }
+   window.newDensity.forEach(([r,m])=>r.media.mediaText=on?m:'not all')
+ },on);
+ const measure=()=>page.evaluate(()=>{
+   const t=document.querySelector('main .queue-table-container .application-table'),c=t.closest('.queue-table-container'),r=t.tHead.getBoundingClientRect(),b=c.getBoundingClientRect(),tr=t.tBodies[0]?.rows[0]?.getBoundingClientRect();
+   const sizes=x=>[x.offsetWidth,x.offsetHeight],headings=[...t.tHead.rows[0].cells].filter(x=>x.offsetWidth>0);
+   return {x:b.x,y:b.y,width:b.width,top:r.top-b.top,header:r.height,depth:r.bottom-b.top,
+     overflow:Math.max(document.documentElement.scrollWidth-innerWidth,c.scrollWidth-c.clientWidth),row:tr?.height,
+     buttons:headings.map(x=>x.querySelector('button')).filter(Boolean).map(sizes),
+     clipped:headings.filter(x=>x.scrollWidth>x.clientWidth+1||x.scrollHeight>x.clientHeight+1).map(x=>x.innerText),
+     fonts:headings.map(x=>getComputedStyle(x.querySelector('button')||x).fontSize),
+     widths:headings.map(x=>x.offsetWidth),bg:getComputedStyle(t.tHead.querySelector('th.reference-col')).backgroundColor}
+ });
+const inspect=async (target,shot='')=>{
+ const check=await page.evaluate(()=>{
+ const visible=[...document.querySelectorAll('main .state-label')].filter(b=>b.offsetWidth);
+ const bad=[],entries=new Set(),L=rgb=>rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+ let min=100;
+ const contrast=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+ for(const n of visible){
+ const r=n.getBoundingClientRect(),ico=n.querySelector('svg'),s=getComputedStyle(n),txt=n.lastElementChild,cs=getComputedStyle(ico);
+ let bg,el=n;
+ while(el){const c=getComputedStyle(el).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'){bg=c;break}el=el.parentElement}
+ const c=contrast(L(getComputedStyle(txt).color),L(bg||'rgb(255,255,255)'));min=Math.min(min,c);
+ const td=n.closest('td'),box=td?.getBoundingClientRect(),issues=[];
+ if(!ico.getBoundingClientRect().width||cs.fill!=='none'||cs.stroke==='none'||ico.getAttribute('aria-hidden')!=='true')issues.push('icon');
+ if(!txt.textContent.trim()||s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.boxShadow!=='none')issues.push('label');
+ if(n.scrollWidth>n.clientWidth+1||txt.scrollWidth>txt.clientWidth+1||box&&(r.left<box.left-1||r.right>box.right+1))issues.push('size');
+ if(c<4.5)issues.push('contrast');
+ if(issues.length)bad.push([txt.textContent,issues,r.width,box?.width,s.color,bg]);
+ entries.add(n.dataset.tone+' '+txt.textContent)
+ }
+ return {count:visible.length,bad:bad.slice(0,2),min,entries:[...entries],over:document.documentElement.scrollWidth-innerWidth}
+ });
+ log.push({id,role,theme,w,target,...check});
+ if(shot){
+ const card=L(shot);if(await card.isVisible()){
+ await page.evaluate(()=>window.scrollTo(0,0));await sleep(70);
+ const b=await card.boundingBox(),y=Math.max(0,Math.floor(b.y)-2);
+ await page.screenshot({path:path.join(out,[id,role,theme,w,target].join('_')+'.png'),clip:{x:Math.max(0,Math.floor(b.x)-1),y,width:Math.ceil(b.width)+2,height:Math.min(430,b.height+4)}})
+ }}
+};
+for(theme of ['light','dark']){
+ for(role of ['chamber','exporter']){
+ w=mobile?390:1660;
+ await page.setViewportSize({width:w,height:mobile?844:930});
+ await go('settings/appearance');await L('select:has(option[value=dark])').selectOption(theme);await sleep(100);
+ const featured=['en','nl','et'].includes(id);
+ await go('dashboard');await sleep(125);
+ await inspect('dashboard',featured&&id==='en'&&mobile?'.dashboard-grid':'');
+ await go('applications');await L('main .queue-table-container .application-table').waitFor();
+ const tabs=page.locator('.application-queue-tabs button');const tab=tabs.first();await tab.click();await sleep(100);
+ const first=role==='chamber'?'payment':'applications';
+ for(w of mobile?[390,320]:[1660,1366,1024,768]){
+  await page.setViewportSize({width:w,height:mobile?844:930});
+  await setCompact(false);await sleep(65);const before=await measure();await setCompact(true);await sleep(90);
+  const after=await measure(),delta=before.depth-after.depth;
+  const check={id,role,theme,w,before,after,delta,sameSize:JSON.stringify(before.fonts)===JSON.stringify(after.fonts),sameWidths:JSON.stringify(before.widths)===JSON.stringify(after.widths),sameRows:before.row===after.row,sameButtons:JSON.stringify(before.buttons)===JSON.stringify(after.buttons)};
+  log.push(check);
+  const shots=featured&&[390,1660].includes(w)||w===320&&id==='nl';
+  await inspect(first,shots?'.queue-table-container':'');
+  if(role==='chamber'&&[390,1660].includes(w)){
+   const sort=L('main .application-table th.reference-col button');
+   await sort[mobile?'tap':'click']();await sleep(100);
+   check.sorted=await L('main .application-table th.reference-col').getAttribute('aria-sort');
   }
-  save()
+  if(w===1660&&id==='en'){
+   const all=L('main .application-table thead input[type=checkbox]');
+   if(await all.isVisible()){await all.check();check.select=await all.isChecked();await all.uncheck()}
+  }
+  if(role==='chamber'){
+    await tabs.nth(2).click();await sleep(85);await inspect('approved',shots?'.queue-table-container':'');
+    if([390,1660].includes(w)&&featured){
+     for(const t of (id==='nl'?[1,3,4]:[1,3])){await tabs.nth(t).click();await sleep(90);await inspect('tab'+t,id==='nl'&&t===3?'.queue-table-container':'')}
+    }
+    await tab.click();await sleep(70)
+  }
+ }
+ if(featured){
+  w=mobile?390:1366;await page.setViewportSize({width:w,height:mobile?844:930});
+  await go('reports');await sleep(210);
+  await inspect('reports',id==='en'||id==='et'?'.overview-grid':'');
+  await go('applications');await sleep(140);await tab.click();await sleep(100);
+  const btn=L('main .application-table tbody tr:first-child .actions-col button');
+  if(await btn.isVisible()){
+    await btn.click();await sleep(360);await inspect('detail');
+  }
+ }
+ save()
  }
 }
-}finally{await browser.close()}
-})().catch(e=>{log.push({error:String(e).slice(0,350)});save();process.exitCode=1});
+ }catch(e){error(e)}finally{await ctx.close();save()}
+}
+(async()=>{const browser=await pw.chromium.launch();const jobs=['en','et','nl','ca','mt','ie','et-en','pt'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await run(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
+

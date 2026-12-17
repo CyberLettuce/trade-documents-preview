@@ -129,10 +129,9 @@ export const TopNavigation = {
           <Icon name="chat"/><span>Live Chat</span>
         </button>
         <span class="portal-tools-divider" aria-hidden="true"></span>
-        <button type="button" class="chamber-button" aria-label="Your Chamber" data-tip="Your Chamber" aria-haspopup="dialog" @click="close();app.go('help')">
-          <Icon name="exporters"/><span>Your Chamber</span>
+        <button type="button" class="chamber-button" aria-label="Your chamber" data-tip="Your chamber" aria-haspopup="dialog" @click="close();app.go('help')">
+          <Icon name="exporters"/><span>Your chamber</span>
         </button>
-        <span class="portal-tools-divider" aria-hidden="true"></span>
         <QuickAccess @account="$emit('account')"/>
       </div>
     </header>`
