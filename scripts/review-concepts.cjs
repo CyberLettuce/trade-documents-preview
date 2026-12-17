@@ -18,104 +18,156 @@ async function run(browser,id,mobile){
  page.on('pageerror',error);
  try{
  await page.goto(base+'vue/'+id+'.html#/exporter/dashboard');await L('.portal-top').waitFor({timeout:12000});await page.evaluate(()=>document.fonts.ready);await page.addScriptTag({content:require('axe-core').source});
-
- const setCompact=on=>page.evaluate(on=>{
-   const s=[...document.styleSheets].find(s=>s.href?.includes('top-navigation.css'));
-   if(!window.newDensity){
-     window.newDensity=[...s.cssRules].slice(-2).map(r=>[r,r.media.mediaText]);
-     if(!window.newDensity[0][0].cssText.includes('queue-table-container.table-card')||!window.newDensity[1][0].cssText.includes('column-sort-button'))throw Error('Missing new density rules')
+ const comparison=async before=>page.evaluate(on=>{let sheet=[...document.styleSheets].find(x=>x.href?.includes('/top-navigation.css'));if(!sheet)throw Error('sheet');if(!window.brandRules)window.brandRules=[...sheet.cssRules].filter(r=>r.media&&r.cssText.includes('data-portal="et"')&&r.cssText.includes('--ee-')).map(r=>[r,r.media.mediaText]);window.brandRules.forEach(([rule,media])=>rule.media.mediaText=on?'not all':media)},before);
+ for(theme of ['light','dark']){
+  for(role of ['exporter','chamber']){
+   await go('settings/appearance');await L('select:has(option[value=dark])').selectOption(theme);await sleep(90);
+   if(id==='en'&&role==='chamber'){
+     await go('applications/sample-0');
+     const approve=L('footer.review-actions button.primary');await approve.waitFor({timeout:7000});
+     log.push({id,theme,role,type:'approve',mobile,bg:await approve.evaluate(btn=>getComputedStyle(btn).backgroundColor)});
    }
-   window.newDensity.forEach(([r,m])=>r.media.mediaText=on?m:'not all')
- },on);
- const measure=()=>page.evaluate(()=>{
-   const t=document.querySelector('main .queue-table-container .application-table'),c=t.closest('.queue-table-container'),r=t.tHead.getBoundingClientRect(),b=c.getBoundingClientRect(),tr=t.tBodies[0]?.rows[0]?.getBoundingClientRect();
-   const sizes=x=>[x.offsetWidth,x.offsetHeight],headings=[...t.tHead.rows[0].cells].filter(x=>x.offsetWidth>0);
-   return {x:b.x,y:b.y,width:b.width,top:r.top-b.top,header:r.height,depth:r.bottom-b.top,
-     overflow:Math.max(document.documentElement.scrollWidth-innerWidth,c.scrollWidth-c.clientWidth),row:tr?.height,
-     buttons:headings.map(x=>x.querySelector('button')).filter(Boolean).map(sizes),
-     clipped:headings.filter(x=>x.scrollWidth>x.clientWidth+1||x.scrollHeight>x.clientHeight+1).map(x=>x.innerText),
-     fonts:headings.map(x=>getComputedStyle(x.querySelector('button')||x).fontSize),
-     widths:headings.map(x=>x.offsetWidth),bg:getComputedStyle(t.tHead.querySelector('th.reference-col')).backgroundColor}
- });
-const inspect=async (target,shot='')=>{
- const check=await page.evaluate(()=>{
- const visible=[...document.querySelectorAll('main .state-label')].filter(b=>b.offsetWidth);
- const bad=[],entries=new Set(),L=rgb=>rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
- let min=100;
- const contrast=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
- for(const n of visible){
- const r=n.getBoundingClientRect(),ico=n.querySelector('svg'),s=getComputedStyle(n),txt=n.lastElementChild,cs=getComputedStyle(ico);
- let bg,el=n;
- while(el){const c=getComputedStyle(el).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'){bg=c;break}el=el.parentElement}
- const c=contrast(L(getComputedStyle(txt).color),L(bg||'rgb(255,255,255)'));min=Math.min(min,c);
- const td=n.closest('td'),box=td?.getBoundingClientRect(),issues=[];
- if(!ico.getBoundingClientRect().width||cs.fill!=='none'||cs.stroke==='none'||ico.getAttribute('aria-hidden')!=='true')issues.push('icon');
- if(!txt.textContent.trim()||s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.boxShadow!=='none')issues.push('label');
- if(n.scrollWidth>n.clientWidth+1||txt.scrollWidth>txt.clientWidth+1||box&&(r.left<box.left-1||r.right>box.right+1))issues.push('size');
- if(c<4.5)issues.push('contrast');
- if(issues.length)bad.push([txt.textContent,issues,r.width,box?.width,s.color,bg]);
- entries.add(n.dataset.tone+' '+txt.textContent)
- }
- return {count:visible.length,bad:bad.slice(0,2),min,entries:[...entries],over:document.documentElement.scrollWidth-innerWidth}
- });
- log.push({id,role,theme,w,target,...check});
- if(shot){
- const card=L(shot);if(await card.isVisible()){
- await page.evaluate(()=>window.scrollTo(0,0));await sleep(70);
- const b=await card.boundingBox(),y=Math.max(0,Math.floor(b.y)-2);
- await page.screenshot({fullPage:true,path:path.join(out,[id,role,theme,w,target].join('_')+'.png'),clip:{x:Math.max(0,Math.floor(b.x)-1),y,width:Math.ceil(b.width)+2,height:Math.min(430,b.height+4)}})
- }}
-};
-for(theme of ['light','dark']){
- for(role of ['chamber','exporter']){
- w=mobile?390:1660;
- await page.setViewportSize({width:w,height:mobile?844:930});
- await go('settings/appearance');await L('select:has(option[value=dark])').selectOption(theme);await sleep(100);
- const featured=['en','nl','et'].includes(id);
- await go('dashboard');await sleep(125);
- await inspect('dashboard',featured&&id==='en'&&mobile?'.dashboard-grid':'');
- await go('applications');await L('main .queue-table-container .application-table').waitFor();
- const tabs=page.locator('.application-queue-tabs button');const tab=tabs.first();await tab.click();await sleep(100);
- const first=role==='chamber'?'payment':'applications';
- for(w of mobile?[390,320]:[1660,1366,1024,768]){
-  await page.setViewportSize({width:w,height:mobile?844:930});
-  await setCompact(false);await sleep(65);const before=await measure();await setCompact(true);await sleep(90);
-  const after=await measure(),delta=before.depth-after.depth;
-  const check={id,role,theme,w,before,after,delta,sameSize:JSON.stringify(before.fonts)===JSON.stringify(after.fonts),sameWidths:JSON.stringify(before.widths)===JSON.stringify(after.widths),sameRows:before.row===after.row,sameButtons:JSON.stringify(before.buttons)===JSON.stringify(after.buttons)};
-  log.push(check);
-  const shots=featured&&[390,1660].includes(w)||w===320&&id==='nl';
-  await inspect(first,shots?'.queue-table-container':'');
-  if(role==='chamber'&&[390,1660].includes(w)){
-   const sort=L('main .application-table th.reference-col button');
-   await sort[mobile?'tap':'click']();await sleep(100);
-   check.sorted=await L('main .application-table th.reference-col').getAttribute('aria-sort');
-  }
-  if(w===1660&&id==='en'){
-   const all=L('main .application-table thead input[type=checkbox]');
-   if(await all.isVisible()){await all.check();check.select=await all.isChecked();await all.uncheck()}
-  }
-  if(role==='chamber'){
-    await tabs.nth(2).click();await sleep(85);await inspect('approved',shots?'.queue-table-container':'');
-    if([320,390,1660].includes(w)&&featured){
-     for(const t of (id==='nl'?[1,3,4]:[1,3])){await tabs.nth(t).click();await sleep(90);await inspect('tab'+t,(id==='nl'&&t===3||id==='et'&&t===1)?'.queue-table-container':'')}
+   for(w of mobile?[390,320]:[1660,1366,1024,768]){
+    await page.setViewportSize({width:w,height:mobile?844:930});
+    let key=id.startsWith('et'),primary=key?'setup/exporters':'applications';
+    for(let s of role==='chamber'?(key&&w>=1366?[primary,'claims','applications']:key?[primary,'applications']:[primary]):(key&&w>=1366?['applications','dashboard','stored/buyers']:['applications'])){
+     await go(s);await sleep(100);const focus=(role==='chamber'&&s===primary||role==='exporter'&&s==='applications');
+     if(focus)await L('main table').waitFor();
+     if(id==='en'&&role==='chamber'){const approved=page.locator('.tabs-toolbar button,[role=tablist] button').filter({hasText:/^Approved/}).first();if(await approved.isVisible()){await approved.click();await sleep(195)}}
+     const full=focus&&[1660,390].includes(w)&&['et','et-en','en'].includes(id);
+     const take=async state=>{
+       const file=[id,role,theme,w,s.replace('/','-'),state].join('_')+'.png';
+       const size=await page.viewportSize();
+       await page.screenshot({path:path.join(out,file),clip:{width:w,height:state==='all'?size.height:w<600?445:role==='chamber'&&id==='en'?310:245,x:0,y:0}});
+       return file
+     };
+     const headerState=()=>page.evaluate(()=>[...document.querySelectorAll('.portal-top,.portal-top *')].filter(x=>x.getBoundingClientRect().width>0).map(x=>{const c=getComputedStyle(x),r=x.getBoundingClientRect();return [x.tagName,c.backgroundColor,c.color,c.boxShadow,r.x,r.y,r.width,r.height]}));
+     let before,after,headerSame=null;
+     if(full){
+       await comparison(true);await sleep(120);before=await take('before');const start=await headerState();await comparison(false);await sleep(160);after=await take('after');headerSame=JSON.stringify(start)===JSON.stringify(await headerState())
+     }
+     let row=await page.evaluate(async check=>{
+       const $=q=>document.querySelector(q),stats=q=>{let e=$(q);if(!e||!e.offsetWidth)return null;let r=e.getBoundingClientRect(),c=getComputedStyle(e);return [e.innerText.slice(0,45),c.color,c.backgroundColor,Math.round(r.width),Math.round(r.height),Math.round(r.x)]};
+       let axe=check?(await window.axe.run(document,{runOnly:{type:'rule',values:['color-contrast']},resultTypes:['violations']})).violations.map(v=>v.nodes.slice(0,4).map(n=>n.target)):null;
+       return {statusCount:document.querySelectorAll('main .state-label .status-icon').length,head:document.querySelector('.application-table thead')?.getBoundingClientRect().height,portal:document.documentElement.dataset.portal,actual:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth,header:$('.portal-top').offsetHeight,home:stats('.portal-home b'),chamber:stats('.chamber-button:not(.live-chat-button)>span:not(.icon)'),chat:stats('.live-chat-button'),account:stats('.account-title'),create:stats('main button.new-record'),th:stats('.application-table th.reference-col'),axe};
+     },full);
+     if(id==='en'&&role==='chamber'){
+       row.heading=await page.locator('.chamber-application-table thead th').evaluateAll(ths=>ths.filter(th=>th.offsetWidth).map(th=>{
+         const btn=th.querySelector('button')||th,header=getComputedStyle(th),text=getComputedStyle(btn);
+         return [th.innerText,header.backgroundColor,text.color,text.backgroundColor]
+       }))
+     }
+     log.push({id,role,theme,w,screen,before,after,headerSame,...row});
+     if(focus&&w===1024&&theme==='light'&&id.startsWith('et'))await take('after');
+     if(focus&&w===1366&&id==='et'||focus&&w===320&&id==='et'&&theme==='light')await take('after');
+     if(id==='en'&&role==='chamber'&&w===1660){
+       const sort=L('th.reference-col button');await sort.hover();await sleep(110);const hover=await sort.evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el).backgroundColor]);await sort.click();await sleep(140);
+       log.push({id,role,theme,w,hover});
+       log.push({id,role,theme,w,sort:await L('th.reference-col').getAttribute('aria-sort')})
+     }
     }
-    await tab.click();await sleep(70)
+    save()
+   }
   }
  }
- if(featured){
-  w=mobile?390:1366;await page.setViewportSize({width:w,height:mobile?844:930});
-  await go('reports');await sleep(210);
-  await inspect('reports',id==='en'||id==='et'?'.overview-grid':'');
-  await go('applications');await sleep(140);await tab.click();await sleep(100);
-  const btn=L('main .application-table tbody tr:first-child .actions-col button:visible');
-  if(await btn.isVisible()){
-    await btn.click();await sleep(360);await inspect('detail');
-  }
- }
- save()
- }
-}
  }catch(e){error(e)}finally{await ctx.close();save()}
 }
-(async()=>{const browser=await pw.chromium.launch();const jobs=['en','et','nl','ca','mt','ie','et-en','pt'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await run(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
+async function boards(browser,id,mobile,checkExporter,theme){
+ const ctx=await browser.newContext({viewport:{width:mobile?390:1660,height:mobile?844:930},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'});
+ const page=await ctx.newPage();page.setDefaultTimeout(5000);
+ await page.route('**/*',async route=>{
+   const url=new URL(route.request().url());
+   if(url.origin+'/'!==base)return route.abort();
+   const root=path.resolve('_site-check'),file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:'missing'});
+   return route.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});
+ });
+
+ const sleep=ms=>page.waitForTimeout(ms),w=mobile?390:1660,go=async key=>{await page.evaluate(h=>location.hash=h,'#/'+key);await sleep(135)};
+ let role='chamber';
+ page.on('pageerror',e=>log.push({type:'dashboard',id,theme,role,w,error:e.message.slice(0,185)}));
+ try{
+  await page.goto(base+'vue/'+id+'.html#/chamber/settings/appearance');
+  await page.locator('select:has(option[value=dark])').first().selectOption(theme);await sleep(110);
+  await page.evaluate(()=>document.fonts.ready);
+  for(role of ['chamber','exporter']){
+    const record={type:'dashboard',id,role,w,theme,checks:[]};log.push(record);
+    await go(role+'/dashboard');
+    await page.locator('main .dashboard-grid').waitFor();await page.evaluate(()=>scrollTo(0,0));await sleep(190);
+    Object.assign(record,await page.evaluate(()=>{
+      const metrics=document.querySelector('main .metrics'),grid=document.querySelector('main .dashboard-grid'),nav=document.querySelector('.portal-top');
+      const bar=[...document.querySelectorAll('.portal-tools-divider')].map(x=>{let r=x.getBoundingClientRect();return [r.height,r.width,r.y,getComputedStyle(x).backgroundColor]});
+      const chamberButton=document.querySelector('.portal-tools .chamber-button:not(.live-chat-button)');
+      return {bar,title:document.title,link:document.querySelector('#portal-links a[href$="/dashboard"]')?.textContent.trim(),chamberText:chamberButton.textContent.trim(),tip:chamberButton.getAttribute('data-tip'),label:chamberButton.getAttribute('aria-label'),rows:document.querySelectorAll('main .metrics').length,top:metrics?.getBoundingClientRect().y,end:metrics?.getBoundingClientRect().bottom,grid:grid.getBoundingClientRect().y,nav:nav.getBoundingClientRect().bottom,overflow:document.documentElement.scrollWidth-innerWidth,
+        first:!!metrics&&Array.from(document.querySelector('main').children).filter(x=>x.offsetHeight>3)[0]===metrics,
+        totals:[...(metrics?.querySelectorAll('button')||[])].map(x=>[x.querySelector('span').innerText.trim(),x.querySelector('strong').innerText.trim()])}
+    }));
+    if(['en','et','nl'].includes(id)&&(role==='chamber'||checkExporter)){
+      record.file=[id,role,'dashboard',theme,w].join('_')+'.png';
+      await page.screenshot({path:path.join(out,record.file),clip:{x:0,y:0,width:w,height:mobile?565:398}});
+    }
+    
+    if(!record.totals.length){record.good=false;continue}
+    for(const [i,[status,total]] of record.totals.entries()){
+      if(i>0)await go(role+'/dashboard');
+      const metric=page.locator('main .metrics button').nth(i);await metric[mobile?'tap':'click']();
+      const selected=page.locator('.application-queue-tabs button[aria-selected=true]').first();await selected.waitFor();await sleep(125);
+      const [tab,n]=await selected.evaluate(el=>[el.firstChild.textContent.trim(),el.querySelector('.count').innerText.trim()]);
+      record.checks.push({status,total,tab,n,ok:tab===status&&n===total})
+    }
+    record.good=record.rows===1&&record.first&&record.top>=record.nav-1&&record.end<=record.grid+1&&record.overflow<2&&record.checks.length===4&&record.checks.every(x=>x.ok);
+  }
+ }catch(e){log.push({type:'dashboard',role,id,w,error:String(e).slice(0,260)})}finally{await ctx.close();save()}
+}
+async function accounts(browser,id,mobile){
+ const ctx=await browser.newContext({viewport:{width:mobile?390:1366,height:mobile?844:930},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'});
+ const page=await ctx.newPage();page.setDefaultTimeout(5000);
+ 
+ await page.route('**/*',async route=>{
+   const url=new URL(route.request().url());
+   if(url.origin+'/'!==base)return route.abort();
+   const root=path.resolve('_site-check'),file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:'missing'});
+   return route.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});
+ });
+
+ const rec={type:'accounts',id,mobile,checks:[]};log.push(rec);
+ const err=e=>rec.error=String(e).slice(0,240);page.on('pageerror',err);
+ const sleep=ms=>page.waitForTimeout(ms),go=async path=>{await page.evaluate(h=>location.hash=h,'#/'+path);await sleep(230)};
+ const check=(k,v)=>{rec.checks.push([k,!!v]);if(!v)throw Error('Account check '+k)};
+ try{
+ await page.goto(base+'index.html');await page.locator('a[href*=dashboard]').first().waitFor();
+ const links=await page.locator('a[href*=dashboard]').evaluateAll(x=>x.map(a=>a.getAttribute('href')));
+ check('six countries',links.length===12&&!links.some(l=>l.includes('pt.html'))&&['en','et','nl','ie','ca','mt'].every(x=>['chamber','exporter'].every(role=>links.includes('./vue/'+x+'.html#/'+role+'/dashboard'))));
+ if(id!=='et-en')await page.locator('a[href="./vue/'+id+'.html#/exporter/dashboard"]').click();
+ else await page.goto(base+'vue/'+id+'.html#/exporter/dashboard');
+ await page.locator('main .metrics').waitFor();
+ const ref=page.locator('main form input[readonly]').first(), table=page.locator('main .account-table tbody');
+ async function verify(label){
+ await ref.waitFor();const value=await ref.inputValue();check(label+' locked',!!value&&!(await ref.isEditable())&&await ref.isEnabled());await ref.focus();await page.keyboard.press('Control+a');await page.keyboard.press('Backspace');
+ check(label+' retained',value===await ref.inputValue());return value
+ }
+ await go('exporter/settings/company');const orig=await verify('exporter');
+ await go('chamber/setup/exporters');await table.waitFor();const known=await table.locator('tr td:first-child small').allTextContents();
+ await table.locator('tr').first().click();const existing=await verify('chamber');check('matches row',known.some(v=>v.includes(existing)));
+ await go('chamber/setup/exporters');await table.waitFor();await page.locator('main .new-record').first().click();
+ const created=await verify('created');check('automatic reference',/^DEM\d{7}$/.test(created)&&!known.some(v=>v.includes(created))&&orig!==created);
+ if(id==='en'&&!mobile){
+ const form=page.locator('main form').filter({has:page.locator('input[readonly]')}).first();
+ await form.locator('input[type=text]:not([readonly])').first().fill('Preview test company');
+ await form.locator('input[type=email]').first().fill('sample@example.com');
+ await form.locator('button.primary').last().click();await sleep(250);
+ await go('chamber/dashboard');await go('chamber/setup/exporters');await table.waitFor();
+ const row=table.locator('tr').filter({hasText:'Preview test company'});await row.first().waitFor();
+ check('saved in test browser',(await row.first().textContent()).includes(created));
+ await row.first().click();check('same after save',created===await verify('reopened'));
+ }
+ rec.good=true;
+ }catch(e){err(e)}finally{await ctx.close();save()}
+}
+(async()=>{const browser=await pw.chromium.launch();const jobs=[
+ ...['en','ca','et','et-en','ie','mt','nl'].flatMap(id=>[false,true].map(m=>[accounts,id,m])),
+ ...['et','et-en','en','ca'].flatMap(id=>[false,true].map(m=>[run,id,m])),
+ ...['en','ca','et','et-en','ie','mt','nl'].flatMap(id=>[false,true].flatMap(m=>['light','dark'].map(t=>[boards,id,m,t])))
+ ];await Promise.all([1,2,3,4].map(async()=>{while(jobs.length){let [fn,id,m,t]=jobs.shift();await fn(browser,id,m,true,t)}}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
 
