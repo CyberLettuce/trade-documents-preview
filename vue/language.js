@@ -27,7 +27,7 @@ function cellText(node,language,output){
    return output.replace(/automaticamente/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/automaatselt/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/geaccepteerd/g,'geaccep\u00adteerd').replace(/Goedgekeurd/g,'Goed\u00adgekeurd').replace(/aktsepteeritud/g,'aktsep\u00adteeritud');
  }
  if(!['et','nl'].includes(language)||!node.parentElement?.closest('td.document-col, .overview-grid td:nth-child(2)'))return output;
- return output.replace(/Importcertificaat/g,'Import\u00adcertificaat').replace(/Importsertifikaat/g,'Import\u00adsertifikaat')
+ return output.replace(/Invoercertificaat/g,'Invoer\u00adcertificaat').replace(/Importcertificaat/g,'Import\u00adcertificaat').replace(/Importsertifikaat/g,'Import\u00adsertifikaat')
    .replace(/Ühendkuningriigi/g,'Ühend\u00adkuningriigi').replace(/päritolusertifikaat/g,'päritolu\u00adsertifikaat');
 }
 export function installLanguage(getLanguage,root=document.body){let observer,scheduled=false,generation=0,destroyed=false;const source=new WeakMap(),attributes=new WeakMap();const excluded=node=>node.closest?.('[translate="no"],script,style,svg,canvas,.certificate-sheet,.signature-thumb');

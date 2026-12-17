@@ -364,7 +364,7 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
 #main .chamber-posts .page-heading p {margin:0}
 #main .chamber-posts .button-row {flex-wrap:wrap;gap:6px}
 #main .post-bar {display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:20px 0 14px}
-#main .post-bar label {display:flex;align-items:center;gap:10px;margin:0;flex-wrap:wrap}
+#main .post-bar label {display:flex;flex-direction:row;align-items:center;gap:10px;margin:0;flex-wrap:wrap}
 #main .post-bar select {width:auto;max-width:100%;margin:0}
 #main .post-bar [role=status] {margin-inline-start:auto}
 #main .post-item {border:1px solid var(--line);background:var(--surface);border-radius:6px;margin-block:10px}
@@ -402,7 +402,7 @@ html:lang(pt) #main .pdf-controls label:first-child {min-width:0;max-width:100%;
 
 #main .editor-outline>button.mobile-step-picker::before {display:none}
 label.chamber-list-upload {position:relative}
-label.chamber-list-upload input[type=file] {position:absolute!important;inset:0!important;height:100%!important;width:100%!important;opacity:0;cursor:pointer;margin:0!important;padding:0!important}
+label.chamber-list-upload input[type=file] {position:absolute!important;min-height:0!important;min-block-size:0!important;inset:0!important;height:100%!important;width:100%!important;opacity:0;cursor:pointer;margin:0!important;padding:0!important}
 label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-offset:2px}
 #main .staff-table .staff-summary {display:none}
 @media(max-width:760px) {
@@ -446,7 +446,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
 }
 @container exporttasks (max-width:370px){
  #main .announcement-first .work-column>.card {padding:12px}
- #main .announcement-first .work-column .recent-row {column-gap:5px}
+ #main .announcement-first .work-column .recent-row {column-gap:5px;grid-template-columns:minmax(0,1fr) fit-content(41%) 36px}
  #main .announcement-first .work-column .recent-row>.badge {padding-inline:4px}
 }
 
@@ -455,4 +455,4 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
 #main .chamber-dashboard .work-column .chamber-dashboard-actions {max-width:100%;flex-wrap:wrap}
 #main .chamber-dashboard .work-column .chamber-dashboard-actions button {white-space:normal;height:auto;max-width:100%}
 #main .chamber-list-upload::before,#main .chamber-list-upload::after{display:none}
-#main label.chamber-list-upload{overflow:hidden}
+#main label.chamber-list-upload{isolation:isolate}

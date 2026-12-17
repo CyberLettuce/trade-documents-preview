@@ -72,7 +72,7 @@ async function runSite(browser,id){
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
     const rec=await p.evaluate(scanPage,{id,name,w});log.push(rec);
     const keyShot=full&&['chamber/setup/content','chamber/applications/sample-12','chamber/queue-2','chamber/post','chamber/user','chamber/setup/staff','chamber/setup/exporters/account-1','chamber/dashboard','exporter/dashboard','chamber/applications','exporter/applications','chamber/claims','chamber/setup/exporters','exporter/stored/clients','exporter/settings/profile','chamber/reports','exporter/reports','chamber/applications/sample-0','exporter/applications/sample-draft-20261117-ata','exporter/guides','chamber/help','chamber/account','exporter/options'].includes(name);
-    if((keyShot&&w!==768)||name==='chamber/dashboard'&&w===768&&id==='nl'||w===1366&&name.endsWith('/dashboard')||full&&took<12&&(rec.overflow>1||rec.hits.some(x=>x[0]==='collision'||x[0]==='cover'))){await shot(name+'-'+w);took++}
+    if((keyShot&&w!==768)||name==='chamber/dashboard'&&w===768&&id==='nl'||name==='exporter/dashboard'&&w===320&&id==='pt'||w===1366&&name.endsWith('/dashboard')||full&&took<12&&(rec.overflow>1||rec.hits.some(x=>x[0]==='collision'||x[0]==='cover'))){await shot(name+'-'+w);took++}
    }
    if(p.viewportSize().width!==1366)await p.setViewportSize({width:1366,height:860});
  }
@@ -105,6 +105,16 @@ async function runSite(browser,id){
        await openUser();await L('.signature-upload img').first().waitFor({timeout:1800});await p.keyboard.press('Escape');
        await click('.staff-table .row-actions button:nth-child(2)');await L('.user-signature').waitFor();if(await L('.signature-upload img').count())throw Error('signature carried over to copy');await p.keyboard.press('Escape');
        log.push({id,signature:'saved, reopened and not copied'});
+       await openUser();
+       const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=420;c.height=120;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,420,120);g.fillStyle='#212121';g.font='italic 44px sans-serif';g.fillText('Sample only',30,80);return c.toDataURL('image/png').split(',')[1]});
+       await L('.signature-upload input[type=file]').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+       await L('.signature-upload .crop-source').waitFor();
+       await click('.signature-upload button.primary');
+       await click('dialog[open] form .dialog-actions button.primary');
+       await sleep(150);await openUser();
+       if(!await L('.signature-upload img').first().getAttribute('src').then(v=>v.startsWith('data:image/')))throw Error('file signature missing');
+       await p.keyboard.press('Escape');log.push({id,signature:'PNG selected and saved'});
+      
       }
     }
     if(full&&key==='setup/pricing'){
@@ -141,7 +151,7 @@ async function runSite(browser,id){
       if(displayed!==6)throw Error('shortcuts shown '+displayed);
       await click('.edit-tools');if(await enabled.count()!==6)throw Error('six not retained');
       await click('.quick-access-footer button:first-child');await click('.quick-access-footer .primary');
-      log.push({id,role,quick:displayed,rule});
+      log.push({id,role,quick:displayed,rule});await L('.toast').waitFor({state:'hidden',timeout:4800}).catch(()=>{});
       await click('.chamber-button');await inspect(role+'/contact',[1366,390]);await click('.help-tabs button:nth-child(2)');await inspect(role+'/guides',[1366,390]);await click('.help-tabs button:nth-child(3)');await inspect(role+'/help',[1366,390]);await p.keyboard.press('Escape');
     }
     if(full&&key==='applications'){
