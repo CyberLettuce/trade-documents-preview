@@ -80,15 +80,21 @@ function examine(){
 
 async function edge(browser,mobile,role){
  const ctx=await browser.newContext({viewport:{width:mobile?390:1366,height:mobile?760:705},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'});
- const page=await ctx.newPage();page.setDefaultTimeout(6400);
+ const page=await ctx.newPage();page.setDefaultTimeout(12000);
  const error=e=>log.push({type:'edge',mobile,role,error:String(e).slice(0,250)});page.on('pageerror',error);
  const css=fs.readFileSync(path.resolve('_site-check/vue/top-navigation.css'),'utf8');
  await page.route('**/vue/top-navigation.css*',route=>route.fulfill({body:css,contentType:'text/css'}));
  const go=async p=>{await page.evaluate(h=>location.hash='#/'+h,role+'/'+p);await delay(190)};
  try{
- await load(page,'en');
+ await load(page,'en');await delay(850);
  for(const theme of ['light','dark']){
-  await go('settings/appearance');await page.locator('select:has(option[value=dark])').first().selectOption(theme);await delay(130);
+  for(let attempt=0;attempt<3;attempt++){
+  await go('settings/appearance'); const sel=page.locator('select:has(option[value=dark])').first();
+  if(await sel.isVisible()){await sel.selectOption(theme);await delay(200);break}
+  await delay(850);
+  if(attempt===2)throw Error('Could not open theme menu for '+page.url())
+  }
+  if(await page.evaluate(()=>document.documentElement.dataset.theme)!==theme)throw Error('Wrong theme at '+page.url())
   await go('applications');const tabs=page.locator('.application-queue-tabs button');
   await tabs.first().waitFor();
   for(const w of mobile?[390,320,375,414]:[1366,1920,1024,768,1200]){
@@ -109,7 +115,7 @@ async function edge(browser,mobile,role){
     }
     if(role==='chamber'){const button=page.locator('th.reference-col .column-sort-button').first();await button.click();await delay(80);
     rec.sort=await page.locator('th.reference-col').first().getAttribute('aria-sort');
-    }else if(w>=1366){const cb=page.locator(".queue-table-container th input[type=checkbox]").first(); if(await cb.isVisible()){await cb.check();rec.selection=await cb.isChecked();await cb.uncheck()}} rec.sticky=await page.evaluate(async()=>{
+    }else if(w>=1366){const cb=page.locator(".queue-table-container th input[type=checkbox]").first(); if(await cb.isVisible()){await cb.check();rec.selection=await cb.isChecked();if(w===1366&&tab===0){const {x,y,width}=info.box;await page.screenshot({fullPage:true,path:path.join(out,'uk-selected-'+theme+'.png'),clip:{x:Math.floor(x)-3,y:Math.floor(y)-4,width:Math.ceil(width)+6,height:110}})}await cb.uncheck()}} rec.sticky=await page.evaluate(async()=>{
      const card=document.querySelector('.queue-table-container'),thead=card.querySelector('thead'),top=document.querySelector('.portal-top');
      const nav=()=>top.getBoundingClientRect().bottom;window.scrollBy({top:card.getBoundingClientRect().top-nav()+110,behavior:'instant'});await new Promise(r=>setTimeout(r,60));
      const tr=thead.getBoundingClientRect();return {left:card.getBoundingClientRect().top,nav:nav(),gap:tr.top-nav(),room:card.getBoundingClientRect().bottom-nav()-tr.height}
@@ -144,4 +150,4 @@ async function sweep(browser,id){
  }
  }catch(e){log.push({type:'width',id,error:String(e).slice(0,240)})}finally{save();await ctx.close()}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=[...[true,false].flatMap(m=>['chamber','exporter'].map(role=>[edge,m,role])),...countries.map(id=>[sweep,id])];await Promise.all([1,2,3,4].map(async()=>{while(jobs.length){const [fn,...args]=jobs.shift();await fn(browser,...args)}}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
+(async()=>{const browser=await pw.chromium.launch(),jobs=[...[true,false].flatMap(m=>['chamber','exporter'].map(role=>[edge,m,role])),...countries.map(id=>[sweep,id])];await Promise.all([1,2,3].map(async()=>{while(jobs.length){const [fn,...args]=jobs.shift();await fn(browser,...args)}}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
