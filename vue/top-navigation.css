@@ -70,7 +70,10 @@ html[data-layout=horizontal] {
   html[data-layout=horizontal] body #app main#main {margin-inline:0!important;inline-size:100%;max-inline-size:none;padding-inline:var(--portal-gutter);padding-top:16px}
   html[data-layout=horizontal] body #app main#main.application-editor-page {padding-block-start:8px}
   html[data-layout=horizontal] body #app #main :is(.review-actions,.editor-action-bar) {inset-inline:0!important;padding-inline:var(--portal-gutter)}
+  /* Only a table that scrolls with the page sits behind the header.
+     Nested report tables have their own scroll origin. */
   [data-layout=horizontal] #main .table-card th {top:var(--portal-header)}
+  [data-layout=horizontal] #main .table-card .table-scroll th {top:0}
   [data-layout=horizontal] #main .tabs-toolbar {border:0;margin:0 0 12px}
   html[data-layout=horizontal] body #main .tabs-toolbar .status-tabs {
     display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;overflow:visible;
@@ -218,4 +221,39 @@ html[data-layout=horizontal] {
  .portal-home small{white-space:normal}
  .portal-home .portal-country{display:none}
  .portal-top .portal-home{gap:0}
+}
+
+/* Keep labels readable at zoom and in translations with longer words. */
+html[data-layout=horizontal] :is(.portal-shortcut-list button,.help-tabs button,.chamber-help h2,.chamber-help h3,#main .section-tabs button,#main .card-heading h2,#main .button-row button,#main .field>span,#main .fields-grid label,#main .report-metric-label,#main .queue-shortcuts button,#main .table-card th,#main .table-card th button) {
+  min-inline-size:0;max-inline-size:100%;white-space:normal;word-break:normal;
+  overflow-wrap:anywhere;hyphens:auto;line-height:1.4;text-wrap:pretty;
+}
+#main .section-tabs button,.portal-shortcut-list button,#main .button-row button {block-size:auto}
+:is(.portal-shortcut-list button,.help-tabs button,#main .section-tabs button,#main .queue-shortcuts button) .icon{flex-shrink:0}
+#main :is(.fields-grid,.card-heading,.button-row,.section-picker)>* {min-inline-size:0}
+#main .portal-setting>div{min-height:40px}
+#main .portal-setting a{display:inline-block;overflow-wrap:anywhere}
+#main .portal-setting img{height:auto}
+#main .section-picker select{max-inline-size:100%}
+#main .report-table th button{block-size:auto}
+.chamber-help .guide-card strong{min-width:0;white-space:normal;hyphens:auto;overflow-wrap:anywhere}
+.chamber-help :is(.guide-card,.chamber-block){block-size:auto}
+dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
+.portal-tools .chamber-button>.icon{flex:none}
+@media(min-width:1161px) and (max-width:1280px){
+  html:not([lang=en]) .portal-account .account-title{display:none}
+}
+@media(min-width:1281px) and (max-width:1399px){
+  html[lang=en] .portal-tools .chamber-button span:not(.icon){display:inline}
+}
+@media(min-width:761px) and (max-width:900px){
+  #portal-links a{padding-inline:3px}
+  #portal-links{gap:4px}
+}
+@media(max-width:550px){
+  .chamber-help .help-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .chamber-help .help-tabs button{padding-inline:1px;min-height:46px;line-height:1.3;text-wrap:balance}
+  .chamber-help .guide-cards,.chamber-help .content-grid{grid-template-columns:minmax(0,1fr)}
+  .portal-home small {white-space:normal}
+  .portal-home .portal-country{overflow-wrap:anywhere}
 }

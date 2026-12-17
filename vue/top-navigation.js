@@ -69,7 +69,7 @@ export const TopNavigation = {
         </a>
       </nav>
       <div class="portal-tools">
-        <button type="button" class="chamber-button" aria-label="Your chamber" aria-haspopup="dialog" @click="close();app.go('help')">
+        <button type="button" class="chamber-button" aria-label="Your chamber" data-tip="Your chamber" aria-haspopup="dialog" @click="close();app.go('help')">
           <Icon name="exporters"/><span>Your chamber</span>
         </button>
         <QuickAccess @account="$emit('account')"/>

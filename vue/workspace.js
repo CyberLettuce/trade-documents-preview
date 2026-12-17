@@ -9,8 +9,6 @@ for(const list of [ws.content.draft,ws.content.published]){
   const welcome=list?.find(block=>block.id==='welcome2');
   if(welcome?.body==='Find guidance, contact details and announcements in both dashboard views.')welcome.body='Open Your chamber for contact details, document guides and support.';
 }
-delete ws.dashboard;
-if(ws.preferences)delete ws.preferences.dashboardChoice;
 if(!ws.content.publishedAt){ws.content.published=clone(ws.content.draft);ws.content.publishedAt=now();}
 export const activeAccount=computed(()=>ws.accounts.find(a=>a.id===ws.activeAccount)||ws.accounts[0]);
 export const activeUser=computed(()=>ws.users.find(u=>u.id===ws.activeUser)||ws.users[0]);

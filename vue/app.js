@@ -57,7 +57,7 @@ function syncRoute(){
   flushRecords();
   const original=location.hash||'#/chamber/dashboard';
   let path=original.replace(/^#\/chamber\/exporters(?=\/|$)/,'#/chamber/setup/exporters')
-    .replace(/^#\/(exporter|chamber)\/settings\/dashboard$/, '#/$1/settings/appearance');
+    .replace(/^#\/(exporter|chamber)\/settings\/dashboard$/, '#/$1/settings');
   const oldHelp=path.match(/^#\/(exporter|chamber)\/help(?:\/(support|guides))?$/);
   helpTab.value=oldHelp?(oldHelp[2]||'contact'):'';
   if(oldHelp)path='#/'+oldHelp[1]+'/dashboard';

@@ -22,6 +22,7 @@ function add(name) {
   if (!selected.has(name)) { selected.add(name); queue.push(name); }
 }
 add('index.html');
+add('react.html'); // Preserve the original application and all its assets.
 add('previews/slimmer-rows/index.html');
 add('previews/site-review/index.html');
 add('previews/wcag22/index.html');
@@ -63,3 +64,4 @@ for (const name of [...selected].sort()) {
   bytes += stat.size;
 }
 console.log(JSON.stringify({ output, files: selected.size, bytes, modules: [...selected].filter(name => /\.(?:m?js|css)$/.test(name) && !name.startsWith('assets/pdfjs-5.6.205/')).sort() }, null, 2));
+

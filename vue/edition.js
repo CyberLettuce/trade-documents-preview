@@ -13,7 +13,15 @@ const root=globalThis.document?.documentElement;
 const code=root?.dataset.portal || root?.dataset.siteLanguage || '';
 export const portal=portals.find(p=>p.id===code) || portals[0];
 export const siteLanguage=portal.id==='et'&&root?.dataset.siteLanguage==='en'?'en':portal.language;
-const workspaceKey=code==='et'&&siteLanguage==='en'?'et-en':code;
+// Keep the pre-portal Vue account, draft and PDF keys for existing UK visitors.
+function originalUKWorkspace(){
+  try{
+    const k='trade-documents-vue-comparison-v1';
+    return !!['','-ui','-workspace'].some(s=>localStorage.getItem(k+s)!==null)
+      && !['','-ui','-workspace'].some(s=>localStorage.getItem(k+':en'+s)!==null);
+  }catch{return false}
+}
+const workspaceKey=portal.id==='en'&&originalUKWorkspace()?'':portal.id==='et'&&siteLanguage==='en'?'et-en':portal.id;
 export const siteKey=key=>workspaceKey?key+':'+workspaceKey:key;
 export function siteLink(id) {
   const [,workspace,page] = location.hash.split('/');

@@ -30,12 +30,37 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
    const url=p.url();
    await click('.chamber-button');await L('dialog[open] .contact-info a[href^="mailto:"]').waitFor();
    assert(await L('dialog[open] .contact-info a[href^="tel:"]').isVisible());
-   await noOverflow();await shot((p.viewportSize().width<761?'mobile-':'')+'contact');
+   await noOverflow();await p.waitForTimeout(200);await shot((p.viewportSize().width<761?'mobile-':'')+'contact');
    await click('.help-tabs button:nth-child(2)');assert(await L('.guide-card').count()>=6);await click('.guide-card');
    await L('dialog[open]').nth(1).waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(130);
    await click('.help-tabs button:nth-child(3)');await L('.chamber-help textarea').first().waitFor();await noOverflow();
    await p.keyboard.press('Escape');await L('.chamber-help').waitFor({state:'hidden'});assert.equal(url,p.url());
  };
+ await check('overview',async()=>{
+   const geometry=()=>p.evaluate(()=>{
+     const table=document.querySelector('#report-results .report-table');
+     const box=el=>el.getBoundingClientRect(),ths=[...table.querySelectorAll('thead th')],first=table.querySelector('tbody tr');
+     return {top:Math.round(box(table).top),headerTop:Math.round(box(ths[0]).top),overlap:Math.round(Math.max(...ths.map(th=>box(th).bottom))-box(first).top),rows:table.tBodies[0].rows.length};
+   });
+   for(const role of ['chamber','exporter']){
+     for(const w of (engine==='chromium'?[1824,1024,390]:[1366,390])){
+       await p.setViewportSize({width:w,height:w===390?844:810});await go('en',role+'/reports');
+       await L('#report-results .report-table tbody tr').first().waitFor();await L('#report-results').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));await p.waitForTimeout(120);
+       const bounds=await geometry();results.push({engine,report:role,w,...bounds});await shot(role+'-overview-'+w);
+       assert(bounds.overlap<=1&&Math.abs(bounds.top-bounds.headerTop)<=1,'Report headings cover a record');
+       await p.evaluate(()=>window.scrollBy(0,120));await p.waitForTimeout(110);assert((await geometry()).overlap<=1);
+       if(role==='chamber'&&w>760){await click('#report-results th button');await p.waitForTimeout(160);assert((await geometry()).overlap<=1)}
+       await noOverflow();
+     }
+   }
+ });
+ await p.setViewportSize({width:1366,height:800});
+ await check('exporter-profile',async()=>{
+   await go('en','exporter/dashboard');await click('#portal-links a[href$="/settings"]');await byText('#main h2','My account').waitFor();
+   await byText('#main .section-tabs button','Company details').click();await byText('#main h2','Company details').waitFor();assert(!/VAT number/i.test(await L('#main').innerText()));await shot('company');
+   await byText('#main .section-tabs button','Language & display').click();await L('.portal-setting').waitFor();
+   await click('#portal-links a[href$="/settings"]');await byText('#main h2','My account').waitFor();await shot('profile');
+ });
  await check('setup',async()=>{
    await go('en','chamber/dashboard');assert.equal(await L('#portal-links a').count(),6);await shot('dashboard');
    await click('#portal-links a[href$="/setup"]');await L('.wide-manage').first().waitFor({state:'attached'});
@@ -52,13 +77,13 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
  await check('settings',async()=>{
    await go('en','chamber/settings/appearance');await L('.portal-setting').waitFor();await inspect('settings');
    assert(!/Navigation layout|Exporter dashboard|Sidebar dock/.test(await L('#main').innerText()));
-   await byText('main .section-tabs button','Chamber details').click();assert(!/VAT registration/i.test(await L('#main').innerText()));await shot('details');
+   await byText('main .section-tabs button','Chamber details').click();await byText('main h2','Chamber details').waitFor();assert(!/VAT registration/i.test(await L('#main').innerText()));await shot('details');
    await byText('main .section-tabs button','Configuration').click();await p.waitForTimeout(90);assert(!/Signatories|Workflow steps/.test(await L('#main').innerText()));await shot('configuration');
    await click('.portal-account');await shot('my-account');assert.equal(await L('.site-change,#language-sites').count(),0);
    assert(!/layout|sidebar dock|language/i.test(await L('.portal-shortcut-list').innerText()));
    await click('.edit-tools');await L('.quick-access-picker').waitFor();assert(!/layout|sidebar dock|language/i.test(await L('.quick-access-picker').innerText()));await p.keyboard.press('Escape');
    await click('.portal-account');await click('.portal-who button');await L('dialog[open]').waitFor();assert(!/Navigation layout/.test(await L('dialog[open]').innerText()));await p.keyboard.press('Escape');
-   await go('en','exporter/settings/dashboard');await L('.portal-setting').waitFor();assert(!/Dashboard preferences|Navigation layout/.test(await L('#main').innerText()));
+   await go('en','exporter/settings/dashboard');await byText('#main h2','My account').waitFor();assert(!/Dashboard preferences|Navigation layout/.test(await L('#main').innerText()));
  });
  await check('contact',async()=>{
    await go('en','exporter/dashboard');await L('.announcement-first .chamber-content').waitFor();
@@ -81,8 +106,12 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
    await L('.estonia-language').selectOption('et');await p.waitForURL('**/et.html#/exporter/settings/appearance');
  });
  if(engine==='chromium'){
+  await check('links',async()=>{
+    await p.goto(new URL('../#chamber/dashboard',url).href);await p.waitForURL('**/react.html#chamber/dashboard');await L('#root').waitFor({state:'attached'});await p.waitForTimeout(280);assert((await L('#root').innerText()).trim().length>15);
+    await p.goto(new URL('../',url).href);await click('a[href*="ca.html#/chamber"]');await L('#main').waitFor();assert(p.url().includes('ca.html#/chamber/applications'));
+  });
   await check('countries',async()=>{
-   await p.goto(url+'portals.html');await p.waitForTimeout(150);assert.equal(await L('tbody a').count(),14);await shot('countries');await p.setViewportSize({width:360,height:812});await noOverflow();await shot('mobile-countries');
+   await p.goto(new URL('../',url).href);await p.waitForTimeout(150);assert.equal(await L('tbody a').count(),14);await shot('countries');await p.setViewportSize({width:360,height:812});await noOverflow();await shot('mobile-countries');
    await p.setViewportSize({width:1440,height:880});
    await go('en','exporter/applications');await click('.application-options .primary');await L('dialog[open] input[required]').first().fill('UK-SITE-ONLY');await click('dialog[open] button.primary');await L('.editor-fields').waitFor();await p.waitForTimeout(420);
    await click('.chamber-button');await L('dialog[open] .contact-info').waitFor();await p.keyboard.press('Escape');await L('.editor-fields').waitFor();
@@ -103,6 +132,28 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
     await p.keyboard.press('Escape');
    }
    results.push({keys:await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.includes('comparison-v1:')&&!k.endsWith('-ui')).map(k=>[k,localStorage[k].includes('UK-SITE-ONLY')]))});
+  });
+  await check('wrapping',async()=>{
+    const scan=async(code,route,width)=>{
+      await p.waitForTimeout(140);
+      const data=await p.evaluate(()=>{
+        const nav=document.querySelector('#portal-links'),sel='.section-tabs button,.card-heading h2,.chamber-help button,.shortcut-grid button,.report-metric-label,.portal-tools button,.portal-tools summary,.queue-shortcuts button,.portal-setting,.fields-grid label,.account-table th button,.application-table th button,.report-table th button,#portal-links a,.page-heading button,.portal-home';
+        const items=[...document.querySelectorAll(sel)].filter(el=>el.offsetWidth&&el.offsetHeight);
+        const cut=items.filter(el=>el.scrollHeight-el.clientHeight>3||el.scrollWidth-el.clientWidth>3).map(el=>[el.innerText?.slice(0,45),el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight]);
+        return {overflow:document.documentElement.scrollWidth-innerWidth,extraRows:new Set([...nav.children].map(x=>x.offsetTop)).size,cut};
+      });
+      if(data.overflow>0||data.extraRows>1||data.cut.length)results.push({code,route,width,wrap:data});
+    };
+    for(const code of ['nl','et','pt','en']){
+     for(const route of ['chamber/setup/exporters','chamber/settings/appearance','chamber/reports','exporter/dashboard','exporter/settings']){
+      await p.setViewportSize({width:1366,height:804});await go(code,route);await scan(code,route,1366);
+      for(const w of [768,390,320]){await p.setViewportSize({width:w,height:820});await scan(code,route,w)}
+      if(route==='exporter/dashboard'){
+        await click('.chamber-button');await L('.chamber-help').waitFor();await scan(code,'contact',320);await shot('small-help-'+code);await click('.help-tabs button:nth-child(2)');await scan(code,'guides',320);await p.keyboard.press('Escape');
+      }
+     }
+    }
+    results.push({languageChecks:88});
   });
   await check('layouts',async()=>{
    for(const width of [320,768,1024,1161,1440]){
