@@ -1,7 +1,7 @@
 import {visibleContent} from './interface-model.js?v=2026-12-15-portal3';
 import {Feedback} from './profile.js?v=2026-11-24-dashboard-image-r1';
 import {inChamber} from './workspace-tools.js?v=2026-11-24-dashboard-image-r1';
-import {ref,computed,watch,defineAsyncComponent} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
+import {ref,computed,watch,nextTick,defineAsyncComponent} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {ws,useApp,activeAccount,admin,safeLink,formatDate,audit} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {STORED_TYPES,SETUP_TYPES,documentTypes} from './workspace-model.js?v=2026-11-20-acceptance-r1';
 const RecordManager=defineAsyncComponent(()=>import('./records.js?v=2026-12-15-portal3').then(module=>module.RecordManager));
@@ -51,4 +51,96 @@ const setup=computed({
   get(){const key=app.route.value.split('/')[3];return Object.hasOwn(sections,key)?key:'content'},
   set(key){app.go('setup/'+key)}
 });const types=computed(()=>Object.entries(STORED_TYPES).filter(([key])=>key!=='clients'||(app.clientsEnabled&&activeAccount.value.agent)));watch(app.route,()=>{const part=app.route.value.split('/')[3];if(types.value.some(([id])=>id===part))stored.value=part;else if(part==='clients'){stored.value='buyers';history.replaceState(null,'','#/exporter/stored/buyers')}},{immediate:true});watch(types,choices=>{if(!choices.some(([id])=>id===stored.value))stored.value='buyers'});return{app,ws,stored,setup,sections,types,STORED_TYPES,SETUP_TYPES,activeAccount,admin}},template:String.raw`<template v-if="app.page.value==='stored'"><label class="section-picker">Stored Data<select v-model="stored"><option v-for="[id,name] in types" :value="id">{{name}}</option></select></label><div class="section-tabs"><button v-for="[id,name] in types" :aria-pressed="stored===id" @click="stored=id">{{name}}</button></div><RecordManager :kind="stored" :title="STORED_TYPES[stored]" :rows="ws.saved[stored]" :accountId="stored==='clients'?activeAccount.id:undefined" :readonly="stored==='signatories'&&!admin"/></template><template v-else-if="app.page.value==='setup'"><label class="section-picker">Chamber setup<select v-model="setup"><option v-for="(name,id) in sections" :value="id">{{name}}</option></select></label><div class="section-tabs"><button v-for="(name,id) in sections" :aria-pressed="setup===id" @click="setup=id">{{name}}</button></div><ExportersPage v-if="setup==='exporters'"/><ContentManager v-else-if="setup==='content'"/><p v-if="setup==='staff'" class="muted">Add a signature to a user who signs documents. Other users can leave it blank.</p><RecordManager v-if="setup!=='exporters'&&setup!=='content'" :kind="setup" :title="SETUP_TYPES[setup]" :rows="ws[setup]"/></template><ReportsPage v-else-if="app.page.value==='reports'"/><SettingsPage v-else-if="app.page.value==='settings'"/><ClaimsPage v-else-if="app.page.value==='claims'"/>`};
-export const Notifications={emits:['close'],setup(){const app=useApp(),items=app.notifications;function open(item){if(!ws.readNotifications.includes(item.id))ws.readNotifications.push(item.id);app.go(item.target)}return{ws,items,open,markAll:()=>items.value.forEach(i=>{if(!ws.readNotifications.includes(i.id))ws.readNotifications.push(i.id)})}},template:String.raw`<Modal title="Notifications" @close="$emit('close')"><button @click="markAll">Mark all as read</button><ul class="notifications-list"><li v-for="item in items" :class="{unread:!ws.readNotifications.includes(item.id)}"><button class="text-button" @click="open(item);$emit('close')"><strong>{{item.title}}</strong><span translate="no">{{item.detail}}</span></button><button class="icon-button" aria-label="Dismiss notification" data-tip="Dismiss" @click="ws.dismissedNotifications.push(item.id)"><Icon name="close"/></button></li></ul><EmptyState v-if="!items.length" message="No notifications."/></Modal>`};
+export const Notifications={
+ emits:['close'],
+ setup(_,{emit}){
+  const app=useApp(),items=app.notifications,unreadOnly=ref(false),dismissed=ref(null);
+  const list=ref(null),allButton=ref(null);
+  const isUnread=id=>!ws.readNotifications.includes(id);
+  const visible=computed(()=>unreadOnly.value?items.value.filter(i=>isUnread(i.id)):items.value);
+  const records=computed(()=>new Map(app.visibleRecords.value.map(record=>['applications/'+record.id,record])));
+  function markRead(id){
+   if(isUnread(id))ws.readNotifications.push(id);
+  }
+  function markAll(){
+   items.value.forEach(item=>markRead(item.id));
+   allButton.value.focus();
+  }
+  function open(item){
+   markRead(item.id);
+   emit('close');
+   app.go(item.target);
+  }
+  function filter(unread){
+   unreadOnly.value=unread;
+   if(list.value)list.value.scrollTop=0;
+  }
+  // When a row disappears, keep keyboard focus near the user's place.
+  async function focusRow(index,selector){
+   await nextTick();
+   const buttons=list.value?.querySelectorAll(selector);
+   (buttons?.[Math.min(index,buttons.length-1)]||allButton.value)?.focus();
+  }
+  function toggleRead(item,index){
+   if(isUnread(item.id)){
+    markRead(item.id);
+    if(unreadOnly.value)focusRow(index,'.notice-read');
+   }else ws.readNotifications.splice(ws.readNotifications.indexOf(item.id),1);
+  }
+  function dismiss(item,index){
+   dismissed.value=item.id;
+   ws.dismissedNotifications.push(item.id);
+   focusRow(index,'.notice-dismiss');
+  }
+  function undo(){
+   const id=dismissed.value,index=ws.dismissedNotifications.indexOf(id);
+   if(index!==-1)ws.dismissedNotifications.splice(index,1);
+   dismissed.value=null;
+   const row=visible.value.findIndex(item=>item.id===id);
+   focusRow(row,'.notice-open');
+  }
+  return {items,visible,records,chamber:app.chamber,unreadCount:app.unreadCount,unreadOnly,
+   list,allButton,dismissed,isUnread,open,filter,markAll,toggleRead,dismiss,undo};
+ },
+ template:`
+ <Modal class="notice-panel" title="Notifications" @close="$emit('close')">
+   <div class="notice-tools">
+     <div class="notice-filters" role="group" aria-label="Filter notifications">
+       <button ref="allButton" type="button" :aria-pressed="!unreadOnly" @click="filter(false)">All <span>{{items.length}}</span></button>
+       <button type="button" :aria-pressed="unreadOnly" @click="filter(true)">Unread <span>{{unreadCount}}</span></button>
+     </div>
+     <button type="button" class="notice-all" :disabled="!unreadCount" @click="markAll"><Icon name="check"/>Mark all as read</button>
+   </div>
+   <ul v-if="visible.length" class="notice-list" ref="list" aria-label="Notifications">
+     <li v-for="(item,index) in visible" :key="item.id" :class="{'is-unread':isUnread(item.id)}">
+       <button type="button" class="notice-open" @click="open(item)">
+         <span class="notice-copy">
+           <span v-if="isUnread(item.id)" class="visually-hidden">Unread</span>
+           <template v-if="records.has(item.target)">
+             <span class="notice-title" v-if="chamber" translate="no">{{records.get(item.target).exporter}}</span>
+             <span class="notice-title" v-else>{{records.get(item.target).document}}</span>
+             <span class="notice-detail" translate="no">{{item.detail}}</span>
+           </template>
+           <span v-else class="notice-title" translate="no">{{item.detail}}</span>
+         </span>
+         <StatusLabel v-if="records.has(item.target)" :status="item.title==='Application submitted'?'Submitted':item.title"/>
+         <span v-else class="notice-event"><Icon :name="item.target.startsWith('claims/')?'claims':'report-clock'"/><span>{{item.title}}</span></span>
+       </button>
+       <div class="notice-actions">
+         <button type="button" class="icon-button notice-read" :aria-label="isUnread(item.id)?'Mark as read':'Mark as unread'" :data-tip="isUnread(item.id)?'Mark as read':'Mark as unread'" :aria-describedby="'notice-ref-'+index" @click="toggleRead(item,index)">
+           <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+             <path v-if="isUnread(item.id)" d="M2 8L10 2l8 6v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z M2 8l8 5 8-5"/>
+             <path v-else d="M3 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M2 5l8 6 8-6"/>
+           </svg>
+         </button>
+         <button type="button" class="icon-button notice-dismiss" aria-label="Dismiss notification" data-tip="Dismiss" :aria-describedby="'notice-ref-'+index" @click="dismiss(item,index)"><Icon name="close"/></button>
+         <span hidden translate="no" :id="'notice-ref-'+index">{{item.detail}}</span>
+       </div>
+     </li>
+   </ul>
+   <div v-else class="notice-empty" role="status"><Icon name="check"/><strong>{{unreadOnly?'No unread notifications':'No notifications.'}}</strong>
+     <button v-if="unreadOnly&&items.length" class="text-button" type="button" @click="filter(false)">View all notifications</button>
+   </div>
+   <div class="notice-undo" v-if="dismissed"><span role="status">Notification dismissed</span><button type="button" class="text-button" @click="undo">Undo</button></div>
+ </Modal>`
+};

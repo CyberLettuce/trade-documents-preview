@@ -33,6 +33,7 @@ const entries=[
   ["{0} pending · priority first, then waiting longest","{0} in afwachting · eerst prioriteit, daarna langste wachttijd","{0} ootel · esmalt prioriteetsed, siis kauem oodanud","{0} pending · priority first, then waiting longest","{0} pending · priority first, then waiting longest","{0} pendentes · primeiro os prioritários, depois os mais antigos","{0} pending · priority first, then waiting longest"],
   ["1 pending · priority first, then waiting longest","1 in afwachting · eerst prioriteit, daarna langste wachttijd","1 ootel · esmalt prioriteetsed, siis kauem oodanud","1 pending · priority first, then waiting longest","1 pending · priority first, then waiting longest","1 pendente · primeiro os prioritários, depois os mais antigos","1 pending · priority first, then waiting longest"],
   ["Unassigned applications","Niet-toegewezen aanvragen","Määramata taotlused","Unassigned applications","Unassigned applications","Pedidos por atribuir","Unassigned applications"],
+  ["Exporter accounts","Exporteursaccounts","Eksportijate kontod","Exporter accounts","Exporter accounts","Contas de exportador","Exporter accounts"],
   ["Review application {0}","Aanvraag {0} beoordelen","Vaata taotlus {0} üle","Review application {0}","Review application {0}","Analisar pedido {0}","Review application {0}"],
   ["View application {0}","Aanvraag {0} bekijken","Vaata taotlust {0}","View application {0}","View application {0}","Ver pedido {0}","View application {0}"],
   ["Manage account {0}","Account van {0} beheren","Halda kontot {0}","Manage account {0}","Manage account {0}","Gerir conta de {0}","Manage account {0}"],
@@ -265,7 +266,22 @@ const entries=[
   ["Change the holder in Box A, the goods type in Box C and the itinerary in Box P.","Wijzig de houder in vak A, het goederentype in vak C en de reisroute in vak P.","Muutke valdajat lahtris A, kauba liiki lahtris C ja marsruuti lahtris P.","عدّل الحامل في الخانة A ونوع البضائع في الخانة C ومسار الرحلة في الخانة P.","Ändra innehavaren i ruta A, varutypen i ruta C och resplanen i ruta P.","Altere o titular na casa A, o tipo de mercadoria na casa C e o itinerário na casa P.","Ret indehaveren i felt A, varetypen i felt C og rejseplanen i felt P."],
   ["Explain the origin of imported goods here. Arrange delivery of the documents in Supporting Evidence.","Licht hier de herkomst van ingevoerde goederen toe. Geef bij Bewijsstukken aan hoe u de documenten indient.","Selgitage imporditud kauba päritolu. Valige tõendite jaotises dokumentide esitamise viis.","وضّح هنا منشأ البضائع المستوردة. حدّد وسيلة تسليم المستندات في قسم الأدلة الداعمة.","Ange här de importerade varornas ursprung. Välj hur dokumenten ska lämnas in under Styrkande handlingar.","Indique a origem das mercadorias importadas. Escolha a forma de entrega em Documentos comprovativos.","Angiv de importerede varers oprindelse her. Vælg leveringsmåden under Bilag."],
   ["No exporter account is linked to this application.","Er is geen exporteursaccount gekoppeld.","Taotlusega ei ole seotud eksportija kontot.","لا يرتبط بهذا الطلب حساب مصدّر.","Inget exportörskonto är kopplat till ansökan.","Nenhuma conta de exportador associada a este pedido.","Ingen eksportørkonto er knyttet til ansøgningen."],
-  ["The notes could not be saved. Try again.","Opslaan is mislukt. Probeer het opnieuw.","Märkmeid ei saanud salvestada. Proovige uuesti.","تعذّر حفظ الملاحظات. حاول مجددًا.","Anteckningarna kunde inte sparas. Försök igen.","Não foi possível guardar as notas. Tente novamente.","Noterne kunne ikke gemmes. Prøv igen."]
+  ["The notes could not be saved. Try again.","Opslaan is mislukt. Probeer het opnieuw.","Märkmeid ei saanud salvestada. Proovige uuesti.","تعذّر حفظ الملاحظات. حاول مجددًا.","Anteckningarna kunde inte sparas. Försök igen.","Não foi possível guardar as notas. Tente novamente.","Noterne kunne ikke gemmes. Prøv igen."],
+  ["Notifications","Meldingen","Teavitused","Notifications","Notifications","Notifications","Notifications"],
+  ["Filter notifications","Meldingen filteren","Filtreeri teavitusi","Filter notifications","Filter notifications","Filter notifications","Filter notifications"],
+  ["Unread","Ongelezen","Lugemata","Unread","Unread","Unread","Unread"],
+  ["Mark all as read","Alles als gelezen markeren","Märgi kõik loetuks","Mark all as read","Mark all as read","Mark all as read","Mark all as read"],
+  ["Mark as read","Als gelezen markeren","Märgi loetuks","Mark as read","Mark as read","Mark as read","Mark as read"],
+  ["Mark as unread","Als ongelezen markeren","Märgi lugemata teavituseks","Mark as unread","Mark as unread","Mark as unread","Mark as unread"],
+  ["Dismiss notification","Melding verwijderen","Eemalda teavitus","Dismiss notification","Dismiss notification","Dismiss notification","Dismiss notification"],
+  ["Dismiss","Verwijderen","Eemalda","Dismiss","Dismiss","Dismiss","Dismiss"],
+  ["No unread notifications","Geen ongelezen meldingen","Lugemata teavitusi pole","No unread notifications","No unread notifications","No unread notifications","No unread notifications"],
+  ["No notifications.","Geen meldingen.","Teavitusi pole.","No notifications.","No notifications.","No notifications.","No notifications."],
+  ["View all notifications","Alle meldingen bekijken","Vaata kõiki teavitusi","View all notifications","View all notifications","View all notifications","View all notifications"],
+  ["Notification dismissed","Melding verwijderd","Teavitus eemaldatud","Notification dismissed","Notification dismissed","Notification dismissed","Notification dismissed"],
+  ["Undo","Ongedaan maken","Võta tagasi","Undo","Undo","Undo","Undo"],
+  ["Open claim","Openstaande claim","Avatud nõue","Open claim","Open claim","Open claim","Open claim"],
+  ["Formal undertaking renewal due","Formele verbintenis verlengen","Ametlikku kohustust tuleb pikendada","Formal undertaking renewal due","Formal undertaking renewal due","Formal undertaking renewal due","Formal undertaking renewal due"],
 ];
 export function portalWords(language){
   const index=languages.indexOf(language);
