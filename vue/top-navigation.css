@@ -15,13 +15,14 @@ html[data-layout=horizontal] {
 .portal-home>.icon {inline-size:32px;block-size:34px;background:var(--tint)}
 .portal-top .navigation-trigger,#portal-links>a>.icon {display:none}
 #portal-links {display:flex;align-items:stretch;align-self:stretch;gap:clamp(6px,1.05vw,25px);flex-wrap:wrap;min-width:0}
+#portal-links a, .portal-tools .chamber-button, .portal-launcher>summary.portal-account {
+  font-size:.875rem;font-weight:600;line-height:1.5;color:var(--text);
+}
 #portal-links a {
   display:flex;align-items:center;gap:6px;position:relative;text-decoration:none;
-  max-width:100%;min-height:61px;line-height:1.35;color:var(--muted);padding:6px 5px;
-  font-size:.875rem;font-weight:500;overflow-wrap:anywhere;
+  max-width:100%;min-height:61px;padding:6px 5px;overflow-wrap:anywhere;
 }
-#portal-links a:hover {color:var(--brand)}
-#portal-links a[aria-current] {color:var(--brand);font-weight:700}
+#portal-links a:is(:hover,[aria-current]) {color:var(--brand)}
 #portal-links a[aria-current]::after {content:"";position:absolute;inset: auto 3px -1px;height:3px;background:var(--brand);border-radius:2px}
 #portal-links .count {font-size:.75rem;min-width:19px;min-height:19px;padding:0 5px;font-weight:600}
 #portal-links [aria-current] .count {background:var(--tint);color:var(--brand)}
@@ -30,7 +31,7 @@ html[data-layout=horizontal] {
 .portal-launcher {position:relative}
 .portal-launcher>summary.portal-account {
  display:flex;list-style:none;align-items:center;gap:9px;position:relative;min-height:44px;
- padding:4px 6px;border-radius:6px;cursor:pointer;font-size:.875rem;font-weight:600;white-space:nowrap
+ padding:4px 6px;border-radius:6px;cursor:pointer;white-space:nowrap
 }
 .portal-launcher>summary:hover,.portal-launcher[open]>summary {background:var(--sidebar)}
 .portal-launcher>summary:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
@@ -111,7 +112,7 @@ html[data-layout=horizontal] {
   .portal-home {justify-self:start}
   .portal-top .portal-home {padding-block:6px}
   #portal-links {grid-row:2;grid-column:1/-1;gap:2px clamp(6px,1.4vw,19px)}
-  #portal-links a {min-height:42px;font-size:.855rem;padding-inline:3px}
+  #portal-links a {min-height:42px;padding-inline:3px}
 }
 @media screen and (max-width:760px) {
   html[data-layout=horizontal] {--portal-gutter:14px}
@@ -173,17 +174,17 @@ html[data-layout=horizontal] {
 @media (min-width:1161px) and (max-width:1360px) {
   html:not([lang=en]) .portal-top {column-gap:16px}
   html:not([lang=en]) #portal-links {gap:6px}
-  html:not([lang=en]) #portal-links a {font-size:.845rem}
+  html:not([lang=en]) #portal-links a {padding-inline:3px}
 }
 /* Keep the longer Dutch navigation labels together on smaller desktops. */
 @media screen and (min-width:1161px) and (max-width:1510px) {
   html[lang="nl"] .portal-top {column-gap:14px}
   html[lang="nl"] #portal-links {gap:6px}
-  html[lang="nl"] #portal-links a {padding-inline:3px;font-size:.855rem}
+  html[lang="nl"] #portal-links a {padding-inline:3px}
 }
 
 .portal-tools{display:flex;align-items:center;gap:12px}
-.portal-tools .chamber-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:44px;border:0;background:transparent;padding:6px 10px;font-weight:600;font-size:.875rem;white-space:nowrap}
+.portal-tools .chamber-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:44px;border:0;background:transparent;padding:6px 10px;white-space:nowrap}
 .portal-tools .chamber-button:hover{background:var(--sidebar);color:var(--brand)}
 .portal-tools .chamber-button .icon{width:18px;height:18px}
 .portal-country{font-weight:600}
@@ -312,19 +313,57 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
  #main #report-results .overview-grid th:nth-child(5) .column-sort-button{justify-content:center}
 }
 
-/* Give the three attention rows the same tracks, whether they link or filter. */
+/* Chamber tasks share one row when the work column is wide enough. */
 #main .chamber-dashboard .work-column {container:worklist / inline-size}
-#main .chamber-dashboard .card>.attention {
- display:grid;grid-template-columns:minmax(0,1fr) minmax(3ch,auto) 18px;
- column-gap:12px;align-items:center;justify-content:stretch;text-align:start;
- width:100%;min-height:44px;height:auto;line-height:1.4;
- margin:0 0 10px;padding:10px 12px;border:1px solid var(--control-stroke);border-radius:4px;
- font:inherit;white-space:normal;
+#main .chamber-dashboard .attention-panel {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;
+  padding:16px 22px 20px;
 }
-#main .chamber-dashboard .card>.attention:last-child {margin-bottom:0}
-#main .chamber-dashboard .attention>span:first-child {min-width:0;overflow-wrap:anywhere;hyphens:auto}
-#main .chamber-dashboard .card>.attention>strong {text-align:end;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-#main .chamber-dashboard .card>.attention>.icon {justify-self:center;width:16px;height:16px}
+#main .attention-panel .card-heading {
+  grid-column:1/-1;align-items:center;flex-wrap:wrap;gap:0 12px;margin:0 0 14px;
+}
+#main .attention-panel .card-heading h2 {margin:0;font-size:1.125rem;line-height:1.35}
+#main .attention-panel .card-heading button {
+  min-height:32px;height:auto;padding:3px 0;font-size:.8125rem;white-space:normal;text-align:start;
+}
+#main .chamber-dashboard .attention-panel .attention {
+  display:grid;grid-template-columns:auto minmax(0,1fr) 16px;
+  align-items:center;justify-content:stretch;gap:12px;text-align:start;
+  width:100%;min-width:0;min-height:46px;height:auto;
+  margin:0;padding:0;padding-inline-end:clamp(10px,1.25cqi,20px);
+  background:none;color:var(--text);border:0;border-radius:0;box-shadow:none;
+  font-size:.875rem;font-weight:500;line-height:1.35;text-decoration:none;white-space:normal;
+}
+#main .attention-panel .attention + .attention {
+  padding-inline-start:clamp(12px,2cqi,28px);border-inline-start:1px solid var(--line);
+}
+#main .chamber-dashboard .attention-panel .attention:last-child {padding-inline-end:0}
+#main .attention-panel .attention>span:first-child {min-width:0;overflow-wrap:anywhere;hyphens:auto}
+#main .attention-panel .attention>strong {
+  grid-area:1/1;font-size:1.625rem;font-variant-numeric:tabular-nums;
+  font-weight:600;letter-spacing:-.02em;white-space:nowrap;
+}
+#main .attention-panel .is-empty>strong {color:var(--muted)}
+#main .attention-panel .attention>.icon {justify-self:center;color:var(--brand);width:16px;height:16px}
+#main .attention-panel .attention:is(:hover,:focus-visible)>span:first-child {
+  color:var(--brand);text-decoration:underline;text-underline-offset:3px;
+}
+#main .attention-panel .attention:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+@container worklist (max-width:745px) {
+  #main .chamber-dashboard .attention-panel {display:block;padding:16px 16px 10px}
+  #main .attention-panel .card-heading {margin-bottom:6px}
+  #main .chamber-dashboard .attention-panel .attention {
+    grid-template-columns:minmax(2ch,auto) minmax(0,1fr) 16px;min-height:44px;
+    padding:7px 0;border:0;
+  }
+  #main .attention-panel .attention>strong {font-size:1.1875rem;text-align:center}
+}
+@container worklist (max-width:400px) {
+  #main .chamber-dashboard .attention-panel {padding-inline:14px;padding-block-start:14px}
+  #main .attention-panel .card-heading h2 {font-size:1.0625rem}
+  #main .attention-panel .card-heading button {font-size:.75rem}
+  #main .chamber-dashboard .attention-panel .attention {font-size:.8125rem;gap:8px}
+}
 #main .chamber-dashboard .card:has(>.chamber-work-item){
  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:16px;align-items:center
 }
@@ -627,7 +666,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
 html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.icon) {display:inline}
 .portal-tools-divider {display:block;flex:none;width:1px;height:26px;background:var(--control-stroke);margin-inline:clamp(0px,calc(1vw - 5px),2px)}
 @media(max-width:1360px){
-  .portal-tools .live-chat-button {gap:5px;padding-inline:6px;font-size:.8125rem}
+  .portal-tools .live-chat-button {gap:5px;padding-inline:6px}
 }
 @media(max-width:430px) {
   .portal-top .portal-tools .live-chat-button {font-size:.8125rem;gap:4px;padding-inline:3px}
@@ -740,59 +779,65 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   .notice-panel .notice-list {overflow:visible;max-height:none}
 }
 
-/* Only Estonia’s New actions use the country colour, in either language. */
+/* Both Estonian language options use the same blue for New and Applications. */
 @media screen {
+  html[data-portal="et"] {
+    --ee-accent:#00a3da;
+    --ee-action:#007ea8;
+  }
   html[data-portal="et"] #app button.primary.new-record:enabled {
-    --ee-accent: #00a3da;
-    background: #007ea8;
-    border-color: #007ea8;
-    color: #fff;
-    box-shadow: inset 0 -2px var(--ee-accent);
+    background:var(--ee-action);
+    border-color:var(--ee-action);
+    color:#fff;
+    box-shadow:inset 0 -2px var(--ee-accent);
   }
-  html[data-portal="et"][data-theme="dark"] #app button.primary.new-record:enabled { border-color:var(--ee-accent); }
-  html[data-portal="et"] #app button.primary.new-record:enabled:is(:hover,:focus-visible) {
-    background:#006888;
-  }
+  html[data-portal="et"][data-theme="dark"] #app button.primary.new-record:enabled {border-color:var(--ee-accent)}
+  html[data-portal="et"] #app button.primary.new-record:enabled:is(:hover,:focus-visible) {background:#006888}
 
-  /* Both UK Applications tables use the same theme colours as Approve. */
-  /* Let the table meet the card's curved edges. Clip paint without creating
-     a scroll container, so the heading stays pinned to the portal header. */
-  html[data-portal="en"] #main .queue-table-container.table-card:has(> .application-table) {
-    padding-block-start:0;
-    padding-inline:0;
-    overflow:clip;
-    border-block-start-color:var(--action);
-  }
-  html[data-portal="en"] #main .application-table thead {
-    position:sticky;
-    top:var(--portal-header,0px);
-    z-index:3;
-    background:var(--action);
-  }
-  html[data-portal="en"] #main .application-table thead th {position:static}
-  @container queue (max-width:975px) {
-    html[data-portal="en"] body #main .queue-table-container table.application-table tr > .reference-col {
-      padding-inline-start:10px!important;
+  /* Clip at the card's curved edges without creating a scroll container. */
+  html:is([data-portal="en"],[data-portal="mt"],[data-portal="ie"],[data-portal="ca"],[data-portal="nl"],[data-portal="et"]) {
+    & #main .queue-table-container.table-card:has(> .application-table) {
+      --queue-heading:var(--ee-action,var(--action));
+      padding-block-start:0;
+      padding-inline:0;
+      overflow:clip;
+      border-block-start-color:var(--queue-heading);
+    }
+    & #main .application-table thead {
+      position:sticky;
+      top:var(--portal-header,0px);
+      z-index:3;
+      background:var(--queue-heading);
+    }
+    & #main .application-table thead th {position:static}
+    @container queue (max-width:975px) {
+      & body #main .queue-table-container table.application-table tr > .reference-col {
+        padding-inline-start:10px!important;
+      }
+    }
+    @media (max-width:380px) {
+      & body #main .queue-table-container table.chamber-application-table tr > .document-col {
+        padding-inline-start:10px!important;
+      }
+    }
+    & #main .queue-table-container .application-table thead :is(tr, th) {
+      background-color:var(--queue-heading);
+      color:#fff;
+      border-block-end-color:var(--ee-accent,var(--action-hover));
+      --focus:#fff;
+    }
+    & #main .application-table thead .column-sort-button {
+      color:inherit;
+      background:transparent;
+    }
+    & #main .application-table thead input[type="checkbox"] {
+      color-scheme:light;
+      accent-color:#fff;
     }
   }
-  @media (max-width:380px) {
-    html[data-portal="en"] body #main .queue-table-container table.chamber-application-table tr > .document-col {
-      padding-inline-start:10px!important;
-    }
-  }
-  html[data-portal="en"] #main .queue-table-container .application-table thead :is(tr, th) {
-    background-color: var(--action);
-    color: #fff;
-    border-block-end-color: var(--action-hover);
-    --focus: #fff;
-  }
-  html[data-portal="en"] #main .application-table thead .column-sort-button {
-    color: inherit;
-    background: transparent;
-  }
-  html[data-portal="en"] #main .application-table thead input[type="checkbox"] {
-    color-scheme: light;
-    accent-color: #fff;
+  html[data-portal="et"] #main .application-table thead::after {
+    content:"";position:absolute;inset-inline:0;bottom:0;height:2px;
+    background:var(--ee-accent);pointer-events:none;
   }
 }
 

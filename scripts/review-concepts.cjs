@@ -17,60 +17,147 @@ async function load(page,id){
  }
  throw last
 }
-
-async function notifications(browser,id,role,mobile){
- const w=mobile?390:1366;const ctx=await browser.newContext({viewport:{width:w,height:mobile?844:768},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'});
- const page=await ctx.newPage();page.setDefaultTimeout(9300);let phase='start',theme='light';
- const err=e=>log.push({error:String(e).slice(0,360),id,role,w,theme,phase});
- page.on('pageerror',err);
- const go=async p=>{await page.evaluate(h=>location.hash='#/'+h,role+'/'+p);await delay(230)};
- const first=s=>page.locator(s).first(),click=async s=>{await first(s).click();await delay(95)};
- const open=async()=>{await click('.portal-launcher .portal-account');await page.locator('.shortcut-grid button').filter({hasText:/Notifications|Meldingen|Teavitused/}).first().click();await page.mouse.move(1,1);await first('dialog[open]').waitFor();await delay(265)};
- const shot=async mode=>{const file=[id,role,theme,w,mode].join('_')+'.png';await first('dialog[open]').screenshot({path:path.join(out,file)})};
- const assert=(v,m)=>{if(!v)throw Error(m)};
- const read=async()=>page.evaluate(()=>{const dialog=document.querySelector('dialog.notice-panel'),r=x=>x.getBoundingClientRect(),v=x=>x.offsetWidth>0&&x.offsetHeight>0,
- list=dialog.querySelector('.notice-list'),rows=[...dialog.querySelectorAll('li')],btns=[...dialog.querySelectorAll('button')].filter(v);
- let cut=[...dialog.querySelectorAll('span,button,div,li,ul')].filter(v).filter(x=>!x.classList.contains('visually-hidden')&&x.scrollWidth>x.clientWidth+2).map(e=>e.className);
- const small=btns.filter(x=>r(x).height<24||r(x).width<24).map(x=>x.className);
- const overlap=rows.filter(li=>r(li.firstElementChild).right>r(li.lastElementChild).left+1).length;
- return {title:dialog.querySelector('h2').innerText,tools:dialog.querySelector('.notice-tools').innerText,language:document.documentElement.lang,total:rows.length,unread:dialog.querySelectorAll('.is-unread').length,cut,small,overlap,
-    outside:r(dialog).left<0||r(dialog).top<0||r(dialog).bottom>innerHeight+1||r(dialog).right>innerWidth+1,
-    theme:document.documentElement.dataset.theme,
-    rows:[...new Set(rows.map(li=>li.querySelector('.state-label,.notice-event')?.innerText))]};});
- const check=async size=>{await page.setViewportSize({width:size,height:mobile?844:768});await delay(120);const info=await read();log.push({type:'layout',id,role,w:size,mode:theme,...info});assert(info.total>0,'no items')};
- try {
-  if(false){
-   phase='before';await load(page,id);await delay(620);await go('dashboard');await open();await shot('before');await page.keyboard.press('Escape');
+function examine(){
+ const Q=q=>document.querySelector(q),R=x=>x.getBoundingClientRect(),S=x=>getComputedStyle(x),vis=x=>!!x&&R(x).width>0&&R(x).height>0,all=q=>[...document.querySelectorAll(q)].filter(vis);
+ const issues=[],rect=x=>[R(x).x,R(x).y,R(x).width,R(x).height].map(Math.round);
+ function flag(kind,x,note=''){if(issues.length<18)issues.push([kind,x?.innerText?.replaceAll('\n',' ').slice(0,56),note])}
+ const L=c=>c.match(/[\d.]+/g).slice(0,3).map(v=>Number(v)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*v,0);
+ function contrast(e){
+  let bg=null,parent=e;while(parent){const b=S(parent).backgroundColor;if(b!=='rgba(0, 0, 0, 0)'&&b!=='transparent'){bg=b;break}parent=parent.parentElement}
+  const a=L(S(e).color),b=L(bg||'rgb(255,255,255)');return +((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2)
+ }
+ const box=(n,p)=>{const a=R(n),b=R(p);return a.x>=b.x-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1};
+ function collisions(nodes,type){
+  for(let i=0;i<nodes.length;i++)for(const b of nodes.slice(i+1)){
+   const a=nodes[i],v=R(a),w=R(b);if(a.contains(b)||b.contains(a))continue;
+   if(Math.min(v.right,w.right)-Math.max(v.left,w.left)>2&&Math.min(v.bottom,w.bottom)-Math.max(v.top,w.top)>2)flag(type,a,(b.innerText||b.className).slice(0,30))
   }
-  phase='start preview';
-  for(const file of ['pages.js','portal-words.js','top-navigation.css']){
-   const body=fs.readFileSync(path.resolve('_site-check/vue/'+file),'utf8');
-   await page.route('**/vue/'+file+'*',route=>route.fulfill({body,contentType:file.endsWith('.js')?'application/javascript':'text/css'}));
+ }
+ const overflow=document.documentElement.scrollWidth-innerWidth;
+ if(overflow>1)flag('page overflow',null,overflow);
+ const top=Q('.portal-top'),headBtns=all('.portal-top button,.portal-top a').filter(x=>!x.closest('[hidden],.popover,[role=menu],details:not([open])'));
+ collisions(headBtns,'header controls overlap');
+ const bars=all('.portal-tools-divider').map(rect);
+ if(bars.length!==2||bars.some(r=>r[2]!==1||r[3]!==26||r[1]!==bars[0][1]))flag('divider',null,bars);
+ const t=Q('.application-table'),m=Q('main .metrics'),a=Q('.chamber-dashboard .attention')?.closest('section');
+ let totals=[],headerHeight=0,headings=[],minStatus=100,minText=100;
+ if(m){
+  if(document.querySelectorAll('main .metrics').length!==1||R(m).top<R(top).bottom-1||R(m).bottom>R(Q('.dashboard-grid')).top+1)flag('totals placement',m);
+  const buttons=all('main .metrics button');collisions(buttons,'totals overlap');
+  for(const b of buttons){
+   const label=b.querySelector('span'),v=b.querySelector('strong');
+   totals.push([label.innerText.trim(),v.innerText.trim()]);
+   if(!vis(label)||!vis(v)||!box(label,b)||!box(v,b)||!vis(v.querySelector('svg'))||!/^\d+$/.test(v.innerText.trim()))flag('total',b)
   }
-  await load(page,id);await delay(630);
-  
-  for(theme of ['dark']){
-   phase='theme';await go('settings/appearance');await first('select:has(option[value=dark])').selectOption(theme);await delay(180);await go('dashboard');
-   phase='open preview';await open();await first('dialog.notice-panel[open]').waitFor();await check(w);
-   
-   await check(mobile?320:768);await page.setViewportSize({width:w,height:mobile?844:768});await delay(100);
-   if(false){
-    phase='accessibility';
-    const issues=await page.evaluate(async()=>{let r=await window.axe.run(document.querySelector('dialog.notice-panel'),{runOnly:{type:'rule',values:['color-contrast','button-name','aria-valid-attr-value','aria-dialog-name','aria-allowed-attr','aria-required-attr','target-size']}});return r.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].failureSummary?.slice(0,160),v.nodes[0].target])});log.push({type:'axe',issues,id,role,w,theme});
+  if(totals.length!==4)flag('missing total',m);
+ }
+ if(t){
+  headerHeight=R(t.tHead).height;
+  const ths=all('.application-table thead th');
+  headings=ths.map(x=>x.innerText.trim());collisions(ths,'overlapping headings');
+  const r=t.tBodies[0]?.rows[0];if(r&&R(t.tHead).bottom>R(r).top+1)flag('heading overlaps data',t.tHead);
+  if(t.scrollWidth>t.clientWidth+2)flag('table overflow',t,t.scrollWidth-t.clientWidth);
+ }
+ for(const x of all('.portal-top button,.portal-top a,.portal-top b,.portal-country,.metrics button,.metrics span,.metrics strong,.application-table thead th,.column-sort-button,.attention,.state-label span')){
+   if(x.clientWidth>0&&(x.scrollWidth>x.clientWidth+2||x.scrollHeight>x.clientHeight+2))flag('clipped control',x,[x.scrollWidth,x.clientWidth,x.scrollHeight,x.clientHeight]);
+   if(x.innerText?.trim()&&x.innerText.trim().length>1){
+    const score=contrast(x);
+    minText=Math.min(score,minText);if(score<4.5)flag('text contrast',x,score)
    }
-   if(theme==='light'){await page.keyboard.press('Escape');await delay(130);assert(!await first('dialog.notice-panel').isVisible(),'Escape failed')}
-  }
-  phase='read';const before=await read();const ref=await first('.notice-copy .notice-detail').textContent();
-  await click('.notice-read');assert((await read()).unread===before.unread-1,'mark read failed');
-  await click('.notice-read');assert((await read()).unread===before.unread,'mark unread failed');
-  await click('.notice-filters button:nth-child(2)');await click('.notice-read');assert((await read()).total===before.total-1,'unread filter failed');
-  phase='undo';await click('.notice-dismiss');assert((await read()).total===before.total-2,'dismiss failed');
-  await click('.notice-undo button');assert((await read()).total===before.total-1,'undo failed');
-  phase='bulk';await click('.notice-all');assert((await read()).unread===0&&await first('.notice-empty').isVisible(),'mark all failed');
-  await click('.notice-empty button');assert((await read()).total===before.total,'show all failed');
-  phase='reopen';await page.keyboard.press('Escape');await delay(170);await page.reload({waitUntil:'domcontentloaded'});await delay(720);await open();assert((await read()).unread===0,'read state not saved');assert(!await first('.portal-account .account-unread').count(),'unread indicator remained');
-  phase='follow';await first('.notice-open').focus();await page.keyboard.press('Enter');await page.waitForURL('**/applications/*');await delay(420);assert(!await first('dialog.notice-panel').isVisible(),'follow link failed');
-  log.push({type:'actions',id,role,w,ok:true})
- }catch(e){err(e);await page.screenshot({path:path.join(out,'fail-'+id+'-'+role+'-'+w+'.png')}).catch(()=>{})}finally{save();await ctx.close()}
+ }
+ const labels=all('main .state-label'),states=new Set();
+ for(const lab of labels){
+  const txt=lab.lastElementChild,score=contrast(txt),ic=lab.querySelector('svg');
+  minStatus=Math.min(minStatus,score);states.add(lab.dataset.tone+' '+txt.textContent.trim());
+  if(!vis(ic)||!ic.querySelector('path[d]')||S(ic).stroke==='none'||S(ic).fill!=='none'||!txt.innerText.trim())flag('status',lab);
+  if(lab.closest('td')&&!box(lab,lab.closest('td')))flag('status overflow',lab);
+  if(vis(ic)&&R(ic).right>R(txt).left+1)flag('icon overlap',lab);
+ }
+ if(t&&!labels.length)flag('empty statuses',t);
+ for(const row of all('.chamber-work-item,.recent-row,.attention'))collisions([...row.querySelectorAll('.badge,.reference,.queue-action,.icon-button,:scope>strong,:scope>span:not(.icon)')].filter(vis),'row overlap');
+ return {totals,states:[...states],n:labels.length,minText,minStatus,overflow,bars,issues,headerHeight,headings,site:location.host,nav:rect(top),lang:document.documentElement.lang,themeValue:document.documentElement.dataset.theme,attention:a?{size:rect(a),items:all('.attention').map(b=>b.innerText)}:null}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=['en','nl','et','ca','mt','ie','et-en'].flatMap(id=>['chamber','exporter'].flatMap(role=>[false,true].map(m=>[id,role,m])));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length){const args=jobs.shift();await notifications(browser,...args)}}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
+
+async function qa(browser,id,mobile){
+ const ctx=await browser.newContext({viewport:{width:mobile?390:1366,height:mobile?844:800},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'});
+ const page=await ctx.newPage();page.setDefaultTimeout(8200);
+ let role='chamber',theme='light',w=0,phase='load';
+ const error=e=>log.push({type:'error',mobile,id,role,theme,w,phase,error:String(e).slice(0,325)});page.on('pageerror',error);
+ for(const f of ['app.js','pages.js','portal-words.js','top-navigation.css']){
+  const body=fs.readFileSync(path.resolve('_site-check/vue/'+f),'utf8');
+  await page.route('**/vue/'+f+'*',route=>route.fulfill({body,contentType:f.endsWith('.js')?'application/javascript':'text/css'}))
+ }
+ const go=async p=>{await page.evaluate(h=>location.hash='#/'+h,role+'/'+p);await delay(180);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))};
+ const snap=async (type,node)=>{await page.mouse.move(0,0);await node.screenshot({path:path.join(out,[id,role,theme,w,type].join('_')+'.png')})};
+ const resize=async width=>{w=width;await page.setViewportSize({width:w,height:mobile?844:800});await delay(85)};
+ const sizes=mobile?[390,320]:[1366,768,1161,1400,1920];
+ try{
+  await load(page,id);await delay(750);
+  for(role of ['chamber','exporter'])for(theme of ['light','dark']){
+   phase='setting theme';for(let k=0;k<3;k++){
+    await go('settings/appearance');const sel=page.locator('select:has(option[value=dark])').first();
+    if(await sel.isVisible()){await sel.selectOption(theme);await delay(140);break}await delay(650)
+   }
+   if(await page.evaluate(()=>document.documentElement.dataset.theme)!==theme)throw Error('Wrong theme')
+   phase='dashboard';await go('dashboard');await page.locator('main .metrics button').first().waitFor();
+   if(role==='chamber')await page.locator('.attention-panel').waitFor();
+   const widths=!mobile&&theme==='light'?[...new Set([...sizes,761,800,900,950,1160,1170,1200,1279,1281,1310,1350,1360,1361,1399,1420,1440,1460,1500,1510,1511,1600])]:sizes;
+   for(const width of widths){
+    await resize(width);
+    const info=await page.evaluate(()=>{
+     const nav=[...document.querySelectorAll('#portal-links a')],show=nav.filter(a=>a.offsetWidth);
+     const fmt=el=>{const s=getComputedStyle(el);return [s.fontSize,s.fontWeight,s.fontFamily,s.lineHeight].join('/')};
+     const fonts=[...new Set([...nav,...document.querySelectorAll('.portal-tools .chamber-button,.portal-account')].filter(e=>e.offsetWidth).map(fmt))];
+     const wrap=new Set(show.map(x=>Math.round(x.getBoundingClientRect().top))).size>1;
+     const panel=document.querySelector('.attention-panel'),btns=[...document.querySelectorAll('.attention-panel .attention')];
+     const cut=btns.some(x=>x.clientWidth<x.scrollWidth-1||x.clientHeight<x.scrollHeight-1||x.querySelector('strong').getBoundingClientRect().right>x.querySelector('span').getBoundingClientRect().left+1);
+     return {fonts,wrap,overflow:document.documentElement.scrollWidth-innerWidth,card:panel?.offsetHeight,items:btns.length,cut,names:btns.map(b=>b.querySelector('span').innerText),count:btns.map(b=>Number(b.querySelector('strong').innerText)),stack:new Set(btns.map(x=>x.offsetTop)).size}
+    });
+    const issues=sizes.includes(w)?(await page.evaluate(examine)).issues:[];
+    log.push({type:'nav',role,id,theme,w,...info,issues});
+    if([1920,1366,390].includes(w)){
+     await snap('nav',page.locator('.portal-top'));
+     if(mobile){await page.locator('.navigation-trigger').click();await delay(95);await snap('menu',page.locator('#portal-links'));
+      await page.keyboard.press('Escape');await delay(90)}
+     if(role==='chamber')await snap('needs',page.locator('.attention-panel'));
+    }
+   }
+   if(role==='chamber'&&theme==='light'){
+    phase='links';await resize(sizes[0]);
+    for(const i of [0,1,2]){
+     await page.locator('.attention-panel .attention').nth(i).click();await delay(315);
+     const hash=await page.evaluate(()=>location.hash);
+     log.push({type:'links',id,role,theme,w,i,hash,ok:hash.includes(['applications','claims','setup/exporters'][i])});
+     await go('dashboard');await page.locator('.attention-panel').waitFor()
+    }
+   }
+   phase='applications';await go('applications');await page.locator('.queue-table-container thead').first().waitFor();
+   for(const width of sizes){
+    await resize(width);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await delay(55);
+    const info=await page.evaluate(()=>{
+     const card=document.querySelector('.queue-table-container'),t=card.querySelector('table'),r=t.tHead.getBoundingClientRect(),b=card.getBoundingClientRect();
+     const ths=[...t.tHead.rows[0].cells].filter(x=>x.offsetWidth),cells=[...t.tBodies[0].rows[0].cells].filter(x=>x.offsetWidth);
+     const gap=[r.left-b.left,b.right-r.right,r.top-b.top],bg=getComputedStyle(t.tHead).backgroundColor,cols=ths.map((x,i)=>Math.abs(x.getBoundingClientRect().left-cells[i].getBoundingClientRect().left));
+     return {gap,bg,fg:[...new Set(ths.flatMap(x=>[x,...x.querySelectorAll('button')]).map(x=>getComputedStyle(x).color))],misalign:Math.max(...cols),radius:getComputedStyle(card).borderRadius,clip:getComputedStyle(card).overflow,header:r.height,box:{x:b.x,y:b.y,width:b.width,height:b.height}}
+    });
+    const rec={type:'edge',id,role,w,theme,...info,issues:(await page.evaluate(examine)).issues};
+    if([1366,390,1920].includes(w)){
+     const {x,y,width,height}=info.box;rec.file=[id,role,theme,w,'table'].join('_')+'.png';
+     await page.screenshot({fullPage:true,path:path.join(out,rec.file),clip:{x:Math.floor(x)-3,y:Math.floor(y)-4,width:Math.ceil(width)+6,height:w<=420?206:132}})
+    }
+    if(w===sizes[0]){
+     if(role==='chamber'){await page.locator('th.reference-col .column-sort-button').first().click();await delay(90);rec.sort=await page.locator('th.reference-col').first().getAttribute('aria-sort')}
+     else if(!mobile){const cb=page.locator(".queue-table-container th input[type=checkbox]").first(); if(await cb.isVisible()){await cb.check();rec.selection=await cb.isChecked();await cb.uncheck()}}
+     rec.sticky=await page.evaluate(async()=>{
+      const card=document.querySelector('.queue-table-container'),thead=card.querySelector('thead'),top=document.querySelector('.portal-top');
+      const nav=()=>top.getBoundingClientRect().bottom;window.scrollBy({top:card.getBoundingClientRect().top-nav()+110,behavior:'instant'});await new Promise(r=>setTimeout(r,70));
+      const tr=thead.getBoundingClientRect();return {left:card.getBoundingClientRect().top,nav:nav(),gap:tr.top-nav(),room:card.getBoundingClientRect().bottom-nav()-tr.height}
+     });
+    }
+    log.push(rec)
+   }
+   save()
+  }
+ }catch(e){error(e)}finally{save();await ctx.close()}
+}
+(async()=>{const browser=await pw.chromium.launch(),jobs=['nl','et','en','ca','mt','ie','et-en'].flatMap(id=>[false,true].map(m=>[id,m]));await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1});
