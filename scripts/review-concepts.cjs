@@ -36,10 +36,20 @@ function scanPage({id,name,w}){
 
 const fs=require('node:fs'),path=require('node:path'),pw=require('playwright'),out=path.resolve('qa-results');
 fs.mkdirSync(out,{recursive:true});
-const base='https://cyberlettuce.github.io/trade-documents-preview/', log=[], portals=['en','et','nl','pt','ca','ie','mt','et-en'];
+const http=require('node:http'),root=path.resolve('_site-check');
+const server=http.createServer((req,res)=>{
+ const name=new URL(req.url,'http://localhost').pathname;
+ const file=path.resolve(root,'.'+name+(name.endsWith('/')?'index.html':''));
+ if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end();
+ const types={'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'};
+ res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});
+ fs.createReadStream(file).pipe(res);
+});
+
+let base;const log=[], portals=['en','et','nl','pt','ca','ie','mt','et-en'];
 const storeLog=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
 const routes={
- chamber:['dashboard','applications','setup/exporters','setup/exporters/account-1','setup/content','setup/signatures','setup/payments','setup/deliveries','setup/pricing','setup/workflows','reports','reports/bcc','reports/invoice','reports/audit','reports/aviva','reports/single','reports/users','claims','settings/profile','settings/appearance','settings/details','settings/configuration','settings/staff','settings/notifications','settings/archive','settings/activity','settings/samples','applications/sample-0','applications/sample-12'],
+ chamber:['dashboard','applications','setup/exporters','setup/exporters/account-1','setup/content','setup/staff','setup/payments','setup/deliveries','setup/pricing','setup/workflows','reports','reports/bcc','reports/invoice','reports/audit','reports/aviva','reports/single','reports/users','claims','settings/profile','settings/appearance','settings/details','settings/configuration','settings/staff','settings/notifications','settings/archive','settings/activity','settings/samples','applications/sample-0','applications/sample-12'],
  exporter:['dashboard','applications','stored/buyers','stored/exporters','stored/consignees','stored/manufacturers','stored/declarations','stored/signatories','stored/clients','reports','reports/applications','settings/profile','settings/appearance','settings/defaults','settings/signatories','settings/company','settings/users','settings/notifications','settings/samples',...['coo','arab','ata','eur','eurmed','iic','invoice','upload'].map(t=>'applications/sample-draft-20261117-'+t)]
 };
 const fail=(id,name,e)=>{log.push({id,name,error:String(e).slice(0,350)});storeLog()};
@@ -56,7 +66,7 @@ async function runSite(browser,id){
     if(w!==p.viewportSize().width)await p.setViewportSize({width:w,height:860});
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
     const rec=await p.evaluate(scanPage,{id,name,w});log.push(rec);
-    const keyShot=full&&['chamber/dashboard','exporter/dashboard','chamber/applications','exporter/applications','chamber/claims','chamber/setup/exporters','exporter/stored/clients','exporter/settings/profile','chamber/reports','exporter/reports','chamber/applications/sample-0','exporter/applications/sample-draft-20261117-ata','exporter/guides','chamber/help','chamber/account','exporter/options'].includes(name);
+    const keyShot=full&&['chamber/setup/content','chamber/user','chamber/setup/staff','chamber/setup/exporters/account-1','chamber/dashboard','exporter/dashboard','chamber/applications','exporter/applications','chamber/claims','chamber/setup/exporters','exporter/stored/clients','exporter/settings/profile','chamber/reports','exporter/reports','chamber/applications/sample-0','exporter/applications/sample-draft-20261117-ata','exporter/guides','chamber/help','chamber/account','exporter/options'].includes(name);
     if((keyShot&&w!==768)||w===1366&&name.endsWith('/dashboard')||full&&took<12&&(rec.overflow>1||rec.hits.some(x=>x[0]==='collision'||x[0]==='cover'))){await shot(name+'-'+w);took++}
    }
    if(p.viewportSize().width!==1366)await p.setViewportSize({width:1366,height:860});
@@ -79,9 +89,45 @@ async function runSite(browser,id){
     if(key!=='dashboard')await route(key);
     const ready=key==='applications'?'.application-table':key.startsWith('applications/')?role==='exporter'?'.editor-fields':'.processing':key.startsWith('reports')?'#report-results':key==='claims'?'.claims-card':key.includes('/')?'.section-picker':'.dashboard-grid';
     await L(ready).first().waitFor({state:'attached',timeout:4500});await sleep(50);
-    await inspect(name);
+    await inspect(name,key==='dashboard'?[1366,390,768,320,1920]:undefined);
+    if(full&&key==='setup/staff'){
+     await click('.records-table .reference');await L('.user-signature').waitFor();await inspect('chamber/user',[1366,390]);await p.keyboard.press('Escape');
+    }
+    if(full&&key==='setup/pricing'){
+      await click('.records-table .reference');const field=L('dialog[open] .fields-grid input').first();
+      await field.waitFor();const r=await field.boundingBox(),d=await L('dialog[open]').first().boundingBox();
+      const x=r.x+r.width-12,y=r.y+r.height/2;
+      await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(d.x-16,y,{steps:10});await p.mouse.up();
+      await sleep(150);
+      if(!await field.isVisible())throw Error('drag dismissed dialog');
+      const selected=await field.evaluate(el=>el.selectionEnd-el.selectionStart);
+      await p.keyboard.press('Backspace');const cleared=await field.inputValue()==='';
+      await p.mouse.click(d.x-12,y);await sleep(150);
+      if(!cleared||!selected||await field.isVisible())throw Error('selection or intentional dismissal failed '+[selected,cleared]);
+      log.push({id,gesture:'drag-delete-backdrop',selected});
+    }
+    if(full&&key==='setup/content'){
+      await click('.edit-post');await inspect('chamber/post',[1366,390]);
+      await click('.add-post');await p.keyboard.type('Test announcement');await click('.preview-posts');
+      if(!await L('.content-grid').innerText().then(t=>t.includes('Test announcement')))throw Error('preview missing new item');
+      await click('.preview-posts');await click('.post-item:last-of-type .icon-button:last-child');await click('dialog[open] .danger');
+      log.push({id,content:'add-preview-delete'});
+    }
     if(full&&key==='dashboard'){
-      await click('.portal-account');await inspect(role+'/account',[1366,390]);await p.keyboard.press('Escape');
+      await click('.portal-account');await inspect(role+'/account',[1366,390]);
+      const rule=await p.evaluate(()=>[getComputedStyle(document.querySelector('.portal-who')).borderBottomWidth,getComputedStyle(document.querySelector('.shortcut-caption')).borderTopWidth]);
+      await click('.edit-tools');await L('.quick-access-options').first().waitFor();
+      const enabled=L('.quick-access-options input:checked'),free=L('.quick-access-options input:not(:checked):enabled');
+      for(let i=0;i<6&&await enabled.count()<6;i++)await free.first().check();
+      if(await enabled.count()!==6||await free.count()||rule.join()!=='0px,1px')throw Error('quick limit or divider '+rule);
+      if(role==='chamber')await shot('quick-six');
+      await enabled.first().uncheck();if(!await free.count())throw Error('unchecked still disabled');
+      await free.last().check();await click('.quick-access-footer .primary');await click('.portal-account');
+      let displayed=await L('.shortcut-grid>button,.shortcut-list>.site-change').count();
+      if(displayed!==6)throw Error('shortcuts shown '+displayed);
+      await click('.edit-tools');if(await enabled.count()!==6)throw Error('six not retained');
+      await click('.quick-access-footer button:first-child');await click('.quick-access-footer .primary');
+      log.push({id,role,quick:displayed,rule});
       await click('.chamber-button');await inspect(role+'/contact',[1366,390]);await click('.help-tabs button:nth-child(2)');await inspect(role+'/guides',[1366,390]);await click('.help-tabs button:nth-child(3)');await inspect(role+'/help',[1366,390]);await p.keyboard.press('Escape');
     }
     if(full&&key==='applications'){
@@ -105,6 +151,6 @@ async function runSite(browser,id){
  await ctx.close();storeLog()
 }
 (async()=>{
- const b=await pw.chromium.launch();const queue=[...portals]; await Promise.all([1,2,3].map(async()=>{while(queue.length){const id=queue.shift();try{await runSite(b,id)}catch(e){fail(id,'browser',e)}}}));
- await b.close();storeLog();
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port+'/';const b=await pw.chromium.launch();const queue=[...portals]; await Promise.all([1,2,3].map(async()=>{while(queue.length){const id=queue.shift();try{await runSite(b,id)}catch(e){fail(id,'browser',e)}}}));
+ await b.close();server.close();storeLog();
 })().catch(e=>{fail('main','runner',e);process.exit(1)});

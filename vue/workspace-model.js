@@ -5,7 +5,7 @@ export const clone=value=>JSON.parse(JSON.stringify(value));
 export const uid=()=>crypto.randomUUID();
 export const now=()=>new Date().toISOString();
 export const STORED_TYPES={buyers:'Buyers',exporters:'Exporters',consignees:'Consignees',manufacturers:'Manufacturers',declarations:'Invoice declarations',signatories:'Signatories',clients:'Clients'};
-export const SETUP_TYPES={signatures:'Signatures',payments:'Payment options',deliveries:'Delivery methods',pricing:'Pricing lists',workflows:'Workflow steps'};
+export const SETUP_TYPES={staff:'Users & signatures',payments:'Payment options',deliveries:'Delivery methods',pricing:'Pricing lists',workflows:'Workflow steps'};
 export const REPORTS={overview:'Overview',bcc:'BCC report',invoice:'Invoice report',audit:'Audit report',aviva:'Aviva report',single:'Single check report',users:'User Performance'};
 const field=(key,label,type='text',extra={})=>({key,label,type,...extra});
 const contactFields=[field('reference','Reference','text',{required:true}),field('name','Name','text',{required:true}),field('address','Address','textarea'),field('country','Country','country'),field('email','Email address','email'),field('phone','Telephone'),field('vat','VAT number')];
@@ -64,3 +64,4 @@ export function importRecords(kind,text,existing,accountId){const fields=schemas
 export function canManageUsers(users,userId){return users.some(u=>u.id===userId&&u.status==='Active'&&u.role==='Administrator');}
 export function preservesAdministrator(kind,rows,record,remove=false){if(!['users','staff'].includes(kind))return true;return rows.filter(r=>r.id!==record.id).concat(remove?[]:[record]).some(r=>r.status==='Active'&&r.role==='Administrator');}
 export function quoteApplication(record,workspace){const tariff=workspace.pricing.find(p=>p.name===workspace.accounts.find(a=>a.id===(record.accountId||workspace.activeAccount))?.pricing&&p.status==='Active')||workspace.pricing.find(p=>p.status==='Active'),rates=tariff?.rates?.[record.document]||defaultRates()[record.document],service=record.service==='eXpress'?1:0;let net=Number(rates?.[service]?.fee||0)+Math.max(0,Number(record.originals||1)-1)*Number(rates?.[3]?.fee||0)+Number(record.copies||0)*Number(rates?.[4]?.fee||0);const delivery=workspace.deliveries.find(d=>d.id===record.deliveryId);net+=Number(delivery?.price||0);const tax=Math.round(net*Number(rates?.[service]?.tax??20))/100;return{net:Math.round(net*100)/100,tax,total:Math.round((net+tax)*100)/100};}
+

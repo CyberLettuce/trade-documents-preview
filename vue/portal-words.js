@@ -1,6 +1,7 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["Choose up to six shortcuts. Clear a selection to make room for another.","Kies maximaal zes snelkoppelingen. Deselecteer er een om een andere te kiezen.","Vali kuni kuus otseteed. Teise otsetee lisamiseks eemalda üks valik.","Choose up to six shortcuts. Clear a selection to make room for another.","Choose up to six shortcuts. Clear a selection to make room for another.","Escolha até seis atalhos. Desmarque um para poder escolher outro.","Choose up to six shortcuts. Clear a selection to make room for another."],
   ["Contact","Contact","Kontakt","Contact","Contact","Contacto","Contact"],
   ["Guides","Gidsen","Juhendid","Guides","Guides","Guias","Guides"],
   ["Support","Hulp","Tugi","Support","Support","Ajuda","Support"],
@@ -81,3 +82,4 @@ export function portalWords(language){
   const index=languages.indexOf(language);
   return index>0?Object.fromEntries(entries.map(row=>[row[0],row[index]])):{};
 }
+

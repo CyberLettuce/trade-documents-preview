@@ -4,6 +4,17 @@ import {STORAGE} from './model.js?v=2026-11-20-certificate-review-r1';
 import {freshWorkspace,clone,now,uid,canManageUsers} from './workspace-model.js?v=2026-11-20-acceptance-r1';
 const key=STORAGE+'-workspace';let saved;try{saved=JSON.parse(localStorage.getItem(key))}catch{}
 export const ws=reactive(saved?.version===2?saved:freshWorkspace());
+// Older workspaces stored signatories separately. Only link unique, exact matches.
+if (!ws.linkedChamberUsers) {
+  for (const signature of ws.signatures) {
+    const matches = ws.staff.filter(user => user.name === signature.name);
+    if (matches.length !== 1 || signature.status === 'Archived' ||
+        ws.signatures.filter(s => s.name === signature.name && s.status !== 'Archived').length !== 1) continue;
+    signature.staffId = matches[0].id;
+    if (matches[0].status !== 'Active') signature.status = 'Inactive';
+  }
+  ws.linkedChamberUsers = true;
+}
 // Update only the original sample notice, leaving edited Chamber copy intact.
 for(const list of [ws.content.draft,ws.content.published]){
   const welcome=list?.find(block=>block.id==='welcome2');
@@ -28,3 +39,4 @@ const locale=()=>interfaceLocale.value==='en'?'en-GB':interfaceLocale.value;
 export function money(n){return new Intl.NumberFormat(locale(),{style:'currency',currency:'GBP'}).format(Number(n)||0);}
 export function formatDate(s){if(!s)return'—';const d=new Date(s);return Number.isNaN(+d)?s:new Intl.DateTimeFormat(locale(),{day:'2-digit',month:'short',year:'numeric'}).format(d);}
 export function safeLink(value){try{const url=new URL(value);return ['https:','http:','mailto:','tel:'].includes(url.protocol)?url.href:''}catch{return''}}
+
