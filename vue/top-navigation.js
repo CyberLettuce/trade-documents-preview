@@ -128,6 +128,7 @@ export const TopNavigation = {
         <button type="button" class="chamber-button live-chat-button" aria-label="Live Chat" data-tip="Live Chat" aria-haspopup="dialog" @click="close();app.chatOpen.value=true">
           <Icon name="chat"/><span>Live Chat</span>
         </button>
+        <span class="portal-tools-divider" aria-hidden="true"></span>
         <button type="button" class="chamber-button" aria-label="Your chamber" data-tip="Your chamber" aria-haspopup="dialog" @click="close();app.go('help')">
           <Icon name="exporters"/><span>Your chamber</span>
         </button>

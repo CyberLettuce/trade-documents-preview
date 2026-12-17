@@ -314,7 +314,7 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
  display:grid;grid-template-columns:minmax(0,1fr) minmax(3ch,auto) 18px;
  column-gap:12px;align-items:center;justify-content:stretch;text-align:start;
  width:100%;min-height:44px;height:auto;line-height:1.4;
- margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;
+ margin:0 0 10px;padding:10px 12px;border:1px solid var(--control-stroke);border-radius:4px;
  font:inherit;white-space:normal;
 }
 #main .chamber-dashboard .card>.attention:last-child {margin-bottom:0}
@@ -601,11 +601,11 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   #main table.chamber-application-table th.actions-col {text-align:center!important}
   #main table.chamber-application-table .chamber-row-tools {width:100%}
   #app :is(.review-layout-actions,.pdf-controls,.button-row,.review-actions,.dialog-actions,.queue-shortcuts,.list-options,.form-actions,.exporter-identity,.rejection-followup,.card-heading,.editor-action-bar,.pagination,.signature-methods) button:enabled:not(.text-button,.primary,.danger,.icon-button,.reference,[aria-pressed=true]),
-  #app .attention, #app button:has(.wide-manage), #app .exporter-notes textarea, #app .signature-methods button[aria-pressed=true] {border-color:var(--control-stroke)}
+  #app .preview-data button, #app button:has(.wide-manage), #app .exporter-notes textarea, #app .signature-methods button[aria-pressed=true] {border-color:var(--control-stroke)}
   #app .signature-methods button[aria-pressed=true] {box-shadow:inset 0 -3px var(--brand)}
   #app button.primary:disabled {color:var(--muted);background:var(--sidebar);border-color:var(--line);opacity:1;cursor:not-allowed}
   html[data-theme=dark] #app button.primary:enabled {border-color:#f49964}
-  #app .queue-shortcuts button[aria-pressed=true] {border-color:var(--brand)}
+  #app .queue-shortcuts button[aria-pressed=true], #app #main .button-row>button:has(.preview-wide-label)[aria-pressed=true], #app #main .pdf-view-choice button[aria-pressed=true] {border-color:var(--brand)!important}
   html {--control-stroke:#828282}
   html[data-theme=dark] {--control-stroke:#989fa7}
   #app .button-row .icon-button:disabled {color:var(--muted);opacity:.85}
@@ -622,17 +622,12 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
 
 /* Keep chat discoverable when help and account switch to compact controls. */
 html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.icon) {display:inline}
-.portal-tools .live-chat-button {position:relative;margin-inline-end:7px}
-.portal-tools .live-chat-button::after {
-  content:"";position:absolute;inset-inline-end:-7px;top:50%;
-  height:24px;transform:translateY(-50%);border-inline-end:1px solid var(--line)
-}
+.portal-tools-divider {display:block;flex:none;width:1px;height:26px;background:var(--control-stroke);margin-inline:2px}
 @media(max-width:1360px){
   .portal-tools .live-chat-button {gap:5px;padding-inline:6px;font-size:.8125rem}
 }
 @media(max-width:430px) {
-  .portal-top .portal-tools .live-chat-button {font-size:.8125rem;gap:4px;margin-inline-end:5px;padding-inline:3px}
-  .portal-tools .live-chat-button::after {inset-inline-end:-4px}
+  .portal-top .portal-tools .live-chat-button {font-size:.8125rem;gap:4px;padding-inline:3px}
   .portal-top .platform-switch .portal-home {white-space:normal;min-width:0}
   .portal-top .platform-switch .portal-home b {display:block;line-height:1.25}
 }

@@ -142,7 +142,6 @@ const inspectWorkflows=async()=>{
   const result=await p.evaluate(id=>{let all=JSON.parse(localStorage.getItem('trade-documents-vue-comparison-v1:'+id));const r=all?.records?.find(r=>r.yourReference==='QA-NEW-DRAFT');return r&&[r.document,r.destination,r.service,r.exporterSignatory,r.deliveryId,r.place,all.records.filter(v=>v.place==='Leeds').length]},id);
   check('New draft uses six defaults',JSON.stringify(result)===JSON.stringify(['ATA Carnet','France','eXpress','signatory-1','delivery-3','Leeds',1]),JSON.stringify(result))
  });
-};
 if(theme==='dark'&&(full||nl||local)){
  await test('header widths',async()=>{
   await go('chamber/applications');await L('.live-chat-button').waitFor();
@@ -154,7 +153,7 @@ if(theme==='dark'&&(full||nl||local)){
     const bounds=await p.evaluate(()=>{
      const items=['.portal-home','.live-chat-button span:not(.icon)','.chamber-button:not(.live-chat-button)','.portal-account'].map(q=>document.querySelector(q)?.getBoundingClientRect());
      const header=document.querySelector('.portal-top').getBoundingClientRect(),chat=document.querySelector('.live-chat-button');
-     return {ok:items.every((r,i)=>r&&r.width>0&&r.right<=innerWidth+1&&(!i||r.x>=items[i-1].right-1))&&getComputedStyle(chat,'::after').borderRightWidth==='1px',height:header.height,items:items.map(r=>r&&[r.x,r.width])}
+     return {ok:items.every((r,i)=>r&&r.width>0&&r.right<=innerWidth+1&&(!i||r.x>=items[i-1].right-1))&&document.querySelector('.portal-tools-divider')?.getBoundingClientRect().width===1&&document.querySelector('.portal-tools-divider')?.getBoundingClientRect().height>=20,height:header.height,items:items.map(r=>r&&[r.x,r.width])}
     });check(role+' chat text and divider '+w,bounds.ok,JSON.stringify(bounds));
     if((full&&[320,390,1366].includes(w))||(local&&[320,1366].includes(w)))await snap(role+'/header',[w],true);
    }
@@ -167,6 +166,7 @@ if(theme==='dark'&&(full||nl||local)){
    }
  });
 }
+};
 await inspectWorkflows();storeLog();
  await ctx.close()
  }
