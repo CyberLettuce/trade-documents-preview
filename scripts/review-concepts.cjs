@@ -71,7 +71,7 @@ async function runSite(browser,id){
     if(w!==p.viewportSize().width)await p.setViewportSize({width:w,height:860});
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
     const rec=await p.evaluate(scanPage,{id,name,w});log.push(rec);
-    const keyShot=full&&['chamber/setup/content','chamber/applications/sample-12','chamber/queue-2','chamber/post','chamber/user','chamber/setup/staff','chamber/setup/exporters/account-1','chamber/dashboard','exporter/dashboard','chamber/applications','exporter/applications','chamber/claims','chamber/setup/exporters','exporter/stored/clients','exporter/settings/profile','chamber/reports','exporter/reports','chamber/applications/sample-0','exporter/applications/sample-draft-20261117-ata','exporter/guides','chamber/help','chamber/account','exporter/options'].includes(name);
+    const keyShot=full&&['chamber/setup/content','chamber/applications/sample-12','chamber/queue-1','chamber/queue-2','chamber/post','chamber/user','chamber/setup/staff','chamber/setup/exporters/account-1','chamber/dashboard','exporter/dashboard','chamber/applications','exporter/applications','chamber/claims','chamber/setup/exporters','exporter/stored/clients','exporter/settings/profile','chamber/reports','exporter/reports','chamber/applications/sample-0','exporter/applications/sample-draft-20261117-ata','exporter/guides','chamber/help','chamber/account','exporter/options'].includes(name);
     if((keyShot&&w!==768)||name==='chamber/dashboard'&&w===768&&id==='nl'||name==='exporter/dashboard'&&w===320&&id==='pt'||w===1366&&name.endsWith('/dashboard')||full&&took<12&&(rec.overflow>1||rec.hits.some(x=>x[0]==='collision'||x[0]==='cover'))){await shot(name+'-'+w);took++}
    }
    if(p.viewportSize().width!==1366)await p.setViewportSize({width:1366,height:860});
@@ -138,6 +138,8 @@ async function runSite(browser,id){
       log.push({id,content:'add-preview-delete'});
     }
     if(full&&key==='dashboard'){
+      const firstTitle=await L('.chamber-block h3').first().innerText();
+      if(firstTitle!==({en:'News & events',nl:'Nieuws en evenementen',et:'Uudised ja sündmused',pt:'Notícias e eventos'})[id])throw Error('headline: '+firstTitle);
       const home=L('a.portal-home'),services=L('#platform-list');
       await home.hover();await services.waitFor();
       if(await services.locator('button:disabled').count()!==2||await home.locator('svg').count()!==1)throw Error('service placeholders or extra icon');
