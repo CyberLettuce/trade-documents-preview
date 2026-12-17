@@ -2,7 +2,7 @@ import {schemas} from './workspace-model.js?v=2026-11-20-acceptance-r1';
 
 export function visibleContent(blocks,locale,now=new Date()) {
   const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  return blocks.filter(block=>block.visible&&(!block.expires||block.expires>=today)).map(block=>{
+  return blocks.filter(block=>!block.expires||block.expires>=today).map(block=>{
     const local=block.translations?.[locale];
     if(!local)return block;
     return {...block,title:local.title?.trim()||block.title,body:local.body?.trim()||block.body};
