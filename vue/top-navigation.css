@@ -658,3 +658,55 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   html body #main .queue-table-container table.chamber-application-table tr>.reference-col {padding-block-end:1px!important}
   html body #main .queue-table-container table.chamber-application-table tr>.document-col {padding-block-start:1px!important}
 }
+
+/* Country branding stays independent of the interface language and status colours. */
+@media screen {
+  html[data-portal="et"] {
+    --ee-accent: #00a3da;
+    --ee-label: #007ea8;
+    --ee-hover: #006888;
+  }
+  html[data-portal="et"] #app .portal-top :is(.portal-home b, .chamber-button:not(.live-chat-button) > span:not(.icon), .portal-account .account-title),
+  html[data-portal="et"] #app button.primary.new-record:enabled {
+    background: var(--ee-label);
+    color: #fff;
+    box-shadow: inset 0 -2px var(--ee-accent);
+  }
+  html[data-portal="et"] .portal-top :is(.portal-home b, .chamber-button:not(.live-chat-button) > span:not(.icon), .portal-account .account-title) {
+    border-radius: 5px;
+    line-height: 1.4;
+    padding: 5px 8px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  html[data-portal="et"] .portal-top .portal-home b { display:block; padding-block:2px; }
+  html[data-portal="et"] .portal-top .portal-home small { padding-inline-start: 2px; }
+  html[data-portal="et"] #app button.primary.new-record:enabled { border-color:var(--ee-label); }
+  html[data-portal="et"][data-theme="dark"] #app button.primary.new-record:enabled { border-color:var(--ee-accent); }
+  html[data-portal="et"] #app .portal-top :is(.portal-home:is(:hover,:focus-visible) b, .chamber-button:not(.live-chat-button):is(:hover,:focus-visible) > span:not(.icon), .portal-account:is(:hover,:focus-visible) .account-title),
+  html[data-portal="et"] #app button.primary.new-record:enabled:is(:hover,:focus-visible) {
+    background:var(--ee-hover);
+  }
+
+  /* UK Chamber queues only. The selection and sort controls share the same band. */
+  html[data-portal="en"] #main .queue-table-container .chamber-application-table {
+    --uk-heading-bg:#e8f0f7;
+    --uk-heading-ink:#243d54;
+    --uk-heading-line:#bdcfde;
+  }
+  html[data-portal="en"][data-theme="dark"] #main .queue-table-container .chamber-application-table {
+    --uk-heading-bg:#293e50;
+    --uk-heading-ink:#eef6ff;
+    --uk-heading-line:#56718a;
+  }
+  html[data-portal="en"] #main .queue-table-container .chamber-application-table thead :is(tr, th) {
+    background-color:var(--uk-heading-bg);
+    color:var(--uk-heading-ink);
+    border-block-end-color:var(--uk-heading-line);
+  }
+  html[data-portal="en"] #main .chamber-application-table th .column-sort-button:not(:hover,:focus-visible) { color:inherit; }
+}
+@media screen and (max-width:480px) {
+  html[data-portal="et"] .portal-top .portal-home b { padding-inline:4px; }
+}
+
