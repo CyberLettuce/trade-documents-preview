@@ -37,6 +37,27 @@ async function qa(browser,id,mobile){
  const first=q=>page.locator(q).first(),click=async q=>{await first(q).click();await delay(130)},read=async q=>(await page.locator(q).allTextContents()).map(v=>v.replaceAll('\u00ad','').trim());
  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const english=!['nl','et'].includes(id),screens=['nl','et','en'].includes(id);
+ const checkAction=async (screen,kind='new',required=true)=>{
+   const selector=kind==='new'?'main button.primary.new-record:enabled:visible':kind==='dialog'?'[role=dialog] button.primary:enabled:visible,dialog button.primary:enabled:visible':'main button.primary:enabled:visible';
+   const bt=first(selector);await page.mouse.move(1,1);await delay(90);
+   if(!await bt.count()){log.push({type:'button',id,w,role,theme,screen,missing:true,ok:!required});return}
+   const measure=()=>bt.evaluate(el=>{
+    const css=getComputedStyle,style=css(el),bg=style.backgroundColor,ink=style.color;
+    const lum=s=>s.match(/[0-9]+/g).slice(0,3).map(Number).map(c=>c/255).map(c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)).reduce((acc,c,i)=>acc+c*[.2126,.7152,.0722][i],0);
+    const x=lum(bg),y=lum(ink),contrast=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+    const svg=el.querySelector('svg');
+    return {bg,ink,contrast:+contrast.toFixed(2),icon:svg?css(svg).color:null,fit:el.scrollWidth<=el.clientWidth+1,focus:style.outlineStyle};
+   });
+   const a=await measure(),label=(await bt.innerText()).slice(0,48);
+   const ee=kind==='new'&&id.startsWith('et'),expected=ee?'rgb(0, 126, 168)':theme==='dark'?'rgb(255, 181, 138)':'rgb(167, 65, 0)';
+   if(screens&&screen!=='dialog')await snap('action-'+screen,bt);
+   if(!mobile){await bt.hover();await delay(110)}
+   const hover=await measure();
+   await page.mouse.move(1,1);await page.keyboard.press('Tab');await bt.focus();await delay(100);
+   const focused=await measure();
+   log.push({type:'button',id,w,role,theme,screen,label,...a,hover:hover.bg,hoverRatio:hover.contrast,focusRatio:focused.contrast,ring:focused.focus,ok:a.bg===expected&&a.fit&&(!a.icon||a.icon===a.ink)&&a.contrast>=4.5&&(mobile||a.bg!==hover.bg)&&hover.contrast>=4.5&&focused.contrast>=4.5&&focused.focus!=='none'});
+   await bt.evaluate(el=>el.blur());
+ };
  try{
   phase='load';await load(page,id);await delay(540);await resize(mobile?390:1366);
   for(role of ['exporter','chamber'])for(theme of ['light','dark']){
@@ -62,6 +83,16 @@ async function qa(browser,id,mobile){
      const clip=await page.evaluate(()=>{const q=document.querySelector('main .tabs-toolbar').getBoundingClientRect(),t=document.querySelector('.application-table'),b=t.tBodies[0].rows[0].getBoundingClientRect();return {x:Math.floor(q.left)-1,y:Math.floor(q.top),width:Math.ceil(q.width)+2,height:Math.ceil(b.bottom-q.top)}});
      await page.screenshot({clip,path:path.join(out,[id,role,theme,w,'compare'].join('_')+'.png'),animations:'disabled',fullPage:true});
     }
+   }
+   if(role==='exporter'){
+     phase='new application';await checkAction('applications');
+     if(await first('main button.primary.new-record:visible').count()){
+       await click('main button.primary.new-record:visible');await checkAction('dialog','dialog',false);await page.keyboard.press('Escape');await delay(150);
+     }
+   }
+   phase='dashboard';await go('dashboard');await checkAction('dashboard',role==='exporter'?'new':'queue');
+   for(const route of role==='exporter'?['stored']:['setup/exporters','claims']){
+     phase=route;await go(route);await checkAction(route.split('/').pop())
    }
    save();
   }
