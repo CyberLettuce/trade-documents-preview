@@ -23,7 +23,7 @@ async function qa(browser,id,mobile){
  let role='chamber',theme='light',w=0,phase='load';
  const error=e=>log.push({type:'error',mobile,id,role,theme,w,phase,error:String(e).slice(0,325)});page.on('pageerror',error);
  const mount=async page=>{await page.route(home+'**',async route=>{
-  let p=new URL(route.request().url).pathname.slice(new URL(home).pathname.length)||'index.html';
+  let p=new URL(route.request().url()).pathname.slice(new URL(home).pathname.length)||'index.html';
   if(p.endsWith('/'))p+='index.html';
   const file=path.resolve('_site-check',p);if(!file.startsWith(path.resolve('_site-check')+path.sep)||!fs.existsSync(file)){log.push({error:'missing '+p});return route.fulfill({status:404,body:'missing'})}
   return route.fulfill({path:file})
