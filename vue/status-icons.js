@@ -1,6 +1,7 @@
 // The original state selects the icon. Only the visible label is translated.
 const ring='M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0Z ';
 const states={
+  'Priority': {tone:'priority', path:'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0'},
   'Pending': {tone:'pending', path:ring + 'M12 7v5l3.7 2.1'},
   'In Progress': {tone:'progress', path:'M6 3h12M6 21h12M7 3v3c0 3 2 4 5 6-3 2-5 3-5 6v3M17 3v3c0 3-2 4-5 6 3 2 5 3 5 6v3'},
   'Approved': {tone:'success', path:ring + 'M7.5 12.2L10.5 15.2L16.5 8.9'},

@@ -1,3 +1,4 @@
+import {applicationReference, DOCS} from './model.js?v=2026-12-17-samples';
 import {schemas} from './workspace-model.js?v=2026-11-20-acceptance-r1';
 
 export function visibleContent(blocks,locale,now=new Date()) {
@@ -9,19 +10,31 @@ export function visibleContent(blocks,locale,now=new Date()) {
   });
 }
 
-// Sample exporters share one demo login. The business that issued each reference
-// is separate from the login, and is linked by ID once the fixture is recognised.
+// Only the original fixtures are eligible. Copies have their own IDs and may
+// still carry the sample flag, so leave those and other user records alone.
+function sampleIdentity(record,accounts) {
+  const match=/^sample-(\d+)$/.exec(record.id);
+  if(match && Number(match[1])<24){
+    // Respect custom reference prefixes on imported or edited records.
+    if(record.reference && !/^(?:DEM|DRAFT-|SAMPLE-|EXP-)/i.test(record.reference))return null;
+    const id=record.sampleExporterId||accounts.find(a=>a.reference===record.exporterAccount)?.id||'account-'+(2+Number(match[1])%4);
+    return accounts.find(a=>a.id===id&&(a.chamber||'demo')===(record.chamber||'demo'))||null;
+  }
+  if(!/^sample-(?:draft-20261117-(?:coo|arab|eur|eurmed|ata|iic|invoice|upload)|completed-carnet-20261117)$/.test(record.id))return null;
+  return accounts.find(a=>a.id===record.accountId)||null;
+}
+
 export function linkSampleExporters(records,accounts) {
-  return records.map(record=>{
-    const m=/^sample-(\d+)$/.exec(record.id);
-    if (!m || record.sampleExporterId || record.status==='Draft' || +m[1]>=24) return record;
-    const i=Number(m[1]);
-    const source='DEM005320'+(4+i%4)+'/'+String(100000001+i*3751341).padStart(9,'0')+(i%3===0?'X':'')+'/';
-    if (!record.reference?.startsWith(source)) return record;
-    const account=accounts.find(row=>row.id==='account-'+(2+i%4)&&row.name===record.exporter&&(row.chamber||'demo')===(record.chamber||'demo'));
-    if (!account || !account.reference) return record;
-    return {...record,sampleExporterId:account.id,exporterAccount:account.reference,
-      reference:account.reference+record.reference.slice(record.reference.indexOf('/'))};
+  const issuers=records.map(record=>sampleIdentity(record,accounts));
+  const used=new Set(records.filter((_,i)=>!issuers[i]).map(r=>r.reference));
+  return records.map((record,i)=>{
+    const account=issuers[i];
+    if(!account?.reference||!Object.hasOwn(DOCS,record.document))return record;
+    // Reuse the existing digits, even if only the service or document has changed.
+    const digits=record.reference?.match(/\/(\d{9})X?\//i)?.[1];
+    const reference=applicationReference({...record,exporterAccount:account.reference},used,digits);
+    if(record.reference===reference&&record.sampleExporterId===account.id&&record.exporterAccount===account.reference)return record;
+    return {...record,sampleExporterId:account.id,exporterAccount:account.reference,reference};
   });
 }
 
