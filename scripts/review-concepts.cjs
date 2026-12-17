@@ -40,13 +40,18 @@ const results=[],save=()=>fs.writeFileSync(path.join(out,'navigation.json'),JSON
    const geometry=()=>p.evaluate(()=>{
      const table=document.querySelector('#report-results .report-table');
      const box=el=>el.getBoundingClientRect(),ths=[...table.querySelectorAll('thead th')],first=table.querySelector('tbody tr');
-     return {top:Math.round(box(table).top),headerTop:Math.round(box(ths[0]).top),overlap:Math.round(Math.max(...ths.map(th=>box(th).bottom))-box(first).top),rows:table.tBodies[0].rows.length};
+     return {top:Math.round(box(table).top),headerTop:Math.round(box(table.tHead).top),overlap:Math.round(Math.max(...ths.map(th=>box(th).bottom))-box(first).top),rows:table.tBodies[0].rows.length};
    });
    for(const role of ['chamber','exporter']){
      for(const w of (engine==='chromium'?[1824,1024,390]:[1366,390])){
        await p.setViewportSize({width:w,height:w===390?844:810});await go('en',role+'/reports');
        await L('#report-results .report-table tbody tr').first().waitFor();await L('#report-results').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));await p.waitForTimeout(120);
-       const bounds=await geometry();results.push({engine,report:role,w,...bounds});await shot(role+'-overview-'+w);
+       const bounds=await geometry();
+       assert(await p.evaluate(()=>{const t=document.querySelector('#report-results .report-table'),first=t.tBodies[0].rows[0];
+         const visible=[...first.cells].filter(el=>el.clientWidth);
+         const rect=el=>el.getBoundingClientRect(),a=rect(visible[0]),b=rect(visible[1]);
+         return visible.length>=4&&visible.every(el=>el.scrollWidth<=el.clientWidth+2)&& (a.right<=b.left+1 || a.bottom<=b.top+1);
+       }),'Visible report fields overlap or clip');results.push({engine,report:role,w,...bounds});await shot(role+'-overview-'+w);
        assert(bounds.overlap<=1&&Math.abs(bounds.top-bounds.headerTop)<=1,'Report headings cover a record');
        await p.evaluate(()=>window.scrollBy(0,120));await p.waitForTimeout(110);assert((await geometry()).overlap<=1);
        if(role==='chamber'&&w>760){await click('#report-results th button');await p.waitForTimeout(160);assert((await geometry()).overlap<=1)}

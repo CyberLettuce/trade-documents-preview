@@ -281,3 +281,29 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
  #main .application-table .column-sort-button{flex-wrap:wrap}
 }
 #main .section-tabs+section.card>form>.fields-grid+button.primary{margin-block-start:14px}
+
+/* Stack a reference with its document on narrow phones. Each sort control
+   stays directly above its values and the complete reference stays readable. */
+@media screen and (max-width:460px) {
+ #main #report-results .overview-grid,
+ #main #report-results .overview-grid :is(thead,tbody){display:block;width:100%}
+ #main #report-results .overview-grid tr{
+   display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr) 43px;
+   grid-template-areas:"ref status action" "doc status action";
+   align-items:center;border-block-end:1px solid var(--line);padding-block:6px;row-gap:2px
+ }
+ #main #report-results .overview-grid tr>:is(th,td){
+   width:auto!important;min-width:0;border-block:none;position:static;padding-block:2px;
+   height:auto;line-height:1.4;overflow-wrap:anywhere;hyphens:auto;white-space:normal
+ }
+ #main #report-results .overview-grid tr>:first-child{grid-area:ref;text-align:start}
+ #main #report-results .overview-grid tr>:nth-child(2){grid-area:doc;text-align:start}
+ #main #report-results .overview-grid tr>:nth-child(5){grid-area:status;text-align:center}
+ #main #report-results .overview-grid tr>:last-child{grid-area:action;text-align:center}
+ #main #report-results .overview-grid td:first-child{font-weight:600;font-size:.78rem}
+ #main #report-results .overview-grid td:nth-child(2){font-size:.78rem;color:var(--muted)}
+ #main #report-results .overview-grid th:not(:last-child) .full-caption{display:inline}
+ #main #report-results .overview-grid th:not(:last-child) .brief-caption{display:none}
+ #main #report-results .overview-grid th .column-sort-button{flex-direction:row;justify-content:flex-start;align-items:center;gap:4px;flex-wrap:wrap;min-height:26px;padding:0}
+ #main #report-results .overview-grid th:nth-child(5) .column-sort-button{justify-content:center}
+}
