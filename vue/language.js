@@ -23,7 +23,9 @@ export function translate(text,language,depth=0){
 // without a Dutch or Estonian hyphenation dictionary. Display text only.
 function cellText(node,language,output){
  if(node.parentElement?.classList.contains('brief-caption') && node.parentElement.closest('.actions-col,th:last-child') && !node.parentElement.closest('.help-tabs'))return {et:'Ava',nl:'Open',pt:'Abrir'}[language]||output;
- if(node.parentElement?.closest('.application-table .badge, .overview-grid td:nth-child(5)')){
+ if(node.parentElement?.closest('.state-label, .application-table .badge, .overview-grid td:nth-child(5)')){
+   if(language==='nl')output=output.replace('Automatisch','Auto\u00admatisch').replace('behandeling','be\u00adhan\u00addeling').replace('Openstaand','Open\u00adstaand').replace('Afgewezen','Afge\u00adwezen').replace('Ingediend','Inge\u00addiend');
+   if(language==='et')output=output.replace('Menetluses','Menet\u00adluses');
    return output.replace(/automaticamente/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/automaatselt/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/geaccepteerd/g,'geaccep\u00adteerd').replace(/Goedgekeurd/g,'Goed\u00adgekeurd').replace(/aktsepteeritud/g,'aktsep\u00adteeritud');
  }
  if(!['et','nl'].includes(language)||!node.parentElement?.closest('td.document-col, .overview-grid td:nth-child(2)'))return output;
