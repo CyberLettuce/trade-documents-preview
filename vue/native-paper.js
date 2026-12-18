@@ -11,8 +11,9 @@ export function paperRecord(record,document=record.document){const r={...record,
 export const NativePaper={
   props:{record:Object,document:String,page:Number,editable:Boolean,print:Boolean,zoom:String,compactFitPage:Boolean,fitViewport:Boolean},
   emits:['edit','fit','fit-page-width'],
-  setup(props,{emit}){
+  setup(props,{emit,expose}){
     const host=ref(null);
+    expose({measurePrint:measure});
     let observer,frame;
     function measure(){
       const container=host.value;

@@ -799,7 +799,7 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   .portal-top .portal-tools .portal-account {min-width:36px}
 }
 
-@media screen and (max-width:420px) {
+@media screen and (max-width:524px) {
   /* The two descriptive columns share a track on very small screens. */
   #main .queue-table-container table.application-table :is(thead,tbody) {display:block}
   #main .queue-table-container table.application-table tr {
@@ -1164,20 +1164,303 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 @media screen and (max-width:540px) {
   #main .application-options .quick-settings .sort-field {flex-basis:100%}
   #main .application-options .quick-settings button.further {flex:1 0 auto;justify-content:center}
-  #app #main .rates-table th:first-child {width:28%}
-  #app #main .rates-table th:last-child {width:19%}
+}
+@media screen and (max-width:760px) {
+  #app #main .rates-table tr > :is(th,td) {padding-inline:4px!important}
+}
+
+/* Keep service names intact and compare the three amounts in one row. */
+@media screen and (max-width:540px) {
+  #app #main table.rates-table,
+  #app #main table.rates-table :is(thead,tbody) {display:block;width:100%}
+  #app #main table.rates-table tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,.87fr);
+    align-items:end;
+    border-bottom:1px solid var(--line);
+    padding-block:6px;
+  }
+  #app #main table.rates-table tr > :is(th,td) {
+    width:auto!important;
+    min-width:0;
+    padding:3px!important;
+    font-size:.8125rem;
+    height:auto;
+    border:0;
+  }
+  #app #main table.rates-table tr > :first-child {grid-column:1/-1;font-weight:600}
   #app #main table.rates-table th[data-table-align] > .column-sort-button {
     display:flex;
     width:100%;
     flex-direction:column;
-    align-items:flex-start;
     gap:3px;
     height:auto;
+    align-items:flex-end;
+    font-size:.75rem;
   }
-  #app #main table.rates-table th[data-table-align="end"] > .column-sort-button {align-items:flex-end}
+  #app #main table.rates-table th[data-table-align]:first-child > .column-sort-button {flex-direction:row;align-items:center}
   #app #main table.rates-table th[data-table-align] .column-sort-button > .icon {order:1}
   #app #main table.rates-table th[data-table-align] .column-sort-button > span {text-wrap:wrap;hyphens:auto}
 }
+/* Keep all sort buttons and their values in the same tracks on small screens. */
 @media screen and (max-width:760px) {
-  #app #main .rates-table tr > :is(th,td) {padding-inline:4px!important}
+  #app #main table.mobile-rows,
+  #app #main table.mobile-rows :is(thead,tbody) {display:block;width:100%}
+  #app #main table.mobile-rows tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center;
+    padding-block:7px;
+    row-gap:3px;
+    border-bottom:1px solid var(--line);
+  }
+  #app #main table.mobile-rows tr > :is(th,td) {
+    width:auto;
+    min-width:0;
+    height:auto;
+    position:static;
+    border:0;
+    padding:2px 4px!important;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.4;
+  }
+  #app #main table.mobile-rows th .column-sort-button {
+    min-height:30px;
+    height:auto;
+    gap:4px;
+  }
+  #app #main table.mobile-rows .badge.state-label > span {hyphens:none}
+  #app #main table.mobile-rows td:first-child {font-weight:600}
+  #app #main .decision-table tr > :is(:first-child,:nth-child(2)),
+  #app #main .activity-table tr > :nth-child(n+3) {grid-column:1/-1}
+  #app #main table.decision-table tr {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  #app #main table.volume-table tr {grid-template-columns:1.25fr 1fr 1fr}
+  #app #main .volume-table tr > :first-child {grid-column:1/-1}
+  #app #main table:is(.drill-table,.account-applications) tr {
+    grid-template-columns:minmax(0,1fr) minmax(0,.85fr) 76px;
+  }
+  #app #main table:is(.drill-table,.account-applications) tr > :is(:first-child,:nth-child(2)) {grid-column:1/3}
+  #app #main .account-applications tr > :nth-child(3) {grid-column:1/3}
+  #app #main table:is(.drill-table,.account-applications) tr > :last-child {grid-area:1/3/4/4}
+  #app #main table.drill-table tr > :nth-child(3) {grid-column:1/2}
+  #app #main table.drill-table tr > :nth-child(4) {grid-column:2/3}
+  #app #main .report-metrics {grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr))}
+  #app #main .report-metrics .card {min-width:0;padding:12px}
+  #app #main .report-metric-label {flex-wrap:wrap;gap:4px}
+  #app #main #pack-details-panel .detail-tabs button {flex:1 0 100px;max-width:100%}
+}
+@media screen and (max-width:540px) {
+  .portal-launcher .shortcut-grid {grid-template-columns:repeat(auto-fit,minmax(min(164px,100%),1fr))}
+  #app #main .report-metrics .card {gap:5px}
+  #app #main .report-metrics .results-jump {gap:6px}
+  #app #main .exporter-dashboard .work-column .card-heading > div:first-child {flex:1 0 100%}
+  #app #main .exporter-dashboard .work-column .card-heading {flex-wrap:wrap}
+  #app #main #report-results .report-table tr {grid-template-columns:minmax(0,1fr) max(115px,38%) 43px}
+}
+@media screen and (max-width:435px) {
+  #app #main table.drill-table th[data-table-align=end] .column-sort-button,
+  #app #main table.volume-table th[data-table-align=end] .column-sort-button,
+  #app #main table.delivery-table th[data-table-align=end] .column-sort-button {
+    flex-direction:column;
+    align-items:flex-end;
+    gap:2px;
+  }
+  #app #main table:is(.drill-table,.volume-table,.delivery-table) th[data-table-align=end] .column-sort-button > .icon {order:1}
+  #app #main table.delivery-table th:first-child {width:34%}
+}
+@media screen and (min-width:344px) and (max-width:410px) {
+  #app #main .report-metrics .report-metric-label .icon {display:none}
+}
+
+/* Use the available space for the record name and its contact information. */
+@media screen and (max-width:480px) {
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table),
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) :is(thead,tbody) {display:block;width:100%}
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 94px;
+    align-items:center;
+    border-bottom:1px solid var(--line);
+    padding-block:6px;
+  }
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr > :is(th,td) {
+    min-width:0;
+    width:auto!important;
+    height:auto;
+    position:static;
+    border:0;
+    padding:2px 4px!important;
+    line-height:1.45;
+  }
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr > :last-child {grid-area:1/2/3/3}
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) th button {min-height:26px;height:auto}
+  #app #main table:is(.users-table,.contact-table,.staff-table) .row-actions {display:flex;flex-direction:row;flex-wrap:nowrap;gap:0!important;justify-content:center}
+  #app #main table:is(.users-table,.contact-table,.staff-table) .row-actions .icon-button {flex:0 0 28px!important;min-inline-size:28px!important;max-inline-size:28px!important;min-height:36px;margin:0;padding:3px!important}
+  #app #main .records-table .stacked-contact bdi,
+  #app #main .records-table .staff-summary span,
+  #app #main .records-table.users-table td:nth-child(2) {overflow-wrap:anywhere}
+}
+@media screen and (max-width:524px) {
+  html[lang=nl] #main .queue-table-container table.application-table tr:has(.status-col) {
+    grid-template-columns:minmax(0,1fr) max(112px,32%) 72px;
+  }
+  #app #main .queue-table-container table.application-table tr > :is(.status-col,.actions-col) {padding-inline:3px!important}
+  #app #main .queue-table-container table.application-table .compact-actions {gap:0}
+  #app #main .queue-table-container table.application-table tr > :is(.document-col,.reference-col) {padding-inline:6px 2px!important}
+  #app #main table.application-table .document-col, #app #main .report-table td:nth-child(2) {hyphens:none}
+  #app #main .queue-table-container table.application-table tr .status-col .badge > span {hyphens:none}
+  #app #main .report-table .state-label > span {hyphens:none}
+}
+@media screen and (max-width:365px) {
+  html[lang=et] #app #main .claims-table th.claim-ref {width:41%!important}
+  html[lang=et] #app #main .claims-table tr > :is(th,td) {padding-inline:3px!important}
+  html[lang=et] #app #main #report-results .report-table tr {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 43px}
+}
+@media screen and (max-width:350px) {
+  html[lang] .portal-top {column-gap:2px;padding-inline:5px}
+  html[lang] .portal-top .portal-tools {gap:1px}
+}
+
+/* Reserve one touch target beside the title on narrow document choices. */
+@container (max-width:310px) {
+  .vue-document-chooser .document-choices .vue-document-select {
+    --choice-art-scale:.68;
+    grid-template-columns:32px minmax(0,1fr) var(--choice-control-size);
+    padding-inline:8px 5px;
+    gap:7px;
+  }
+  #main .vue-document-card .document-choice-marker {position:absolute;inset-inline-end:calc(5px + (var(--choice-control-size) - 20px) / 2);inset-block-start:12px;margin:0}
+  .vue-document-chooser .document-choice-upload {inline-size:32px}
+  .vue-document-chooser .document-choice-actions {
+    grid-template-columns:var(--choice-control-size);
+    inset-inline-end:5px;
+  }
+  .vue-document-chooser .document-choice-help:only-child {grid-column:auto}
+  .vue-document-chooser .vue-document-card:has(.document-choice-eye) .vue-document-select {min-height:128px}
+}
+/* Leave room for translated labels at laptop widths and at browser zoom. */
+@media screen {
+  html[lang=nl] #app #main table .state-label > span {hyphens:none}
+  html[lang=et] #app #main :is(.application-table .document-col,.report-table td:nth-child(2)) {hyphens:none}
+}
+@media screen and (min-width:1301px) and (max-width:1570px) {
+  html[lang=nl] #app #main .full-editor:not(.without-preview):has(.editor-fields[data-step=setup]),
+  html[lang=et] #app #main .full-editor:not(.without-preview):has(.editor-fields[data-step=setup]) {
+    grid-template-columns:210px minmax(0,1.5fr) minmax(285px,.85fr);
+  }
+}
+@media screen and (min-width:1301px) {
+  html[lang=et] #app #main .full-editor:not(.carnet-editor) {--editor-outline-width:246px}
+}
+@media screen and (min-width:761px) {
+  html[lang=et] #app #main .claims-table th.claim-actions {width:96px!important}
+  #app #main #pack-details-panel .detail-tabs button {flex:1 0 max-content;max-width:100%}
+}
+@media screen and (min-width:941px) and (max-width:1470px) {
+  html:is([lang=nl],[lang=et]) #app #main .performance-table th:is(:nth-child(6),:nth-child(7)) .column-sort-button {
+    flex-direction:column;align-items:flex-end;gap:2px;
+  }
+  html:is([lang=nl],[lang=et]) #app #main .performance-table th:is(:nth-child(6),:nth-child(7)) .column-sort-button .icon {order:1}
+}
+@media screen and (max-width:435px) {
+  html[lang=nl] #app #main table.drill-table tr {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 57px}
+  html[lang=nl] #app #main table.delivery-table tr > :is(th,td) {padding-inline:3px!important}
+  html[lang=nl] #app #main table.delivery-table th:first-child {width:30%}
+}
+
+/* Keep actions with the case identity while the officer reads the pack. */
+@media screen {
+  #main .site-review-pack > .card {margin-block-start:0}
+  #main .processing-toolbar {
+    background:var(--bg);
+    padding:6px 0;
+    margin-bottom:10px;
+    gap:6px 12px;
+    border-bottom:1px solid var(--line);
+  }
+  #main .processing-toolbar .pack-summary-tools {margin-inline-start:auto;justify-content:flex-end;gap:6px 10px}
+  #main .processing-toolbar .processing-decisions {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;min-width:0}
+  #main .processing-decisions button {min-height:36px;height:auto;line-height:1.35;padding:6px 10px;font-size:.8125rem;gap:6px}
+  #main .processing-decisions .reject {color:var(--danger);border-color:currentColor}
+  #main .processing-decisions .reject:hover {background:var(--tint)}
+  #main #pack-page-list .requested-document {display:grid;gap:3px;min-width:0}
+  #main .pack-print-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px;padding:2px;border:1px solid transparent;border-radius:5px}
+  #main .pack-print-row.is-selected {border-color:var(--brand);background:var(--tint)}
+  #main .pack-print-row .pack-open {display:block;min-width:0;border:0;background:transparent;padding:5px;text-align:start;overflow-wrap:anywhere;white-space:normal;font-size:.8125rem;line-height:1.35;min-height:36px;height:auto}
+  #main .pack-print-row .pack-open:hover {text-decoration:underline}
+  #main .pack-print-row .pack-print {min-height:34px;min-width:32px;padding:5px 7px;gap:5px;font-size:.75rem}
+  #main .pack-print-row:not(.pack-part) .pack-open {font-weight:600}
+  #main .pack-part .pack-print {width:34px}
+  #main .pack-part.is-selected {border-color:transparent;box-shadow:inset 3px 0 var(--brand)}
+  #main .pack-part .pack-open {min-height:30px;padding-inline-start:8px}
+  #main .pack-part .pack-print:hover {color:var(--brand);background:var(--sidebar)}
+  #main #pack-page-list .pack-print .icon {flex:none}
+}
+@media screen and (min-width:901px) and (min-height:540px) {
+  #main .processing-toolbar .pack-summary-identity {flex:1 1 175px}
+  #main .processing-toolbar {position:sticky;top:var(--portal-header);z-index:16}
+  #main .processing-toolbar + .site-review-pack #pack-details-panel,
+  #main .processing-toolbar + .site-review-pack #pack-page-list {
+    top:calc(var(--portal-header) + var(--decision-height) + 10px);
+    max-height:calc(100dvh - var(--portal-header) - var(--decision-height) - 24px);
+    overflow:auto;
+  }
+  #main .processing-toolbar + .site-review-pack #pack-document-preview {scroll-margin-top:calc(var(--decision-height) + 10px)}
+}
+@media screen and (min-width:1151px) {
+  #main .site-review-pack:has(.requested-document):not(.preview-hidden) {grid-template-columns:clamp(212px,15vw,252px) minmax(0,1fr) clamp(362px,34%,660px)}
+}
+@media screen and (max-width:1150px) {
+  #main #pack-page-list .requested-document {flex:1 1 100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+  #main #pack-page-list .requested-document:has(.pack-part) .pack-print-row:first-child {grid-column:1/-1}
+}
+@media screen and (max-width:900px) {
+  #main .processing-toolbar .pack-summary-tools {width:100%}
+  #main .processing-toolbar .processing-decisions {width:100%;gap:5px}
+  #main .processing-decisions button {min-height:40px;padding-inline:8px}
+}
+@media screen and (max-width:540px) {
+  #main #pack-document-preview .pdf-controls label:first-child select {min-width:0;flex:1 1 100%;width:100%;text-overflow:ellipsis}
+  #main #pack-document-preview .pdf-controls label:first-child {display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+  #main .processing-toolbar .pack-summary-tools {gap:6px}
+  #main .processing-toolbar .processing-decisions button {font-size:.8125rem;padding-inline:7px}
+}
+/* A missing field should remain identifiable even when its group is closed. */
+#main .grouped-outline .outline-step.incomplete .step-marker {
+  color:var(--danger);
+  background:var(--bg);
+  border-color:currentColor;
+  font-size:12px;
+  line-height:1;
+  font-weight:700;
+}
+#main .grouped-outline .outline-child.incomplete .step-marker {font-size:11px}
+/* Keep declaration errors beneath their labels, clear of the checkbox. */
+#main .editor-fields .form-field.checkbox-row:has(.error) {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  row-gap:4px;
+}
+#main .editor-fields .form-field.checkbox-row > .error {grid-column:2}
+@media screen and (max-width:540px) {
+  #main .editor-fields .editor-order-summary {table-layout:auto}
+  #main .editor-fields .editor-order-summary :is(th,td) {display:table-cell;padding:10px 4px}
+  #main .editor-fields .editor-order-summary th {width:40%;overflow-wrap:normal}
+  #main .processing-toolbar {gap:4px 8px;padding-top:0}
+  #main .processing-toolbar .pack-summary-back {min-height:34px;padding-block:4px}
+  #main .processing-toolbar .pack-summary-identity {flex:1 1 170px}
+  #main .processing-toolbar .review-layout-actions {display:flex;flex-wrap:wrap;gap:6px;width:100%}
+  #main .processing-toolbar .review-layout-actions button {min-height:38px;padding:5px 7px;font-size:.8125rem;line-height:1.3}
+}
+@media screen and (max-width:420px) {
+  #main .editor-action-bar {gap:6px;align-items:center;padding-block:8px}
+  #main .editor-action-bar > .button-row {display:contents}
+  #main .editor-action-bar > .button-row button:first-child {margin-inline-start:auto}
+  #main .editor-action-bar > .button-row .primary {margin-inline-start:auto}
+  #main .editor-action-bar:has(.pay-total) .pay-total {order:0;flex:1 1 55%}
+  #main .processing-toolbar .processing-decisions button {font-size:.8125rem;padding-inline:6px}
+  #main .processing-toolbar .processing-decisions button .icon {display:none}
+  #main .processing-toolbar .review-layout-actions:has(button + button) {display:grid;grid-template-columns:2fr 3fr}
+  #main .processing-toolbar .review-layout-actions button {white-space:normal;overflow-wrap:normal;padding-inline:3px}
 }
