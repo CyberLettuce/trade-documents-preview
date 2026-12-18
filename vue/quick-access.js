@@ -1,10 +1,11 @@
+import {WorkspaceLinks} from './workspace-actions.js';
 import {siteLanguage,siteKey,siteLink,portal,portals} from './edition.js';
 import {ref,computed,onMounted,onUnmounted,watch} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {useApp,ws,activeUser,admin} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {shortcutCatalog,shortcutDefaults,shortcutKey,readShortcuts,saveShortcuts} from './assets/quick-access-model1.js?v=2026-11-20-acceptance-r1';
 const shortcutLimit=6;
 const iconMap={building:'exporters',chat:'chat',search:'search',moon:'theme',bell:'bell','question-circle':'support',globe2:'language',gear:'settings',people:'account',grid:'layout','house-door':'dashboard','file-earmark-text':'applications',inbox:'pending','hourglass-split':'progress','check-circle':'approved','exclamation-triangle':'warning','shield':'claims','bar-chart-line':'reports',pencil:'review',send:'applications',database:'stored',book:'book','plus-lg':'new',pen:'signature','person-plus':'user-plus'};
-export const QuickAccess={emits:['account'],setup(){const app=useApp(),editing=ref(false),overflow=ref(null),draft=ref([]),error=ref(''),revision=ref(0),workspace=computed(()=>app.ui.workspace),key=computed(()=>shortcutKey(siteKey('vue'),workspace.value,app.chamber.value?[ws.activeChamber||'demo',ws.officer]:[ws.activeAccount,activeUser.value.id])),catalog=computed(()=>shortcutCatalog(workspace.value,admin.value)
+export const QuickAccess={components:{WorkspaceLinks},emits:['account'],setup(){const app=useApp(),editing=ref(false),overflow=ref(null),draft=ref([]),error=ref(''),revision=ref(0),workspace=computed(()=>app.ui.workspace),key=computed(()=>shortcutKey(siteKey('vue'),workspace.value,app.chamber.value?[ws.activeChamber||'demo',ws.officer]:[ws.activeAccount,activeUser.value.id])),catalog=computed(()=>shortcutCatalog(workspace.value,admin.value)
  .filter(item=>!['layout','help','guides'].includes(item.id)&&(item.id!=='language'||siteLanguage!=='en'))
  .map(item=>item.id==='language'?{...item,label:'Portal'}:item)),selected=computed(()=>{revision.value;return permitted(readShortcuts(localStorage,key.value,workspace.value,admin.value))});
  function permitted(ids){return ids.filter(id=>catalog.value.some(item=>item.id===id)).slice(0,shortcutLimit)}
@@ -16,7 +17,7 @@ export const QuickAccess={emits:['account'],setup(){const app=useApp(),editing=r
  onUnmounted(()=>{document.removeEventListener('pointerdown',outside);window.removeEventListener('storage',changed)});
  watch(key,()=>editing.value=false);
  function label(item){return item.id==='theme'?(app.ui.theme==='dark'?'Light mode':'Dark mode'):item.label}
- function run(id){app.mobileNav.value=false;switch(id){case 'switch':app.chamberSwitch.value=true;return;case 'chat':app.chatOpen.value=true;return;case 'search':app.showDialog('search');return;case 'theme':app.ui.theme=app.ui.theme==='dark'?'light':'dark';return;case 'notifications':app.notificationsOpen.value=true;return;case 'new-application':app.showDialog('new');return;case 'new-signatory':case 'new-user':if(!admin.value)return;app.ui.quickCreate={kind:id==='new-user'?'users':'signatories',nonce:Date.now()};app.go('settings/'+app.ui.quickCreate.kind);return;}
+ function run(id){app.mobileNav.value=false;switch(id){case 'switch':app.chamberSwitch.value=true;return;case 'chat':app.chatOpen.value=true;return;case 'search':app.showDialog('search');return;case 'theme':app.ui.theme=app.ui.theme==='dark'?'light':'dark';return;case 'notifications':app.notificationsOpen.value=true;return;case 'new-application':app.showDialog('new');return;case 'new-signatory':case 'new-user':if(!admin.value)return;app.ui.quickCreate={kind:id==='new-user'?'users':'signatories',nonce:Date.now()};app.go('settings/users');return;}
  const queues={pending:'Pending',progress:'In Progress',approved:'Approved',rejected:'Rejected',drafts:'Drafts',submitted:'Submitted'};if(queues[id])return app.openQueue(queues[id]);app.go(({exporters:'setup/exporters',users:'settings/users',performance:'reports/users'})[id]||id,{fromMenu:true});}
  const person=computed(()=>app.chamber.value?ws.officer:activeUser.value.name);
  const initials=computed(()=>person.value.split(' ').filter(Boolean).map(n=>n[0]).slice(0,2).join('').toUpperCase());
@@ -50,7 +51,7 @@ export const QuickAccess={emits:['account'],setup(){const app=useApp(),editing=r
           <span class="count" v-if="item.id==='notifications'&&app.unreadCount.value">{{app.unreadCount.value}}</span>
         </button>
       </div>
-      <button type="button" class="portal-sign-out" @click="closeLauncher();app.ui.signedOut=true">Sign out</button>
+      <WorkspaceLinks @open="closeLauncher"/><button type="button" class="portal-sign-out" @click="closeLauncher();app.ui.signedOut=true">Sign out</button>
     </div>
   </details>
 </div><Modal v-if="editing" title="Edit Quick access" @close="editing=false"><div class="quick-access-picker"><div class="shortcut-limit"><span id="shortcut-help">Choose up to six shortcuts. Clear a selection to make room for another.</span><strong role="status" aria-live="polite" aria-atomic="true">{{draft.length}} / {{shortcutLimit}}</strong></div><template v-for="group in ['Workspace','Pages','Create']"><fieldset v-if="catalog.some(item=>item.group===group)"><legend>{{group}}</legend><div class="quick-access-options"><label v-for="item in catalog.filter(item=>item.group===group)" :key="item.id"><input type="checkbox" v-model="draft" :value="item.id" aria-describedby="shortcut-help" :disabled="draft.length>=shortcutLimit&&!draft.includes(item.id)"/><Icon :name="iconMap[item.icon]"/><span>{{item.label}}</span></label></div></fieldset></template><p v-if="error" class="error" role="alert">{{error}}</p></div><template #footer><div class="quick-access-footer"><button @click="defaults">Restore defaults</button><button @click="editing=false">Cancel</button><button class="primary" @click="save">Save shortcuts</button></div></template></Modal>`};

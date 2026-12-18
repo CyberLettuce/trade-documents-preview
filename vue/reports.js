@@ -72,6 +72,7 @@ export const ReportsPage={components:{Donut},setup(){
  watch(kind,current=>{if(current!=='invoice')filters.payment='';});
  watch(drill,()=>drillSort.reset());
  const names=computed(()=>chamber.value?REPORTS:{overview:'Overview',applications:'Applications report'});
+ app.useTabTitle('reports',()=>names.value[kind.value]);
  watch(app.route,()=>{const routeKind=app.route.value.split('/')[3]?.split('?')[0];kind.value=names.value[routeKind]?routeKind:'overview';if(kind.value==='users'&&app.ui.performanceReport){const context=app.ui.performanceReport;filters.user=context.user;filters.from=context.month?new Date().toISOString().slice(0,7)+'-01':'';filters.to=context.month?new Date().toISOString().slice(0,10):'';delete app.ui.performanceReport}},{immediate:true});
  const source=computed(()=>app.visibleRecords?.value||app.records.value),matching=computed(()=>reportRecords(source.value,{...filters,decisionsOnly:kind.value==='users'}).filter(row=>!filters.payment||(row.paid?'Paid':'Awaiting payment')===filters.payment)),done=computed(()=>matching.value.filter(r=>['Approved','Auto Accepted'].includes(decisionStatus(r)))),summary=computed(()=>performanceSummary(matching.value)),userNames=computed(()=>[...new Set([...ws.staff.map(s=>s.name),...source.value.filter(isDecision).map(decisionUser)])].sort()),exporters=computed(()=>[...new Set(source.value.map(r=>r.exporter))]);
  const groups=(rows,key)=>{const result=new Map;for(const r of rows){const label=key(r);result.set(label,(result.get(label)||0)+1)}return [...result].map(([label,count])=>({label,count}))};
