@@ -41,8 +41,16 @@ function scan(){
   let q=first('main table:visible');
   if(scroll&&await q.count())await q.evaluate(t=>window.scrollTo({top:t.getBoundingClientRect().top+scrollY-110,behavior:'instant'}));
   await delay(90);
-  const data=await page.evaluate(scan);log.push({label,name,...data});const active=Object.keys(data.bad).length;
-  if((id==='nl'||(id==='en'||id==='et')&&width===320)&& (['app0','app2','advanced','options','overview','reports','pricing-rates','dashboard','detail','claims','setup-exporters','reports-users','stored-buyers'].includes(n)||active>0))await page.screenshot({path:path.join(out,label+'-'+n+'.png'),animations:'disabled',fullPage:n!=='pricing-rates'&&n!=='claim-stages'&&n!=='detail'&&n!=='app0'&&n!=='reports'&&n!=='app2'&&n!=='overview'});
+  const data=await page.evaluate(scan);
+  const x=await page.evaluate(()=>{
+    const issues=[];
+    for(const row of document.querySelectorAll('table tr,.vue-document-card,.detail-tabs')){
+      const children=[...row.querySelectorAll(row.matches('tr')?':scope > td,:scope > th':row.matches('.vue-document-card')?'.document-choice-copy,.document-choice-marker,.document-choice-actions .icon-button':':scope > button')].map(c=>c.getBoundingClientRect()).filter(r=>r.width>1&&r.height>1);
+      if(children.some((a,i)=>children.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)))issues.push(row.className||row.closest('table')?.className||'row');
+    }
+    return [...new Set(issues)]
+  });if(x.length)data.overlap=x;log.push({label,name,...data});const active=Object.keys(data.bad).length;
+  if((id==='nl'&&width<=390||(id==='en'||id==='et')&&width===320)&& (['pricing-rates','reports-bcc','user-drill','users2','detail-tabs','choices','exporter-applications','settings-users','setup-staff'].includes(n)||['app0','app2','advanced','options','overview','reports','pricing-rates','dashboard','detail','claims','setup-exporters','reports-users','stored-buyers'].includes(n)||active>0))await page.screenshot({path:path.join(out,label+'-'+n+'.png'),animations:'disabled',fullPage:false&&n!=='pricing-rates'&&n!=='claim-stages'&&n!=='detail'&&n!=='app0'&&n!=='reports'&&n!=='app2'&&n!=='overview'});
  };
  try{
   await page.route(home+'**',async route=>{
@@ -78,12 +86,17 @@ function scan(){
    if(all&&route==='setup/pricing'){
      await click(first('.records-table tbody .reference'));await snap('pricing-rates',id==='en'&&width<=1366);await page.keyboard.press('Escape');await delay(150);
    }
+   if(all&&route==='reports/users'&&width<650){
+     const drill=first('#report-results details');if(await drill.count()&&await drill.isVisible()){
+        await click(drill.locator('summary'));await click(drill.locator('button').first());await snap('user-drill');await page.keyboard.press('Escape');await delay(140)
+     }
+   }
    if(all&&route==='reports/users'&&width>=1366){
      await click(first('.performance-table tbody .reference'));await snap('report-records',id==='en'&&width===1366);await page.keyboard.press('Escape');await delay(180)
    }
    if(route==='reports/users'){const choices=page.locator('#report-results .section-tabs button');for(let i=1;i<await choices.count();i++){await click(choices.nth(i));await snap('users'+i,false,true)}}
   }
- if(all){name='detail';await go('applications');await click(first('table.application-table .application-reference-link'));await delay(550);await snap('detail',width===1910&&id==='en')}
+ if(all){name='detail';await go('applications');await click(first('table.application-table .application-reference-link'));await delay(550);await snap('detail');const target=first(ch?'#pack-details-panel .detail-tabs':'.vue-document-chooser');if(await target.count()){await target.evaluate(t=>t.scrollIntoView({behavior:'instant',block:'center'}));await snap(ch?'detail-tabs':'choices')}}
  }catch(e){err(e);await page.screenshot({path:path.join(out,'fail-'+label+'.png')}).catch(()=>{})}finally{save();await ctx.close()}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=[["nl",320,"chamber","light",true],["nl",320,"exporter","light",true],["nl",390,"chamber","light",true],["nl",390,"exporter","light",true],["en",320,"chamber","light",true],["en",320,"exporter","light",true],["en",390,"chamber","light",true],["en",390,"exporter","light",true],["et",320,"chamber","light",true],["et",320,"exporter","light",true],["et",390,"chamber","light",true],["et",390,"exporter","light",true]];await Promise.all([1,2,3,4,5].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
+(async()=>{const browser=await pw.chromium.launch(),jobs=[["nl",320,"chamber","light",true],["nl",320,"exporter","light",true],["nl",390,"chamber","light",true],["nl",390,"exporter","light",true],["en",320,"chamber","light",true],["en",320,"exporter","light",true],["en",390,"chamber","light",true],["en",390,"exporter","light",true],["et",320,"chamber","light",true],["et",320,"exporter","light",true],["et",390,"chamber","light",true],["et",390,"exporter","light",true],["nl",430,"chamber","light",true],["nl",430,"exporter","light",true],["en",430,"chamber","light",true],["en",430,"exporter","light",true],["et",430,"chamber","light",true],["et",430,"exporter","light",true]];await Promise.all([1,2,3,4,5].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})

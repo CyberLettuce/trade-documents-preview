@@ -1,6 +1,8 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["Submission fee (£)","Kosten indiening (£)","Esitamistasu (£)","Submission fee (£)","Submission fee (£)","Submission fee (£)","Submission fee (£)"],
+  ["Account Defaults","Standaardwaarden","Konto vaikeandmed","Account Defaults","Account Defaults","Account Defaults","Account Defaults"],
   ["Quick filters","Snelfilters","Kiirfiltrid","Quick filters","Quick filters","Quick filters","Quick filters"],
   ["More filters","Meer filters","Veel filtreid","More filters","More filters","More filters","More filters"],
   ["Clear filter","Filter wissen","Eemalda filter","Clear filter","Clear filter","Clear filter","Clear filter"],

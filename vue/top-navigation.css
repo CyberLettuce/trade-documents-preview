@@ -1164,20 +1164,165 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 @media screen and (max-width:540px) {
   #main .application-options .quick-settings .sort-field {flex-basis:100%}
   #main .application-options .quick-settings button.further {flex:1 0 auto;justify-content:center}
-  #app #main .rates-table th:first-child {width:28%}
-  #app #main .rates-table th:last-child {width:19%}
+}
+@media screen and (max-width:760px) {
+  #app #main .rates-table tr > :is(th,td) {padding-inline:4px!important}
+}
+
+/* Keep service names intact and compare the three amounts in one row. */
+@media screen and (max-width:540px) {
+  #app #main table.rates-table,
+  #app #main table.rates-table :is(thead,tbody) {display:block;width:100%}
+  #app #main table.rates-table tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,.87fr);
+    align-items:end;
+    border-bottom:1px solid var(--line);
+    padding-block:6px;
+  }
+  #app #main table.rates-table tr > :is(th,td) {
+    width:auto!important;
+    min-width:0;
+    padding:3px!important;
+    font-size:.8125rem;
+    height:auto;
+    border:0;
+  }
+  #app #main table.rates-table tr > :first-child {grid-column:1/-1;font-weight:600}
   #app #main table.rates-table th[data-table-align] > .column-sort-button {
     display:flex;
     width:100%;
     flex-direction:column;
-    align-items:flex-start;
     gap:3px;
     height:auto;
+    align-items:flex-end;
+    font-size:.75rem;
   }
-  #app #main table.rates-table th[data-table-align="end"] > .column-sort-button {align-items:flex-end}
+  #app #main table.rates-table th[data-table-align]:first-child > .column-sort-button {flex-direction:row;align-items:center}
   #app #main table.rates-table th[data-table-align] .column-sort-button > .icon {order:1}
   #app #main table.rates-table th[data-table-align] .column-sort-button > span {text-wrap:wrap;hyphens:auto}
 }
+/* Keep all sort buttons and their values in the same tracks on small screens. */
 @media screen and (max-width:760px) {
-  #app #main .rates-table tr > :is(th,td) {padding-inline:4px!important}
+  #app #main table.mobile-rows,
+  #app #main table.mobile-rows :is(thead,tbody) {display:block;width:100%}
+  #app #main table.mobile-rows tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center;
+    padding-block:7px;
+    row-gap:3px;
+    border-bottom:1px solid var(--line);
+  }
+  #app #main table.mobile-rows tr > :is(th,td) {
+    width:auto;
+    min-width:0;
+    height:auto;
+    position:static;
+    border:0;
+    padding:2px 4px!important;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.4;
+  }
+  #app #main table.mobile-rows th .column-sort-button {
+    min-height:30px;
+    height:auto;
+    gap:4px;
+  }
+  #app #main table.mobile-rows td:first-child {font-weight:600}
+  #app #main .decision-table tr > :is(:first-child,:nth-child(2)),
+  #app #main .activity-table tr > :nth-child(n+3) {grid-column:1/-1}
+  #app #main table.decision-table tr {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  #app #main table.volume-table tr {grid-template-columns:1.25fr 1fr 1fr}
+  #app #main .volume-table tr > :first-child {grid-column:1/-1}
+  #app #main table:is(.drill-table,.account-applications) tr {
+    grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 68px;
+  }
+  #app #main table:is(.drill-table,.account-applications) tr > :is(:first-child,:nth-child(2)) {grid-column:1/3}
+  #app #main .account-applications tr > :nth-child(3) {grid-column:1/3}
+  #app #main table:is(.drill-table,.account-applications) tr > :last-child {grid-area:1/3/4/4}
+  #app #main table.drill-table tr > :nth-child(3) {grid-column:1/2}
+  #app #main table.drill-table tr > :nth-child(4) {grid-column:2/3}
+  #app #main .report-metrics {grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr))}
+  #app #main .report-metrics .card {min-width:0;padding:12px}
+  #app #main .report-metric-label {flex-wrap:wrap;gap:4px}
+  #app #main #pack-details-panel .detail-tabs button {flex:1 0 auto;max-width:100%}
+}
+@media screen and (max-width:540px) {
+  #app #main .report-metrics .card {gap:5px}
+  #app #main .report-metrics .report-metric-label {display:block}
+  #app #main .report-metrics .report-metric-label .icon {display:none}
+  #app #main .report-metrics .results-jump {gap:6px}
+  #app #main .exporter-dashboard .work-column .card-heading > div:first-child {flex:1 0 100%}
+  #app #main .exporter-dashboard .work-column .card-heading {flex-wrap:wrap}
+  #app #main .exporter-dashboard .work-column .card-heading > div:first-child {min-width:0}
+  #app #main #report-results .report-table tr {grid-template-columns:minmax(0,1fr) max(115px,38%) 43px}
+}
+@media screen and (max-width:435px) {
+  #app #main table.volume-table th[data-table-align=end] .column-sort-button,
+  #app #main table.delivery-table th[data-table-align=end] .column-sort-button {
+    flex-direction:column;
+    align-items:flex-end;
+    gap:2px;
+  }
+  #app #main table:is(.volume-table,.delivery-table) th[data-table-align=end] .column-sort-button > .icon {order:1}
+  #app #main table.delivery-table th:first-child {width:34%}
+}
+/* Use the available space for the record name and its contact information. */
+@media screen and (max-width:480px) {
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table),
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) :is(thead,tbody) {display:block;width:100%}
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 94px;
+    align-items:center;
+    border-bottom:1px solid var(--line);
+    padding-block:6px;
+  }
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr > :is(th,td) {
+    min-width:0;
+    width:auto!important;
+    height:auto;
+    position:static;
+    border:0;
+    padding:2px 4px!important;
+    line-height:1.45;
+  }
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr > :last-child {grid-area:1/2/3/3}
+  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) th button {min-height:26px;height:auto}
+  #app #main table:is(.users-table,.contact-table,.staff-table) .row-actions {display:flex;flex-direction:row;flex-wrap:wrap;gap:0;justify-content:center}
+  #app #main table:is(.users-table,.contact-table,.staff-table) .row-actions .icon-button {min-width:28px!important;width:28px;min-height:36px;padding:3px}
+  #app #main .records-table .stacked-contact bdi,
+  #app #main .records-table .staff-summary span,
+  #app #main .records-table.users-table td:nth-child(2) {overflow-wrap:anywhere}
+}
+@media screen and (max-width:420px) {
+  html[lang=nl] #main .queue-table-container table.application-table tr:has(.status-col) {
+    grid-template-columns:minmax(0,1fr) max(115px,32%) 66px;
+  }
+  #app #main .queue-table-container table.application-table tr > :is(.status-col,.document-col,.reference-col,.actions-col) {
+    padding-inline:3px!important
+  }
+}
+@media screen and (max-width:365px) {
+  html[lang=et] #app #main .claims-table th.claim-ref {width:41%!important}
+  html[lang=et] #app #main .claims-table tr > :is(th,td) {padding-inline:3px!important}
+  html[lang=et] #app #main #report-results .report-table tr {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 43px}
+}
+/* Reserve one touch target beside the title on narrow document choices. */
+@container (max-width:310px) {
+  .vue-document-chooser .document-choices .vue-document-select {
+    --choice-art-scale:.68;
+    grid-template-columns:32px minmax(0,1fr) var(--choice-control-size);
+    padding-inline:8px 5px;
+    gap:7px;
+  }
+  .vue-document-chooser .document-choice-upload {inline-size:32px}
+  .vue-document-chooser .document-choice-actions {
+    grid-template-columns:var(--choice-control-size);
+    inset-inline-end:5px;
+  }
+  .vue-document-chooser .document-choice-help:only-child {grid-column:auto}
+  .vue-document-chooser .vue-document-card:has(.document-choice-eye) .vue-document-select {min-height:128px}
 }
