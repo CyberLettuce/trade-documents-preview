@@ -1,4 +1,4 @@
-import {certificateHint, certificateNumberError, certificateForPrint, certificateOnRecord, certificateTypes, certificateEdit} from './certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
+import {certificateHint, certificateNumberError, certificateForPrint, certificateOnRecord, certificateTypes, certificateEdit, ensureCertificateNumber} from './certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
 import {fieldHelp} from './field-help.js?v=2026-11-20-certificate-review-r1';
 
 const documentNames = {coo: 'UK Certificate of Origin', eur: 'EUR1', arab: 'Arab C of O'};
@@ -11,7 +11,22 @@ export function certificateDateDefaults(record, now = new Date()) {
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0')).join('-');
   return Object.fromEntries(certificateTypes(record).flatMap(doc => dates[doc] || [])
-    .filter(([key]) => !record[key]).map(([key]) => [key, today]));
+    .filter(([key]) => record[key] == null).map(([key]) => [key, today]));
+}
+
+// A saved empty date means the reviewer deliberately cleared that input.
+// Initialise numbers once per application, including older unnumbered records.
+// A copied application has a new id and gets its own defaults.
+export function pendingCertificateDefaults(record, records, officer, automatic, now = new Date()) {
+  const defaults = certificateDateDefaults(record, now);
+  if (!automatic || (record.id && record.reviewNumberDefaultsFor === record.id)) return defaults;
+  const numbered = ensureCertificateNumber(record, records, officer);
+  if (numbered !== record) {
+    defaults.certificate = numbered.certificate;
+    if (numbered.certificateNumbers) defaults.certificateNumbers = numbered.certificateNumbers;
+  }
+  defaults.reviewNumberDefaultsFor = record.id;
+  return defaults;
 }
 
 function emailAddress(value) {

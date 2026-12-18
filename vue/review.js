@@ -2,8 +2,8 @@ import {usesAutomaticNumbers} from './model.js?v=2026-12-17-numbering';
 import {ExporterDetailsDialog} from './exporter-review-details.js?v=2026-12-15-portal3';
 import {SECURITY_FILES_TITLE,securityFiles} from './carnet-fields.js?v=2026-12-08-vue-carnet-preview';
 import {UK_CERTIFICATE,UK_EVIDENCE_OPTIONS} from './uk-certificate-fields.js?v=2026-12-09-uk-certificate';
-import {certificateApplicant,renderCertificateDetails,certificateDateDefaults} from '../assets/chamber-certificate-review.js?v=2026-11-20-certificate-review-r1';
-import {certificateTypes,ensureCertificateNumber} from '../assets/certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
+import {certificateApplicant,renderCertificateDetails,pendingCertificateDefaults} from '../assets/chamber-certificate-review.js?v=2026-11-20-certificate-review-r1';
+import {certificateTypes} from '../assets/certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
 import {fieldHelp} from '../assets/field-help.js?v=2026-11-20-certificate-review-r1';
 import {installReviewMagnifier} from '../assets/review-magnifier.js?v=2026-11-20-pending-review-r1';
 import {copiedDraft} from './applications.js?v=2026-12-15-portal3';
@@ -129,11 +129,7 @@ export const ReviewPage={props:['record'],components:{DocumentPreview,Supporting
  watch(reviewable,writable=>{
   const record=f.value;
   if(!writable||!certificateReview.value||record.status!=='Pending')return;
-  if(usesAutomaticNumbers()){
-    const numbered=ensureCertificateNumber(record,app.records.value,ws.officer);
-    if(numbered!==record)Object.assign(record,numbered);
-  }
-  Object.assign(record,certificateDateDefaults(record));
+  Object.assign(record,pendingCertificateDefaults(record,app.records.value,ws.officer,usesAutomaticNumbers()));
  },{immediate:true});
  // Opening a record may initialise dates and its certificate number. They
  // should only be written with an actual change or decision.

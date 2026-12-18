@@ -1428,14 +1428,10 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 }
 /* A missing field should remain identifiable even when its group is closed. */
 #main .grouped-outline .outline-step.incomplete .step-marker {
-  color:var(--danger);
-  background:var(--bg);
-  border-color:currentColor;
-  font-size:12px;
-  line-height:1;
-  font-weight:700;
+  color:#fff;
+  background:#d13438;
+  border-color:#d13438;
 }
-#main .grouped-outline .outline-child.incomplete .step-marker {font-size:11px}
 /* Keep declaration errors beneath their labels, clear of the checkbox. */
 #main .editor-fields .form-field.checkbox-row:has(.error) {
   display:grid;
