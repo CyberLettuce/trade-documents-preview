@@ -1,39 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),pw=require('playwright'),out=path.resolve('qa-results');
-fs.mkdirSync(out,{recursive:true});const skin='';function modify(f,s){return s.replace('Trade Documents · Vue · Sample data saved in this browser','Trade Documents · Preview · Sample data only')}
-function pack(root,target,portal='en'){
- const file=f=>path.join(root,f),read=f=>fs.readFileSync(file(f),'utf8'),relative=(from,to)=>path.posix.join(path.posix.dirname(from),to.split('?')[0]);
- const modules={},asData=f=>'data:'+({woff2:'font/woff2',svg:'image/svg+xml',webp:'image/webp',png:'image/png'})[f.split('.').pop()]+';base64,'+fs.readFileSync(file(f)).toString('base64');
- const main='vue/'+portal+'.html';let html=read(main);
- const resolve=f=>{
-   if(f in modules)return;
-   modules[f]='';
-   let src=modify(f,read(f));
-   if(src.includes('./assets/flag-')){
-     const flags=Object.fromEntries(['gb','ca','dk','ee','mt','pt','sa','nl','se','ie'].map(flag=>[flag,asData('vue/assets/flag-'+flag+'.svg')]));
-     src=src.replace(/'\.\/assets\/flag-'\+([a-zA-Z.]+)\+'(?:-1)?\.svg'/g,(m,expr)=>"("+JSON.stringify(flags).replaceAll('"',"'")+")["+expr+"]");
-   }
-   modules[f]=src.replace(/(\b(?:from\s*|import\s*(?:\(\s*)?))(["'])(\.{1,2}\/[^'"\s]+?\.m?js(?:\?[^'"\s]*)?)\2/g,(m,p,qt,dep)=>{
-    const name=relative(f,dep);if(name.includes('..'))throw Error(name);
-    resolve(name);return p+qt+'portal/'+name+qt
-   });
- };
- let styles='',entries=[];
- html=html.replace(/<link rel="icon"[^>]*>/g,'').replace(/<link rel="stylesheet" href="([^"]+)"[^>]*>/g,(m,path)=>{
-  const name=relative(main,path);
-  styles+=read(name).replace(/url\(['"]?(\.{1,2}\/[^'"\)]+)['"]?\)/g,(m,n)=>'url("'+asData(relative(name,n))+'")')+'\n';
-  return '';
- }).replace(/<script type="module" src="([^"]+)"><\/script>/g,(m,ref)=>{const name=relative(main,ref);entries.push(name);resolve(name);return ''});
- const start='if(!location.hash)location.hash="#/chamber/applications";'+
- 'const mem=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k),clear:()=>mem.clear(),key:i=>[...mem.keys()][i],get length(){return mem.size}}});'+
- 'const files='+JSON.stringify(modules).replaceAll('<','\\u003c')+';const imports={};for(const [f,s] of Object.entries(files))imports["portal/"+f]=URL.createObjectURL(new Blob([s],{type:"text/javascript"}));'+
- 'const map=document.createElement("script");map.type="importmap";map.textContent=JSON.stringify({imports});document.head.append(map);'+
- 'const run=document.createElement("script");run.type="module";run.textContent='+JSON.stringify(entries.map(f=>'import "portal/'+f+'";').join('\n'))+';document.body.append(run);';
- html=html.replace('</head>',()=>'<style>'+styles+'\n'+skin+'</style></head>').replace('</body>',()=>'<script>'+start+'</script></body>').replace(/<title>.+?<\/title>/,'<title>Applications · Table layout preview</title>');
- fs.writeFileSync(target,html);
- console.log('Preview',portal,Object.keys(modules).length,html.length)
-}
-pack('.',path.join(out,'tables.html'));
-const log=[],save=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
+fs.mkdirSync(out,{recursive:true});const log=[],save=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
 const delay=ms=>new Promise(r=>setTimeout(r,ms)),home='https://cyberlettuce.github.io/trade-documents-preview/';
 function scan(){
  const visible=el=>el&&el.getClientRects().length&&el.getBoundingClientRect().width;
@@ -82,34 +48,29 @@ async function qa(browser,id,width,role,theme='light',all=false){
   if(photo)await page.screenshot({path:path.join(out,label+'-'+n+'.png'),animations:'disabled'});
  };
  try{
-  await page.route(home+'**',async route=>{
-    let p=new URL(route.request().url()).pathname.slice(new URL(home).pathname.length)||'index.html';if(p.endsWith('/'))p+='index.html';
-    const file=path.resolve('_site-check',p);if(!file.startsWith(path.resolve('_site-check')+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:'missing'});
-    return route.fulfill({path:file});
-  });
   await page.goto(home+'vue/'+id+'.html#/'+role+'/applications',{waitUntil:'domcontentloaded',timeout:25000});
   await first('table.application-table tbody').waitFor();await page.evaluate(()=>document.fonts.ready);await delay(320);
   if(theme==='dark'){await go('settings/appearance');await first('select:has(option[value=dark])').selectOption('dark');await go('applications')}
-  const ch=true,photos=false,routes=['setup/pricing'];
-  for(const route of routes){
-   name=route;await go(route);
-   if(route==='reports'){await first('.results-jump').waitFor();await snap('overview',photos);await click(first('.results-jump'));await delay(200)}
-   const n=route.replaceAll('/','-');await snap(n,(id==='nl'&&route==='stored/clients')||photos&&(route==='reports'||all&&['claims','setup/exporters','reports/users','stored/buyers','setup/staff','reports/invoice','reports/audit','stored/signatories'].includes(route)),true);
-   if(all&&route==='claims'){
-     await click(first('.claims-table tbody .reference'));await click(page.locator('dialog[open] .section-tabs button').nth(1));await snap('claim-stages');await page.keyboard.press('Escape');await delay(180);await click(page.locator('main .status-tabs button').nth(1));await snap('claims-closed');
-   }
-   if(all&&route==='setup/exporters'){
-     await click(first('.account-table tbody .reference'));await snap('exporter-details');await click(page.locator('.exporter-identity+.section-tabs button').nth(1));await snap('exporter-applications',id==='en'&&width===1366)
-   }
-   if(all&&route==='setup/pricing'){
-     await click(first('.records-table tbody .reference'));await snap('pricing-rates',true);await page.keyboard.press('Escape');await delay(150);
-   }
-   if(all&&route==='reports/users'&&width>=1366){
-     await click(first('.performance-table tbody .reference'));await snap('report-records',id==='en'&&width===1366);await page.keyboard.press('Escape');await delay(180)
-   }
-   if(route==='reports/users'){const choices=page.locator('#report-results .section-tabs button');for(let i=1;i<await choices.count();i++){await click(choices.nth(i));await snap('users'+i,false,true)}}
+  const tabs=page.locator('main .application-queue-tabs button'),firstTab=tabs.first();
+  const count=await tabs.count();
+  const ch=role==='chamber',photos=id==='en'||(id==='nl'&&width===1366&&ch);
+  for(let i=0;i<count;i++){
+    if(!all&&i!==0&&i!==(ch?2:4))continue;
+    await click(tabs.nth(i));await snap('app'+i,photos&&(i===0||i===(ch?2:4)));
   }
-
+  await click(firstTab);
+  const options=first('.application-options .list-options-toggle');await click(options);await snap('options',id==='en'&&theme==='light');await click(options);
+  if(ch){await click(options);await click(first('button.further'));await snap('advanced',id==='en'&&width===1366);await click(first('.queue-shortcuts button:nth-child(3)'));await snap('unassigned',id==='en'&&width===390);await click(first('.chosen-queue'));if(await first('.chosen-queue').count())throw Error('quick filter did not clear')}
+  await page.setViewportSize({width:390,height:844});await delay(170);await snap('phone-applications',id==='en');await go('reports');await first('.results-jump').waitFor();await snap('phone-overview',id==='en');await page.setViewportSize({width,height:850});await delay(180);await snap('overview',id==='en');
+  await click(first('.results-jump'));await delay(180);await snap('reports',false,true);
+  if(!ch){await go('stored/buyers');await first('.records-table').waitFor();await snap('stored')}
+  else{await go('claims');await first('.claims-table').waitFor();await snap('claims');await go('setup/exporters');await first('.account-table').waitFor();await snap('accounts')}
+  await go('settings/profile');await snap('settings');await go('dashboard');await snap('dashboard');
  }catch(e){err(e);await page.screenshot({path:path.join(out,'fail-'+label+'.png')}).catch(()=>{})}finally{save();await ctx.close()}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=[["en",390,"chamber","light",true],["nl",390,"chamber","light",true],["et",390,"chamber","dark",true],["ca",390,"chamber","dark",true],["mt",390,"chamber","dark",true],["ie",390,"chamber","light",true],["nl",320,"chamber","dark",true],["en",540,"chamber","light",true],["en",320,"chamber","light",true],["en",600,"chamber","light",true],["en",760,"chamber","light",true],["en",1366,"chamber","light",true],["et",320,"chamber","dark",true]];await Promise.all([1,2,3,4,5].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));const demo=await browser.newPage();demo.setDefaultTimeout(8000);demo.on('pageerror',e=>log.push({label:'demo',error:e.message}));for(const p of ['chamber/applications','exporter/applications','chamber/reports']){await demo.goto(require('node:url').pathToFileURL(path.join(out,'tables.html')).href+'#/'+p);await demo.locator(p.endsWith('reports')?'.results-jump':'.application-options').first().waitFor();log.push({label:'demo',name:p})}await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
+(async()=>{const browser=await pw.chromium.launch(),jobs=[["en",1366,"chamber","light",false],["en",1366,"exporter","light",false],["ca",1366,"chamber","light",false],["ca",1366,"exporter","light",false],["et",1366,"chamber","dark",false],["et",1366,"exporter","dark",false],["ie",1366,"chamber","light",false],["ie",1366,"exporter","light",false],["mt",1366,"chamber","dark",false],["mt",1366,"exporter","dark",false],["nl",1366,"chamber","light",false],["nl",1366,"exporter","light",false]];
+ const response=await browser.newPage();
+ const chooser=await response.goto(home);log.push({label:'chooser',status:chooser.status(),links:await response.locator('a[href]').evaluateAll(els=>els.map(e=>e.getAttribute('href')).slice(0,30))});
+ const parts=["vue/applications.js","vue/app.js","vue/list-options.js","vue/portal-words.js","vue/chamber-sort.js","vue/settings.js","vue/reports.js","vue/top-navigation.css"];
+ for(const file of parts){const resp=await response.request.get(home+file+'?release=6ab37ff024a4');const match=resp.status()===200&&fs.readFileSync(file).equals(await resp.body());log.push({label:'release',file,match,status:resp.status()});}
+ await response.close();save();await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
