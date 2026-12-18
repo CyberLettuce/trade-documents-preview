@@ -2,36 +2,35 @@ const fs=require('node:fs'),path=require('node:path'),pw=require('playwright'),o
 fs.mkdirSync(out,{recursive:true});const log=[],save=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
 const delay=ms=>new Promise(r=>setTimeout(r,ms)),home='https://cyberlettuce.github.io/trade-documents-preview/';
 function scan(){
- const visible=el=>el&&el.getClientRects().length&&el.getBoundingClientRect().width;
- const round=x=>Math.round(x*10)/10;
- function bounds(cell){
-  const rects=[],r=cell.getBoundingClientRect(),walk=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT);
-  for(let n=walk.nextNode();n;n=walk.nextNode()){
-   if(!n.textContent.trim()||n.parentElement.closest('svg,.icon,.visually-hidden,.sr-only,select,option')||!visible(n.parentElement))continue;
-   const range=document.createRange();range.selectNodeContents(n);for(const q of range.getClientRects())if(q.width&&q.left>=r.left-10&&q.right<=r.right+10)rects.push(q);
+ const visible=e=>e&&e.clientWidth!==undefined&&e.getClientRects().length&&e.getBoundingClientRect().width&&getComputedStyle(e).visibility!=='hidden';
+ const bad={},where=e=>{const parts=[];for(let i=0;i<5&&e&&e.tagName!=='BODY';i++,e=e.parentElement){parts.push(e.classList.length?'.'+[...e.classList].slice(0,2).join('.'):e.tagName.toLowerCase()+(e.matches('td,th')?e.cellIndex:''))}return parts.reverse().join(' ')};
+ const add=(reason,word,e)=>{const key=reason+' '+word;if(!(key in bad))bad[key]=where(e)};
+ const d=document.querySelector('dialog[open]')||document.body, walk=document.createTreeWalker(d,NodeFilter.SHOW_TEXT), range=document.createRange();
+ for(let n=walk.nextNode();n;n=walk.nextNode()){
+  const el=n.parentElement,s=n.textContent;
+  if(!s.trim()||el.closest('script,style,svg,select,option,textarea,.sr-only,.visually-hidden,.paper-document,.document-paper,.paper-goods,.document-preview .document-artwork,.screen-reader-only,[hidden],.tooltip')||!visible(el))continue;
+  if(el.getBoundingClientRect().width<3)continue;
+  range.selectNodeContents(n);const rects=Array.from(range.getClientRects()).filter(r=>r.width>0.5);
+  if(!rects.length)continue;
+  if(rects.length>1&&rects.at(-1).top-rects[0].top>4){
+    for(const match of s.matchAll(/[\p{L}\p{M}]{3,}/gu)){
+     range.setStart(n,match.index);range.setEnd(n,match.index+match[0].length);
+     const rows=[...range.getClientRects()].filter(r=>r.width>.5);if(rows.length>1&&rows.at(-1).top-rows[0].top>4)add('split',match[0],el)
+    }
   }
-  for(const n of cell.querySelectorAll('svg,input,select'))if(visible(n)&&!n.closest('.column-sort-button,svg svg')&&n.getBoundingClientRect().width>2)rects.push(n.getBoundingClientRect());
-  const a=Math.min(...rects.map(x=>x.left)), b=Math.max(...rects.map(x=>x.right));
-  if(!isFinite(a))return null;
-  const st=getComputedStyle(cell);
-  return {x:round(r.x),w:round(r.width),left:round(a-r.left),end:round(r.right-b),mid:round((a+b-r.left-r.right)/2),css:st.textAlign,pad:st.paddingLeft+' '+st.paddingRight,mode:cell.dataset.tableAlign||'',txt:cell.innerText.trim().substring(0,25)}
+  const cell=el.closest('button,td,th,.badge,.card,dialog,header');
+  if(cell){const r=cell.getBoundingClientRect();if(rects.some(b=>b.x<r.left-1.5||b.right>r.right+1.5))add('leak',s.trim().slice(0,30),el)}
  }
- const tabs=[];
- for(const t of document.querySelectorAll('main table,dialog[open] table')){
-   if(!visible(t)||!t.tHead?.rows.length)continue;
-   const headers=[...t.tHead.rows].at(-1),body=[...t.tBodies].flatMap(tb=>[...tb.rows]).filter(r=>r.cells.length===headers.cells.length&&visible(r));
-   const cols=[];
-   for(const h of headers.cells){
-     if(!visible(h))continue;
-     const top=bounds(h);if(!top)continue;const i=h.cellIndex,td=body.slice(0,10).map(r=>bounds(r.cells[i])).filter(Boolean);
-     const k=top.mode==='center'?'mid':top.mode==='end'?'end':'left';
-     cols.push({i,header:top,row:td[0],mode:k,delta:td.length?round(Math.max(...td.map(r=>Math.abs(r[k]-top[k])))):null,worst:td.find(r=>Math.abs(r[k]-top[k])>3)?.txt,geo:td.some(r=>Math.abs(r.x-top.x)>1.1||Math.abs(r.w-top.w)>1.1)});
-   }tabs.push({name:t.className,cols,len:body.length});
+ for(const el of d.querySelectorAll('button,th,td,h1,h2,h3,label,.card,.badge,select,a,.list-options,main')){
+  if(!visible(el)||el.clientWidth<3||el.closest('[hidden],.visually-hidden'))continue;
+  const st=getComputedStyle(el);
+  if(el.scrollWidth>el.clientWidth+2&&st.overflowX!=='auto')add('wide',el.textContent.trim().slice(0,28),el);
+  if(el.matches('button,th,.badge')&&el.scrollHeight>el.clientHeight+3)add('tall',el.textContent.trim().slice(0,28),el);
+  if(el.matches('select')&&el.selectedIndex!==-1){let t=el.selectedOptions[0].textContent;const c=document.createElement('canvas').getContext('2d');c.font=st.fontWeight+' '+st.fontSize+' '+st.fontFamily;
+    if(c.measureText(t).width>el.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)-14)add('select',t.trim().slice(0,32),el)}
  }
- const jump=document.querySelector('.results-jump'),label=document.querySelector('.report-metric-label'),metric=jump&&label?round(jump.querySelector('strong').getBoundingClientRect().left-label.getBoundingClientRect().left):null;
- const m=document.querySelector('main'),r=m.getBoundingClientRect(),st=getComputedStyle(m);return {wide:[...document.querySelectorAll('main table,dialog[open] table,.list-options-panel,main>.card,.dialog-actions')].filter(t=>visible(t)&&t.getBoundingClientRect().right>innerWidth+1).map(t=>[t.className,Math.round(t.getBoundingClientRect().right-innerWidth)]),left:Math.round(r.left+parseFloat(st.paddingLeft)),right:Math.round(innerWidth-r.right+parseFloat(st.paddingRight)),tabs,metric,overflow:document.documentElement.scrollWidth-innerWidth,control:[...document.querySelectorAll('main .application-options button')].map(x=>x.textContent.trim()).filter(t=>/Comfortable|Compact|Show details|Hide details|Table options/i.test(t)),compact:document.querySelector('table.application-table')?.classList.contains('compact')}
-}
-async function qa(browser,id,width,role,theme='light',all=false){
+ return {bad,overflow:document.documentElement.scrollWidth-innerWidth}
+}async function qa(browser,id,width,role,theme='light',all=false){
  const mobile=width<500,ctx=await browser.newContext({viewport:{width,height:mobile?844:800},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'}),page=await ctx.newPage();
  page.setDefaultTimeout(8000);
  let name='load';const label=[id,role,width,theme].join('-'),err=e=>log.push({label,name,error:String(e).slice(0,245)});page.on('pageerror',err);
@@ -42,12 +41,15 @@ async function qa(browser,id,width,role,theme='light',all=false){
   let q=first('main table:visible');
   if(scroll&&await q.count())await q.evaluate(t=>window.scrollTo({top:t.getBoundingClientRect().top+scrollY-110,behavior:'instant'}));
   await delay(90);
-  const data=await page.evaluate(scan);
-  if(n.startsWith('reports')||n==='reports'||n==='overview'){const check=first('table.report-table th:last-child');if(await check.count()&&!(await check.isVisible()))err('Open action hidden')}
-  for(const t of data.tabs){for(const c of t.cols){if(c.delta<=3&&!c.geo){delete c.row;c.header={txt:c.header.txt}}}}log.push({label,name,...data});
-  if(photo)await page.screenshot({path:path.join(out,label+'-'+n+'.png'),animations:'disabled'});
+  const data=await page.evaluate(scan);log.push({label,name,...data});const active=Object.keys(data.bad).length;
+  if((id==='nl'||(id==='en'||id==='et')&&width===320)&& (['app0','app2','advanced','options','overview','reports','pricing-rates','dashboard','detail','claims','setup-exporters','reports-users','stored-buyers'].includes(n)||active>0))await page.screenshot({path:path.join(out,label+'-'+n+'.png'),animations:'disabled',fullPage:n!=='pricing-rates'&&n!=='claim-stages'&&n!=='detail'&&n!=='app0'&&n!=='reports'&&n!=='app2'&&n!=='overview'});
  };
  try{
+  await page.route(home+'**',async route=>{
+    let p=new URL(route.request().url()).pathname.slice(new URL(home).pathname.length)||'index.html';if(p.endsWith('/'))p+='index.html';
+    const file=path.resolve('_site-check',p);if(!file.startsWith(path.resolve('_site-check')+path.sep)||!fs.existsSync(file))return route.fulfill({status:404,body:'missing'});
+    return route.fulfill({path:file});
+  });
   await page.goto(home+'vue/'+id+'.html#/'+role+'/applications',{waitUntil:'domcontentloaded',timeout:25000});
   await first('table.application-table tbody').waitFor();await page.evaluate(()=>document.fonts.ready);await delay(320);
   if(theme==='dark'){await go('settings/appearance');await first('select:has(option[value=dark])').selectOption('dark');await go('applications')}
@@ -61,16 +63,27 @@ async function qa(browser,id,width,role,theme='light',all=false){
   await click(firstTab);
   const options=first('.application-options .list-options-toggle');await click(options);await snap('options',id==='en'&&theme==='light');await click(options);
   if(ch){await click(options);await click(first('button.further'));await snap('advanced',id==='en'&&width===1366);await click(first('.queue-shortcuts button:nth-child(3)'));await snap('unassigned',id==='en'&&width===390);await click(first('.chosen-queue'));if(await first('.chosen-queue').count())throw Error('quick filter did not clear')}
-  await page.setViewportSize({width:390,height:844});await delay(170);await snap('phone-applications',id==='en');await go('reports');await first('.results-jump').waitFor();await snap('phone-overview',id==='en');await page.setViewportSize({width,height:850});await delay(180);await snap('overview',id==='en');
-  await click(first('.results-jump'));await delay(180);await snap('reports',false,true);
-  if(!ch){await go('stored/buyers');await first('.records-table').waitFor();await snap('stored')}
-  else{await go('claims');await first('.claims-table').waitFor();await snap('claims');await go('setup/exporters');await first('.account-table').waitFor();await snap('accounts')}
-  await go('settings/profile');await snap('settings');await go('dashboard');await snap('dashboard');
+  await go('dashboard');await snap('dashboard',width===1910&&id==='en');
+  const routes=['reports',...(all?['settings/profile','settings/appearance','settings/notifications','settings/samples',...(ch?['settings/details','settings/configuration','setup/content']:['settings/company','settings/defaults'])]:[]),...(all?(ch?['reports/bcc','reports/invoice','reports/single','reports/aviva','reports/audit','reports/users','claims','setup/exporters','setup/staff','setup/payments','setup/deliveries','setup/pricing','setup/workflows','settings/archive','settings/activity']:['stored/buyers','stored/exporters','stored/consignees','stored/manufacturers','stored/declarations','stored/signatories','stored/clients','settings/users','settings/signatories','reports/applications']):ch?['claims','setup/exporters']:['stored/buyers'])];
+  for(const route of routes){
+   name=route;await go(route);
+   if(route==='reports'){await first('.results-jump').waitFor();await snap('overview',photos);await click(first('.results-jump'));await delay(200)}
+   const n=route.replaceAll('/','-');await snap(n,(id==='nl'&&route==='stored/clients')||photos&&(route==='reports'||all&&['claims','setup/exporters','reports/users','stored/buyers','setup/staff','reports/invoice','reports/audit','stored/signatories'].includes(route)),true);
+   if(all&&route==='claims'){
+     await click(first('.claims-table tbody .reference'));await click(page.locator('dialog[open] .section-tabs button').nth(1));await snap('claim-stages');await page.keyboard.press('Escape');await delay(180);await click(page.locator('main .status-tabs button').nth(1));await snap('claims-closed');
+   }
+   if(all&&route==='setup/exporters'){
+     await click(first('.account-table tbody .reference'));await snap('exporter-details');await click(page.locator('.exporter-identity+.section-tabs button').nth(1));await snap('exporter-applications',id==='en'&&width===1366)
+   }
+   if(all&&route==='setup/pricing'){
+     await click(first('.records-table tbody .reference'));await snap('pricing-rates',id==='en'&&width<=1366);await page.keyboard.press('Escape');await delay(150);
+   }
+   if(all&&route==='reports/users'&&width>=1366){
+     await click(first('.performance-table tbody .reference'));await snap('report-records',id==='en'&&width===1366);await page.keyboard.press('Escape');await delay(180)
+   }
+   if(route==='reports/users'){const choices=page.locator('#report-results .section-tabs button');for(let i=1;i<await choices.count();i++){await click(choices.nth(i));await snap('users'+i,false,true)}}
+  }
+ if(all){name='detail';await go('applications');await click(first('table.application-table .application-reference-link'));await delay(550);await snap('detail',width===1910&&id==='en')}
  }catch(e){err(e);await page.screenshot({path:path.join(out,'fail-'+label+'.png')}).catch(()=>{})}finally{save();await ctx.close()}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=[["en",1366,"chamber","light",false],["en",1366,"exporter","light",false],["ca",1366,"chamber","light",false],["ca",1366,"exporter","light",false],["et",1366,"chamber","dark",false],["et",1366,"exporter","dark",false],["ie",1366,"chamber","light",false],["ie",1366,"exporter","light",false],["mt",1366,"chamber","dark",false],["mt",1366,"exporter","dark",false],["nl",1366,"chamber","light",false],["nl",1366,"exporter","light",false]];
- const response=await browser.newPage();
- const chooser=await response.goto(home);log.push({label:'chooser',status:chooser.status(),links:await response.locator('a[href]').evaluateAll(els=>els.map(e=>e.getAttribute('href')).slice(0,30))});
- const parts=["vue/applications.js","vue/app.js","vue/list-options.js","vue/portal-words.js","vue/chamber-sort.js","vue/settings.js","vue/reports.js","vue/top-navigation.css"];
- for(const file of parts){const resp=await response.request.get(home+file+'?release=6ab37ff024a4');const match=resp.status()===200&&fs.readFileSync(file).equals(await resp.body());log.push({label:'release',file,match,status:resp.status()});}
- await response.close();save();await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
+(async()=>{const browser=await pw.chromium.launch(),jobs=[["nl",320,"chamber","light",true],["nl",320,"exporter","light",true],["nl",390,"chamber","light",true],["nl",390,"exporter","light",true],["en",320,"chamber","light",true],["en",320,"exporter","light",true],["en",390,"chamber","light",true],["en",390,"exporter","light",true],["et",320,"chamber","light",true],["et",320,"exporter","light",true],["et",390,"chamber","light",true],["et",390,"exporter","light",true]];await Promise.all([1,2,3,4,5].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
