@@ -1,5 +1,39 @@
 const fs=require('node:fs'),path=require('node:path'),pw=require('playwright'),out=path.resolve('qa-results');
-fs.mkdirSync(out,{recursive:true});const log=[],save=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
+fs.mkdirSync(out,{recursive:true});const skin='';function modify(f,s){return s.replace('Trade Documents · Vue · Sample data saved in this browser','Trade Documents · Preview · Sample data only')}
+function pack(root,target,portal='en'){
+ const file=f=>path.join(root,f),read=f=>fs.readFileSync(file(f),'utf8'),relative=(from,to)=>path.posix.join(path.posix.dirname(from),to.split('?')[0]);
+ const modules={},asData=f=>'data:'+({woff2:'font/woff2',svg:'image/svg+xml',webp:'image/webp',png:'image/png'})[f.split('.').pop()]+';base64,'+fs.readFileSync(file(f)).toString('base64');
+ const main='vue/'+portal+'.html';let html=read(main);
+ const resolve=f=>{
+   if(f in modules)return;
+   modules[f]='';
+   let src=modify(f,read(f));
+   if(src.includes('./assets/flag-')){
+     const flags=Object.fromEntries(['gb','ca','dk','ee','mt','pt','sa','nl','se','ie'].map(flag=>[flag,asData('vue/assets/flag-'+flag+'.svg')]));
+     src=src.replace(/'\.\/assets\/flag-'\+([a-zA-Z.]+)\+'(?:-1)?\.svg'/g,(m,expr)=>"("+JSON.stringify(flags).replaceAll('"',"'")+")["+expr+"]");
+   }
+   modules[f]=src.replace(/(\b(?:from\s*|import\s*(?:\(\s*)?))(["'])(\.{1,2}\/[^'"\s]+?\.m?js(?:\?[^'"\s]*)?)\2/g,(m,p,qt,dep)=>{
+    const name=relative(f,dep);if(name.includes('..'))throw Error(name);
+    resolve(name);return p+qt+'portal/'+name+qt
+   });
+ };
+ let styles='',entries=[];
+ html=html.replace(/<link rel="icon"[^>]*>/g,'').replace(/<link rel="stylesheet" href="([^"]+)"[^>]*>/g,(m,path)=>{
+  const name=relative(main,path);
+  styles+=read(name).replace(/url\(['"]?(\.{1,2}\/[^'"\)]+)['"]?\)/g,(m,n)=>'url("'+asData(relative(name,n))+'")')+'\n';
+  return '';
+ }).replace(/<script type="module" src="([^"]+)"><\/script>/g,(m,ref)=>{const name=relative(main,ref);entries.push(name);resolve(name);return ''});
+ const start='if(!location.hash)location.hash="#/chamber/applications";'+
+ 'const mem=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k),clear:()=>mem.clear(),key:i=>[...mem.keys()][i],get length(){return mem.size}}});'+
+ 'const files='+JSON.stringify(modules).replaceAll('<','\\u003c')+';const imports={};for(const [f,s] of Object.entries(files))imports["portal/"+f]=URL.createObjectURL(new Blob([s],{type:"text/javascript"}));'+
+ 'const map=document.createElement("script");map.type="importmap";map.textContent=JSON.stringify({imports});document.head.append(map);'+
+ 'const run=document.createElement("script");run.type="module";run.textContent='+JSON.stringify(entries.map(f=>'import "portal/'+f+'";').join('\n'))+';document.body.append(run);';
+ html=html.replace('</head>',()=>'<style>'+styles+'\n'+skin+'</style></head>').replace('</body>',()=>'<script>'+start+'</script></body>').replace(/<title>.+?<\/title>/,'<title>Applications · Table layout preview</title>');
+ fs.writeFileSync(target,html);
+ console.log('Preview',portal,Object.keys(modules).length,html.length)
+}
+pack('.',path.join(out,'tables.html'));
+const log=[],save=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(log));
 const delay=ms=>new Promise(r=>setTimeout(r,ms)),home='https://cyberlettuce.github.io/trade-documents-preview/';
 function scan(){
  const visible=el=>el&&el.getClientRects().length&&el.getBoundingClientRect().width;
@@ -29,7 +63,7 @@ function scan(){
    }tabs.push({name:t.className,cols,len:body.length});
  }
  const jump=document.querySelector('.results-jump'),label=document.querySelector('.report-metric-label'),metric=jump&&label?round(jump.querySelector('strong').getBoundingClientRect().left-label.getBoundingClientRect().left):null;
- return {tabs,metric,overflow:document.documentElement.scrollWidth-innerWidth,control:[...document.querySelectorAll('main .application-options button')].map(x=>x.textContent.trim()).filter(t=>/Comfortable|Compact|Show details|Hide details|Table options/i.test(t)),compact:document.querySelector('table.application-table')?.classList.contains('compact')}
+ const m=document.querySelector('main'),r=m.getBoundingClientRect(),st=getComputedStyle(m);return {left:Math.round(r.left+parseFloat(st.paddingLeft)),right:Math.round(innerWidth-r.right+parseFloat(st.paddingRight)),tabs,metric,overflow:document.documentElement.scrollWidth-innerWidth,control:[...document.querySelectorAll('main .application-options button')].map(x=>x.textContent.trim()).filter(t=>/Comfortable|Compact|Show details|Hide details|Table options/i.test(t)),compact:document.querySelector('table.application-table')?.classList.contains('compact')}
 }
 async function qa(browser,id,width,role,theme='light',all=false){
  const mobile=width<500,ctx=await browser.newContext({viewport:{width,height:mobile?844:800},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'}),page=await ctx.newPage();
@@ -63,14 +97,16 @@ async function qa(browser,id,width,role,theme='light',all=false){
   }
   await click(firstTab);
   const options=first('.application-options .list-options-toggle');await click(options);await snap('options',id==='en'&&theme==='light');await click(options);
-  
-  const routes=['reports',...(all?(ch?['reports/bcc','reports/invoice','reports/single','reports/aviva','reports/audit','reports/users','claims','setup/exporters','setup/staff','setup/payments','setup/deliveries','setup/pricing','setup/workflows','settings/archive','settings/activity']:['stored/buyers','stored/exporters','stored/consignees','stored/manufacturers','stored/declarations','stored/signatories','stored/clients','settings/users','settings/signatories','reports/applications']):ch?['claims','setup/exporters']:['stored/buyers'])];
+  if(ch){await click(options);await click(first('.queue-shortcuts button:nth-child(3)'));await snap('unassigned',id==='en'&&width===390);await click(first('.chosen-queue'))}
+  await go('dashboard');await snap('dashboard',width===1910&&id==='en');
+  const routes=['reports',...(all?['settings/profile','settings/appearance',...(ch?['setup/content']:['settings/company','settings/defaults'])]:[]),...(all?(ch?['reports/bcc','reports/invoice','reports/single','reports/aviva','reports/audit','reports/users','claims','setup/exporters','setup/staff','setup/payments','setup/deliveries','setup/pricing','setup/workflows','settings/archive','settings/activity']:['stored/buyers','stored/exporters','stored/consignees','stored/manufacturers','stored/declarations','stored/signatories','stored/clients','settings/users','settings/signatories','reports/applications']):ch?['claims','setup/exporters']:['stored/buyers'])];
   for(const route of routes){
    name=route;await go(route);
    if(route==='reports'){await first('.results-jump').waitFor();await snap('overview',photos);await click(first('.results-jump'));await delay(200)}
    const n=route.replaceAll('/','-');await snap(n,photos&&(route==='reports'||all&&['claims','setup/exporters','reports/users','stored/buyers','setup/staff','reports/invoice','stored/signatories'].includes(route)),true);
    if(route==='reports/users'){const choices=page.locator('#report-results .section-tabs button');for(let i=1;i<await choices.count();i++){await click(choices.nth(i));await snap('users'+i,false,true)}}
   }
+ if(all){name='detail';await go('applications');await click(first('table.application-table .application-reference-link'));await delay(550);await snap('detail',width===1910&&id==='en')}
  }catch(e){err(e);await page.screenshot({path:path.join(out,'fail-'+label+'.png')}).catch(()=>{})}finally{save();await ctx.close()}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=[["en",1366,"chamber","light",true],["en",1366,"exporter","light",true],["en",390,"chamber","light",true],["en",390,"exporter","light",true]];await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
+(async()=>{const browser=await pw.chromium.launch(),jobs=[["en",1366,"chamber","light",true],["en",1366,"exporter","light",true],["en",390,"chamber","light",true],["en",390,"exporter","light",true],["en",1910,"chamber","light",true],["en",1910,"exporter","light",true],["nl",1366,"chamber","light",true],["nl",1366,"exporter","light",true],["et",1024,"chamber","dark",true],["et",1024,"exporter","dark",true],["ie",1280,"chamber","light",false],["ie",1280,"exporter","light",false],["mt",768,"chamber","light",false],["mt",768,"exporter","light",false],["ca",390,"chamber","light",false],["ca",390,"exporter","light",false],["nl",320,"chamber","light",false],["nl",320,"exporter","light",false],["et",390,"chamber","light",false],["et",390,"exporter","light",false],["en",1024,"chamber","dark",false],["en",1024,"exporter","dark",false]];await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));const demo=await browser.newPage();demo.setDefaultTimeout(8000);demo.on('pageerror',e=>log.push({label:'demo',error:e.message}));for(const p of ['chamber/applications','exporter/applications','chamber/reports']){await demo.goto(require('node:url').pathToFileURL(path.join(out,'tables.html')).href+'#/'+p);await demo.locator(p.endsWith('reports')?'.results-jump':'.application-options').first().waitFor();log.push({label:'demo',name:p})}await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
