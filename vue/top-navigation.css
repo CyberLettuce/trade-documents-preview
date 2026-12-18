@@ -1166,14 +1166,18 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #main .application-options .quick-settings button.further {flex:1 0 auto;justify-content:center}
   #app #main .rates-table th:first-child {width:28%}
   #app #main .rates-table th:last-child {width:19%}
-  #app #main .rates-table th .column-sort-button {
+  #app #main table.rates-table th[data-table-align] > .column-sort-button {
     display:flex;
+    width:100%;
     flex-direction:column;
     align-items:flex-start;
     gap:3px;
     height:auto;
   }
-  #app #main .rates-table th[data-table-align="end"] .column-sort-button {align-items:flex-end}
-  #app #main .rates-table th[data-table-align] .column-sort-button > .icon {order:1}
-  #app #main .rates-table th .column-sort-button > span {text-wrap:wrap;hyphens:auto}
+  #app #main table.rates-table th[data-table-align="end"] > .column-sort-button {align-items:flex-end}
+  #app #main table.rates-table th[data-table-align] .column-sort-button > .icon {order:1}
+  #app #main table.rates-table th[data-table-align] .column-sort-button > span {text-wrap:wrap;hyphens:auto}
+}
+@media screen and (max-width:760px) {
+  #app #main .rates-table tr > :is(th,td) {padding-inline:4px!important}
 }
