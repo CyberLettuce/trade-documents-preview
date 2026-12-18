@@ -38,7 +38,7 @@ export const ApplicationEditor={props:['record'],components:{GoodsEditor,Support
  watch(step,focusStep);
  nextTick(()=>{if(new URLSearchParams(app.route.value.split('?')[1]).get('focus')==='step')focusStep()});
  function saved(){if(timer)clearTimeout(timer);timer=setTimeout(()=>app.edit.value?.id===recordId&&app.saveEdit(),200)}watch(()=>props.record,saved,{deep:true});onUnmounted(()=>{clearTimeout(timer);if(app.edit.value?.id===recordId)app.saveEdit()});
- function choose(doc){f.value.documents=nextDocumentSelection(f.value.documents,doc).sort((a,b)=>documentTypes.indexOf(a)-documentTypes.indexOf(b));f.value.document=f.value.documents[0];if(f.value.document===UK_CERTIFICATE&&!f.value.cubeUnit)f.value.cubeUnit='Cubic metres';}
+ function choose(doc){f.value.documents=nextDocumentSelection(f.value.documents,doc).sort((a,b)=>documentTypes.indexOf(a)-documentTypes.indexOf(b));f.value.document=f.value.documents[0];if(f.value.document===UK_CERTIFICATE&&f.value.cubeUnit==null)f.value.cubeUnit='Cubic metres';}
  function openCommercialInvoice(){if(!f.value.documents.includes('Commercial invoice'))choose('Commercial invoice');goStep('invoice');}
  function allowed(doc){return !f.value.destination||documentAllowed(f.value.destination,DOC_IDS[doc])}
  // Only show errors once the user has tried to finish or leave a section.
