@@ -1,12 +1,12 @@
 import {portal} from './edition.js';
 import {ref, nextTick, onMounted, onUnmounted, watch} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {useApp} from './workspace.js?v=2026-11-24-dashboard-image-r1';
-import {QuickAccess} from './quick-access.js?v=top-navigation';
+import {WorkspaceMenu} from './quick-access.js?v=workspace-menu';
 
 export const TopNavigation = {
   props: {items: Array},
   emits: ['account'],
-  components: {QuickAccess},
+  components: {WorkspaceMenu},
   setup(){
     const app = useApp(), header = ref(null), menu = ref(null), expanded = ref(false);
     const phone = matchMedia('(max-width: 760px)');
@@ -133,7 +133,16 @@ export const TopNavigation = {
           <Icon name="exporters"/><span>Your Chamber</span>
         </button>
         <span class="portal-tools-divider" aria-hidden="true"></span>
-        <QuickAccess @account="$emit('account')"/>
+        <button type="button" class="portal-notifications" aria-label="Notifications" data-tip="Notifications" aria-haspopup="dialog"
+                :aria-describedby="app.unreadCount.value?'portal-unread-count':undefined" @click="close();app.notificationsOpen.value=true">
+          <Icon name="bell"/>
+          <span v-if="app.unreadCount.value" id="portal-unread-count">
+            <span class="visually-hidden">Unread</span>
+            <span class="visually-hidden">{{app.unreadCount.value}}</span>
+            <span aria-hidden="true" class="unread-badge">{{app.unreadCount.value>99?'99+':app.unreadCount.value}}</span>
+          </span>
+        </button>
+        <WorkspaceMenu @account="$emit('account')"/>
       </div>
     </header>`
 };
