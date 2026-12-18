@@ -799,7 +799,7 @@ html[lang] .portal-top .portal-tools .chamber-button.live-chat-button span:not(.
   .portal-top .portal-tools .portal-account {min-width:36px}
 }
 
-@media screen and (max-width:420px) {
+@media screen and (max-width:524px) {
   /* The two descriptive columns share a track on very small screens. */
   #main .queue-table-container table.application-table :is(thead,tbody) {display:block}
   #main .queue-table-container table.application-table tr {
@@ -1237,7 +1237,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #app #main table.volume-table tr {grid-template-columns:1.25fr 1fr 1fr}
   #app #main .volume-table tr > :first-child {grid-column:1/-1}
   #app #main table:is(.drill-table,.account-applications) tr {
-    grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 68px;
+    grid-template-columns:minmax(0,1fr) minmax(0,.85fr) 64px;
   }
   #app #main table:is(.drill-table,.account-applications) tr > :is(:first-child,:nth-child(2)) {grid-column:1/3}
   #app #main .account-applications tr > :nth-child(3) {grid-column:1/3}
@@ -1247,27 +1247,28 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #app #main .report-metrics {grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr))}
   #app #main .report-metrics .card {min-width:0;padding:12px}
   #app #main .report-metric-label {flex-wrap:wrap;gap:4px}
-  #app #main #pack-details-panel .detail-tabs button {flex:1 0 auto;max-width:100%}
+  #app #main #pack-details-panel .detail-tabs button {flex:1 0 100px;max-width:100%}
 }
 @media screen and (max-width:540px) {
   #app #main .report-metrics .card {gap:5px}
-  #app #main .report-metrics .report-metric-label {display:block}
-  #app #main .report-metrics .report-metric-label .icon {display:none}
   #app #main .report-metrics .results-jump {gap:6px}
   #app #main .exporter-dashboard .work-column .card-heading > div:first-child {flex:1 0 100%}
   #app #main .exporter-dashboard .work-column .card-heading {flex-wrap:wrap}
-  #app #main .exporter-dashboard .work-column .card-heading > div:first-child {min-width:0}
   #app #main #report-results .report-table tr {grid-template-columns:minmax(0,1fr) max(115px,38%) 43px}
 }
 @media screen and (max-width:435px) {
+  #app #main table.drill-table th[data-table-align=end] .column-sort-button,
   #app #main table.volume-table th[data-table-align=end] .column-sort-button,
   #app #main table.delivery-table th[data-table-align=end] .column-sort-button {
     flex-direction:column;
     align-items:flex-end;
     gap:2px;
   }
-  #app #main table:is(.volume-table,.delivery-table) th[data-table-align=end] .column-sort-button > .icon {order:1}
+  #app #main table:is(.drill-table,.volume-table,.delivery-table) th[data-table-align=end] .column-sort-button > .icon {order:1}
   #app #main table.delivery-table th:first-child {width:34%}
+}
+@media screen and (min-width:344px) and (max-width:410px) {
+  #app #main .report-metrics .report-metric-label .icon {display:none}
 }
 /* Use the available space for the record name and its contact information. */
 @media screen and (max-width:480px) {
@@ -1291,24 +1292,31 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   }
   #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr > :last-child {grid-area:1/2/3/3}
   #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) th button {min-height:26px;height:auto}
-  #app #main table:is(.users-table,.contact-table,.staff-table) .row-actions {display:flex;flex-direction:row;flex-wrap:wrap;gap:0;justify-content:center}
+  #app #main table:is(.users-table,.contact-table,.staff-table) .row-actions {display:flex;flex-direction:row;flex-wrap:nowrap;gap:0;justify-content:center}
   #app #main table:is(.users-table,.contact-table,.staff-table) .row-actions .icon-button {min-width:28px!important;width:28px;min-height:36px;padding:3px}
   #app #main .records-table .stacked-contact bdi,
   #app #main .records-table .staff-summary span,
   #app #main .records-table.users-table td:nth-child(2) {overflow-wrap:anywhere}
 }
-@media screen and (max-width:420px) {
+@media screen and (max-width:524px) {
   html[lang=nl] #main .queue-table-container table.application-table tr:has(.status-col) {
-    grid-template-columns:minmax(0,1fr) max(115px,32%) 66px;
+    grid-template-columns:minmax(0,1fr) max(112px,32%) 72px;
   }
-  #app #main .queue-table-container table.application-table tr > :is(.status-col,.document-col,.reference-col,.actions-col) {
-    padding-inline:3px!important
-  }
+  #app #main .queue-table-container table.application-table tr > :is(.status-col,.actions-col) {padding-inline:3px!important}
+  #app #main .queue-table-container table.application-table .compact-actions {gap:0}
+  #app #main .queue-table-container table.application-table tr > :is(.document-col,.reference-col) {padding-inline:6px 2px!important}
+  #app #main table.application-table .document-col, #app #main .report-table td:nth-child(2) {hyphens:none}
+  #app #main .queue-table-container table.application-table tr .status-col .badge > span {hyphens:none}
+  #app #main .report-table .state-label > span {hyphens:none}
 }
 @media screen and (max-width:365px) {
   html[lang=et] #app #main .claims-table th.claim-ref {width:41%!important}
   html[lang=et] #app #main .claims-table tr > :is(th,td) {padding-inline:3px!important}
   html[lang=et] #app #main #report-results .report-table tr {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 43px}
+}
+@media screen and (max-width:350px) {
+  html[lang] .portal-top {column-gap:2px;padding-inline:5px}
+  html[lang] .portal-top .portal-tools {gap:1px}
 }
 /* Reserve one touch target beside the title on narrow document choices. */
 @container (max-width:310px) {
@@ -1318,6 +1326,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     padding-inline:8px 5px;
     gap:7px;
   }
+  #main .vue-document-card .document-choice-marker {justify-self:center;margin-inline:0}
   .vue-document-chooser .document-choice-upload {inline-size:32px}
   .vue-document-chooser .document-choice-actions {
     grid-template-columns:var(--choice-control-size);
