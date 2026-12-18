@@ -63,7 +63,7 @@ function scan(){
    }tabs.push({name:t.className,cols,len:body.length});
  }
  const jump=document.querySelector('.results-jump'),label=document.querySelector('.report-metric-label'),metric=jump&&label?round(jump.querySelector('strong').getBoundingClientRect().left-label.getBoundingClientRect().left):null;
- const m=document.querySelector('main'),r=m.getBoundingClientRect(),st=getComputedStyle(m);return {left:Math.round(r.left+parseFloat(st.paddingLeft)),right:Math.round(innerWidth-r.right+parseFloat(st.paddingRight)),tabs,metric,overflow:document.documentElement.scrollWidth-innerWidth,control:[...document.querySelectorAll('main .application-options button')].map(x=>x.textContent.trim()).filter(t=>/Comfortable|Compact|Show details|Hide details|Table options/i.test(t)),compact:document.querySelector('table.application-table')?.classList.contains('compact')}
+ const m=document.querySelector('main'),r=m.getBoundingClientRect(),st=getComputedStyle(m);return {wide:[...document.querySelectorAll('main table,dialog[open] table,.list-options-panel,main>.card,.dialog-actions')].filter(t=>visible(t)&&t.getBoundingClientRect().right>innerWidth+1).map(t=>[t.className,Math.round(t.getBoundingClientRect().right-innerWidth)]),left:Math.round(r.left+parseFloat(st.paddingLeft)),right:Math.round(innerWidth-r.right+parseFloat(st.paddingRight)),tabs,metric,overflow:document.documentElement.scrollWidth-innerWidth,control:[...document.querySelectorAll('main .application-options button')].map(x=>x.textContent.trim()).filter(t=>/Comfortable|Compact|Show details|Hide details|Table options/i.test(t)),compact:document.querySelector('table.application-table')?.classList.contains('compact')}
 }
 async function qa(browser,id,width,role,theme='light',all=false){
  const mobile=width<500,ctx=await browser.newContext({viewport:{width,height:mobile?844:800},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',locale:'en-GB'}),page=await ctx.newPage();
@@ -76,7 +76,7 @@ async function qa(browser,id,width,role,theme='light',all=false){
   let q=first('main table:visible');
   if(scroll&&await q.count())await q.evaluate(t=>window.scrollTo({top:t.getBoundingClientRect().top+scrollY-110,behavior:'instant'}));
   await delay(90);
-  const data=await page.evaluate(scan);log.push({label,name,...data});
+  const data=await page.evaluate(scan);for(const t of data.tabs){for(const c of t.cols){if(c.delta<=3&&!c.geo){delete c.row;c.header={txt:c.header.txt}}}}log.push({label,name,...data});
   if(photo)await page.screenshot({path:path.join(out,label+'-'+n+'.png'),animations:'disabled'});
  };
  try{
@@ -90,23 +90,35 @@ async function qa(browser,id,width,role,theme='light',all=false){
   if(theme==='dark'){await go('settings/appearance');await first('select:has(option[value=dark])').selectOption('dark');await go('applications')}
   const tabs=page.locator('main .application-queue-tabs button'),firstTab=tabs.first();
   const count=await tabs.count();
-  const ch=role==='chamber',photos=id==='en'||(width===1366&&ch);
+  const ch=role==='chamber',photos=id==='en'||(id==='nl'&&width===1366&&ch);
   for(let i=0;i<count;i++){
     if(!all&&i!==0&&i!==(ch?2:4))continue;
     await click(tabs.nth(i));await snap('app'+i,photos&&(i===0||i===(ch?2:4)));
   }
   await click(firstTab);
   const options=first('.application-options .list-options-toggle');await click(options);await snap('options',id==='en'&&theme==='light');await click(options);
-  if(ch){await click(options);await click(first('.queue-shortcuts button:nth-child(3)'));await snap('unassigned',id==='en'&&width===390);await click(first('.chosen-queue'))}
+  if(ch){await click(options);await click(first('button.further'));await snap('advanced',id==='en'&&width===1366);await click(first('.queue-shortcuts button:nth-child(3)'));await snap('unassigned',id==='en'&&width===390);await click(first('.chosen-queue'));if(await first('.chosen-queue').count())throw Error('quick filter did not clear')}
   await go('dashboard');await snap('dashboard',width===1910&&id==='en');
-  const routes=['reports',...(all?['settings/profile','settings/appearance',...(ch?['setup/content']:['settings/company','settings/defaults'])]:[]),...(all?(ch?['reports/bcc','reports/invoice','reports/single','reports/aviva','reports/audit','reports/users','claims','setup/exporters','setup/staff','setup/payments','setup/deliveries','setup/pricing','setup/workflows','settings/archive','settings/activity']:['stored/buyers','stored/exporters','stored/consignees','stored/manufacturers','stored/declarations','stored/signatories','stored/clients','settings/users','settings/signatories','reports/applications']):ch?['claims','setup/exporters']:['stored/buyers'])];
+  const routes=['reports',...(all?['settings/profile','settings/appearance','settings/notifications','settings/samples',...(ch?['settings/details','settings/configuration','setup/content']:['settings/company','settings/defaults'])]:[]),...(all?(ch?['reports/bcc','reports/invoice','reports/single','reports/aviva','reports/audit','reports/users','claims','setup/exporters','setup/staff','setup/payments','setup/deliveries','setup/pricing','setup/workflows','settings/archive','settings/activity']:['stored/buyers','stored/exporters','stored/consignees','stored/manufacturers','stored/declarations','stored/signatories','stored/clients','settings/users','settings/signatories','reports/applications']):ch?['claims','setup/exporters']:['stored/buyers'])];
   for(const route of routes){
    name=route;await go(route);
    if(route==='reports'){await first('.results-jump').waitFor();await snap('overview',photos);await click(first('.results-jump'));await delay(200)}
-   const n=route.replaceAll('/','-');await snap(n,photos&&(route==='reports'||all&&['claims','setup/exporters','reports/users','stored/buyers','setup/staff','reports/invoice','stored/signatories'].includes(route)),true);
+   const n=route.replaceAll('/','-');await snap(n,(id==='nl'&&route==='stored/clients')||photos&&(route==='reports'||all&&['claims','setup/exporters','reports/users','stored/buyers','setup/staff','reports/invoice','stored/signatories'].includes(route)),true);
+   if(all&&route==='claims'){
+     await click(first('.claims-table tbody .reference'));await click(page.locator('dialog[open] .section-tabs button').nth(1));await snap('claim-stages');await page.keyboard.press('Escape');await delay(180);await click(page.locator('main .status-tabs button').nth(1));await snap('claims-closed');
+   }
+   if(all&&route==='setup/exporters'){
+     await click(first('.account-table tbody .reference'));await snap('exporter-details');await click(page.locator('.exporter-identity+.section-tabs button').nth(1));await snap('exporter-applications',id==='en'&&width===1366)
+   }
+   if(all&&route==='setup/pricing'){
+     await click(first('.records-table tbody .reference'));await snap('pricing-rates',id==='en'&&width<=1366);await page.keyboard.press('Escape');await delay(150);
+   }
+   if(all&&route==='reports/users'&&width>=1366){
+     await click(first('.performance-table tbody .reference'));await snap('report-records',id==='en'&&width===1366);await page.keyboard.press('Escape');await delay(180)
+   }
    if(route==='reports/users'){const choices=page.locator('#report-results .section-tabs button');for(let i=1;i<await choices.count();i++){await click(choices.nth(i));await snap('users'+i,false,true)}}
   }
  if(all){name='detail';await go('applications');await click(first('table.application-table .application-reference-link'));await delay(550);await snap('detail',width===1910&&id==='en')}
  }catch(e){err(e);await page.screenshot({path:path.join(out,'fail-'+label+'.png')}).catch(()=>{})}finally{save();await ctx.close()}
 }
-(async()=>{const browser=await pw.chromium.launch(),jobs=[["en",1366,"chamber","light",true],["en",1366,"exporter","light",true],["en",390,"chamber","light",true],["en",390,"exporter","light",true],["en",1910,"chamber","light",true],["en",1910,"exporter","light",true],["nl",1366,"chamber","light",true],["nl",1366,"exporter","light",true],["et",1024,"chamber","dark",true],["et",1024,"exporter","dark",true],["ie",1280,"chamber","light",false],["ie",1280,"exporter","light",false],["mt",768,"chamber","light",false],["mt",768,"exporter","light",false],["ca",390,"chamber","light",false],["ca",390,"exporter","light",false],["nl",320,"chamber","light",false],["nl",320,"exporter","light",false],["et",390,"chamber","light",false],["et",390,"exporter","light",false],["en",1024,"chamber","dark",false],["en",1024,"exporter","dark",false]];await Promise.all([1,2,3,4].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));const demo=await browser.newPage();demo.setDefaultTimeout(8000);demo.on('pageerror',e=>log.push({label:'demo',error:e.message}));for(const p of ['chamber/applications','exporter/applications','chamber/reports']){await demo.goto(require('node:url').pathToFileURL(path.join(out,'tables.html')).href+'#/'+p);await demo.locator(p.endsWith('reports')?'.results-jump':'.application-options').first().waitFor();log.push({label:'demo',name:p})}await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})
+(async()=>{const browser=await pw.chromium.launch(),jobs=[["en",1366,"chamber","light",true],["en",1366,"exporter","light",true],["en",390,"chamber","light",true],["en",390,"exporter","light",true],["nl",1366,"chamber","light",true],["nl",1366,"exporter","light",true],["nl",390,"chamber","light",true],["nl",390,"exporter","light",true],["et",1366,"chamber","dark",true],["et",1366,"exporter","dark",true],["et",390,"chamber","dark",true],["et",390,"exporter","dark",true],["ca",1366,"chamber","dark",true],["ca",1366,"exporter","dark",true],["ca",390,"chamber","dark",true],["ca",390,"exporter","dark",true],["mt",1366,"chamber","dark",true],["mt",1366,"exporter","dark",true],["mt",390,"chamber","dark",true],["mt",390,"exporter","dark",true],["ie",1366,"chamber","light",true],["ie",1366,"exporter","light",true],["ie",390,"chamber","light",true],["ie",390,"exporter","light",true],["en",1910,"chamber","light",true],["en",1910,"exporter","light",true],["et",1024,"chamber","light",false],["et",1024,"exporter","light",false],["nl",320,"chamber","dark",true],["nl",320,"exporter","dark",true],["en",768,"chamber","light",false],["en",768,"exporter","light",false]];await Promise.all([1,2,3,4,5].map(async()=>{while(jobs.length)await qa(browser,...jobs.shift())}));const demo=await browser.newPage();demo.setDefaultTimeout(8000);demo.on('pageerror',e=>log.push({label:'demo',error:e.message}));for(const p of ['chamber/applications','exporter/applications','chamber/reports']){await demo.goto(require('node:url').pathToFileURL(path.join(out,'tables.html')).href+'#/'+p);await demo.locator(p.endsWith('reports')?'.results-jump':'.application-options').first().waitFor();log.push({label:'demo',name:p})}await browser.close();save()})().catch(e=>{log.push({error:String(e)});save();process.exitCode=1})

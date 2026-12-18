@@ -1098,7 +1098,9 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #main .pending-options .queue-export {margin-inline-start:0}
 }
 @media (max-width:740px) {
-  #main .application-options .quick-settings .queue-export {flex:1;justify-content:center}
+  #main .application-options .quick-settings .queue-export {flex:1 0 auto;justify-content:center;white-space:nowrap}
+  #main .application-options .advanced-filters .record-toolbar {margin-bottom:12px}
+  #main .application-options:not(.pending-options) .quick-settings .sort-field {flex:1 0 195px}
 }
 
 /* Keep the value and its heading on the same edge, clear of the sort arrow. */
@@ -1130,13 +1132,26 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     align-items:flex-start!important;
     justify-content:center!important;
   }
-  #app #main table.application-table td :is(.state-label,.payment-status) {padding-inline:0!important;margin-inline:0!important}
+  #app #main table td[data-table-align="start"] .state-label {padding-inline:0!important;margin-inline:0!important}
+  #app #main .records-table td > .badge.approved {
+    background:transparent;
+    color:var(--text);
+    padding-inline:0!important;
+    margin-inline:0 10px;
+  }
+  #app #main table.application-table tr > .selection {padding-inline:0!important;text-align:center!important}
+  #app #main table.application-table tr > .selection input {margin-inline:0!important}
+  #app #main table th[data-table-align="end"] .column-sort-button > span {
+    min-inline-size:0;
+    flex:0 1 auto;
+    text-wrap:balance;
+  }
   #app #main .results-jump {justify-content:flex-start;justify-self:start;align-self:flex-start;text-align:start;margin-inline:0;padding-inline:0;width:fit-content;max-width:100%}
   #app #main .results-jump strong {margin-inline-start:0}
   #app #main .report-table tr > :last-child {text-align:center!important}
-  #app #main .report-table tbody .state-label {margin-inline:0;padding-inline:0!important}
   #app #main .report-table th:last-child {width:clamp(70px,7vw,100px)}
   @media (min-width:1100px) {
+    #app #main .report-table tr > [data-table-align="end"] + [data-table-align="start"] {padding-inline-start:clamp(14px,2vw,36px)!important}
     #app #main .report-table th:first-child {width:max(225px,19%)}
     #app #main .report-table th:last-child {width:90px}
   }
