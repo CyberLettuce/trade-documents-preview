@@ -1,6 +1,7 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["All up to date","Alles is bijgewerkt","Kõik on ajakohane"],
   ["Needs attention","Aandacht nodig","Vajab tähelepanu","Needs attention","Needs attention","Needs attention","Needs attention"],
   ["Back to Applications","Terug naar aanvragen","Tagasi taotluste juurde","Back to Applications","Back to Applications","Back to Applications","Back to Applications"],
   ["Hide document preview","Voorbeeld verbergen","Peida eelvaade","Hide document preview","Hide document preview","Hide document preview","Hide document preview"],

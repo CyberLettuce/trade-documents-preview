@@ -15,16 +15,30 @@ export const WorkspaceMenu={
  const sitesOpen=ref(false);
  function closeLauncher(){sitesOpen.value=false;if(overflow.value){overflow.value.open=false;overflow.value.querySelector('summary')?.focus()}}
  function leaveLauncher(event){if(event.relatedTarget&&!overflow.value?.contains(event.relatedTarget))overflow.value.open=false}
- return {activeAccount,person,initials,sitesOpen,siteLink,currentSite:portal,portals,showPortals:siteLanguage!=='en',closeLauncher,leaveLauncher,app,overflow};
+ return {activeAccount,person,initials,unread:app.unreadCount,sitesOpen,siteLink,currentSite:portal,portals,showPortals:siteLanguage!=='en',closeLauncher,leaveLauncher,app,overflow};
  },
  template:`<details ref="overflow" class="portal-launcher" @toggle="!$event.target.open&&(sitesOpen=false)" @keydown.esc.stop.prevent="closeLauncher" @focusout="leaveLauncher">
-    <summary class="portal-account" aria-label="My Workspace">
-      <span class="avatar" translate="no">{{initials}}</span><span class="account-title">My Workspace</span>
+    <summary class="portal-account" aria-label="My Workspace" :aria-describedby="unread?'portal-unread-count':undefined">
+      <span class="workspace-avatar">
+        <span class="avatar" translate="no">{{initials}}</span>
+        <span v-if="unread" aria-hidden="true" class="unread-badge">{{unread>99?'99+':unread}}</span>
+      </span>
+      <span v-if="unread" id="portal-unread-count" class="visually-hidden"><span>Notifications</span> · <span>Unread</span> {{unread}}</span>
+      <span class="account-title">My Workspace</span>
       <Icon name="chevron"/>
     </summary>
     <div class="portal-shortcut-list">
       <div class="portal-who">
-        <div class="workspace-identity"><strong translate="no">{{person}}</strong><small v-if="!app.chamber.value" translate="no">{{activeAccount.name}}</small></div>
+        <div class="workspace-identity">
+          <div class="workspace-name">
+            <strong translate="no">{{person}}</strong>
+            <button type="button" class="workspace-notifications" aria-label="Notifications" data-tip="Notifications" aria-haspopup="dialog"
+                    :aria-describedby="unread?'portal-unread-count':undefined" @click="closeLauncher();app.notificationsOpen.value=true">
+              <Icon name="bell"/>
+            </button>
+          </div>
+          <small v-if="!app.chamber.value" translate="no">{{activeAccount.name}}</small>
+        </div>
         <button type="button" @click="closeLauncher();app.go('settings')">Workspace settings <Icon name="next"/></button>
       </div>
       <template v-if="showPortals"><button type="button" class="site-change" :aria-expanded="sitesOpen" aria-controls="language-sites" @click="sitesOpen=!sitesOpen">

@@ -345,10 +345,15 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
 
 /* Chamber tasks share one row when the work column is wide enough. */
 #main .chamber-dashboard .work-column {container:worklist / inline-size}
-#main .chamber-dashboard .attention-panel {
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;
-  padding:16px 22px 20px;
+#main .chamber-dashboard .attention-panel {padding:16px 22px 20px}
+#main .attention-panel .attention-items {
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)
 }
+#main .attention-panel .attention-clear {
+  display:flex;align-items:center;gap:8px;margin:0;font-weight:500
+}
+#main .attention-clear .icon {color:#107c41}
+[data-theme=dark] #main .attention-clear .icon {color:#77dca4}
 #main .attention-panel .card-heading {
   grid-column:1/-1;align-items:center;flex-wrap:wrap;gap:0 12px;margin:0 0 14px;
 }
@@ -373,14 +378,15 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
   grid-area:1/1;font-size:1.625rem;font-variant-numeric:tabular-nums;
   font-weight:600;letter-spacing:-.02em;white-space:nowrap;
 }
-#main .attention-panel .is-empty>strong {color:var(--muted)}
 #main .attention-panel .attention>.icon {justify-self:center;color:var(--brand);width:16px;height:16px}
 #main .attention-panel .attention:is(:hover,:focus-visible)>span:first-child {
   color:var(--brand);text-decoration:underline;text-underline-offset:3px;
 }
 #main .attention-panel .attention:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
 @container worklist (max-width:745px) {
-  #main .chamber-dashboard .attention-panel {display:block;padding:16px 16px 10px}
+  #main .chamber-dashboard .attention-panel {padding:16px 16px 10px}
+  #main .attention-panel .attention-items {display:block}
+  #main .attention-panel .attention-clear {padding-block:6px}
   #main .attention-panel .card-heading {margin-bottom:6px}
   #main .chamber-dashboard .attention-panel .attention {
     grid-template-columns:minmax(2ch,auto) minmax(0,1fr) 16px;min-height:44px;
@@ -1601,24 +1607,27 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   html:is([lang=nl],[lang=et]) .dashboard-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* Notifications stay available on every workspace page. */
-.portal-tools .portal-notifications {
-  position:relative;flex:none;display:grid;place-items:center;
-  width:44px;height:44px;min-width:0;min-height:0;margin:0;
-  border:0;background:transparent;color:var(--text);padding:0;border-radius:6px;
+/* Keep unread activity visible when My Workspace is closed. */
+.portal-account .workspace-avatar {
+  display:inline-grid;position:relative;flex:none;margin-inline-end:4px
 }
-.portal-tools .portal-notifications:is(:hover,:focus-visible) {background:var(--sidebar);color:var(--brand)}
-.portal-notifications .icon,.portal-notifications .icon svg {width:20px;height:20px}
-.portal-notifications #portal-unread-count {position:absolute;inset-block-start:0;inset-inline-end:0;pointer-events:none}
-.portal-notifications .unread-badge {
-  display:grid;place-items:center;box-sizing:border-box;
-  min-width:18px;height:18px;padding:0 3px;border-radius:10px;
+.portal-launcher .unread-badge {
+  display:inline-grid;place-items:center;box-sizing:border-box;
+  min-width:18px;min-height:18px;padding:2px 4px;border-radius:999px;
   font-size:.6875rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;
-  background:var(--brand);color:var(--surface);box-shadow:0 0 0 2px var(--surface)
+  background:var(--brand);color:var(--surface)
 }
+.workspace-avatar .unread-badge {
+  position:absolute;inset-block-start:-9px;inset-inline-end:-8px;min-height:16px;
+  box-shadow:0 0 0 2px var(--surface);pointer-events:none
+}
+.workspace-identity .workspace-name {display:flex;align-items:center;gap:3px;min-width:0}
+.portal-launcher .workspace-name .workspace-notifications {
+  flex:none;justify-content:center;width:32px;min-width:32px;min-height:32px;padding:0;color:var(--text)
+}
+.workspace-name .workspace-notifications :is(.icon,svg) {width:18px;height:18px}
+.portal-launcher .workspace-notifications:is(:hover,:focus-visible) {color:var(--brand);background:var(--sidebar)}
 @media (max-width:480px) {
-  .portal-tools .portal-notifications {width:36px;height:40px}
-  .portal-notifications #portal-unread-count {inset-inline-end:-2px}
   .portal-tools .portal-tools-divider {margin:0}
 }
 @media (max-width:360px) {

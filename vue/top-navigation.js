@@ -132,15 +132,6 @@ export const TopNavigation = {
           <Icon name="exporters"/><span>Your Chamber</span>
         </button>
         <span class="portal-tools-divider" aria-hidden="true"></span>
-        <button type="button" class="portal-notifications" aria-label="Notifications" data-tip="Notifications" aria-haspopup="dialog"
-                :aria-describedby="app.unreadCount.value?'portal-unread-count':undefined" @click="close();app.notificationsOpen.value=true">
-          <Icon name="bell"/>
-          <span v-if="app.unreadCount.value" id="portal-unread-count">
-            <span class="visually-hidden">Unread</span>
-            <span class="visually-hidden">{{app.unreadCount.value}}</span>
-            <span aria-hidden="true" class="unread-badge">{{app.unreadCount.value>99?'99+':app.unreadCount.value}}</span>
-          </span>
-        </button>
         <WorkspaceMenu/>
       </div>
     </header>`
