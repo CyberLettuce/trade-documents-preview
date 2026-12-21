@@ -56,24 +56,25 @@ export const WorkspaceLinks={
    return {chamber:app.chamber,open,panel,target,current,choices,chamberNames,pending,submit,error};
  },
  template:String.raw`<div class="workspace-links">
-    <button type="button" v-if="!chamber" class="text-button" aria-haspopup="dialog" @click="open('Change Chamber')"><Icon name="exporters"/><span>Change Chamber</span></button>
+    <button type="button" v-if="!chamber" class="text-button" aria-haspopup="dialog" @click="open('Request a Change of Chamber')"><Icon name="exporters"/><span>Change Chamber</span></button>
     <div class="workspace-policies">
       <button type="button" class="text-button" aria-haspopup="dialog" @click="open('Terms & Conditions')"><Icon name="applications"/><span>Terms &amp; Conditions</span></button>
       <button type="button" class="text-button" aria-haspopup="dialog" @click="open('Privacy & Cookies')"><Icon name="claims"/><span>Privacy &amp; Cookies</span></button>
     </div>
  </div>
  <Teleport to="body"><Modal v-if="panel" :title="panel" @close="panel=''">
-   <template v-if="panel==='Change Chamber'&&!chamber">
+   <template v-if="panel==='Request a Change of Chamber'&&!chamber">
      <p><strong>Current Chamber</strong><br><span translate="no">{{chamberNames[current]||current}}</span></p>
      <div v-if="pending" role="status" class="notice"><strong>Request pending</strong><br><span translate="no">{{chamberNames[pending.to]}}</span></div>
      <form v-else class="chamber-change" @submit.prevent="submit">
-       <label>New Chamber<select required v-model="target">
+       <p>Select the Chamber of Commerce you would like to transfer your account to.</p>
+       <label>New Chamber of Commerce<select required v-model="target">
          <option value="" disabled>Select a Chamber</option>
          <option v-for="[id,name] in choices" :key="id" :value="id" translate="no">{{name}}</option>
        </select></label>
        <p class="error" v-if="error" role="alert">{{error}}</p>
        <p class="muted">This preview saves the request in your browser. Your current Chamber will stay the same.</p>
-       <div class="dialog-actions"><button type="button" @click="panel=''">Cancel</button><button class="primary" type="submit" :disabled="!target">Submit</button></div>
+       <div class="dialog-actions"><button type="button" @click="panel=''">Cancel</button><button class="primary" type="submit" :disabled="!target">Submit Request</button></div>
      </form>
      <p v-if="pending" class="muted">Saved in this browser only. No request was sent to a Chamber.</p>
    </template>

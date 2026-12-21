@@ -42,7 +42,7 @@ export function certificateApplicant(record, signatories, account, legacyName = 
   return {name, email: directEmail || emailAddress(account?.email), accountEmail: !directEmail};
 }
 
-export function renderCertificateDetails(node, {record, applicant, expiry, formatDate, writable, update, onNumberBlur, checkedNumber}) {
+export function renderCertificateDetails(node, {record, applicant, expiry, formatDate, writable, update, onNumberBlur, checkedNumber, copyNumber}) {
   function fact(label, ...value) {
     return node('dl', {class: 'chamber-certificate-fact'}, node('dt', {}, label), node('dd', {}, ...value));
   }
@@ -51,12 +51,13 @@ export function renderCertificateDetails(node, {record, applicant, expiry, forma
     translate: 'no',
     'aria-label': applicant.accountEmail ? 'Email exporter account at ' + applicant.email : undefined
   }, applicant.email) : null;
-  function field(label, options, error = '') {
-    return node('label', {class: 'certificate-review-input'},
-      node('span', {}, label, options['data-tip']
+  function field(label, options, error = '', doc = '') {
+    const input=node('input', {...options, 'aria-label': label, 'aria-invalid': error ? true : undefined,
+      'aria-describedby': error ? options.id + '-error' : undefined});
+    return node(doc?'div':'label', {class: 'certificate-review-input'},
+      node(doc?'label':'span', doc?{for:options.id}:{}, label, options['data-tip']
         ? node('span', {class: 'field-help-mark', 'aria-hidden': true, 'data-tip': options['data-tip']}, '?') : null),
-      node('input', {...options, 'aria-label': label, 'aria-invalid': error ? true : undefined,
-        'aria-describedby': error ? options.id + '-error' : undefined}),
+      doc ? node('div',{class:'number-editor'},input,copyNumber?.(doc,options.value)) : input,
       error ? node('small', {id: options.id + '-error', class: 'field-error', role: 'alert'}, error) : null);
   }
   const types = certificateTypes(record);
@@ -71,8 +72,8 @@ export function renderCertificateDetails(node, {record, applicant, expiry, forma
           if (event.target.value !== event.target.value.trim()) update(certificateEdit(record, doc, event.target.value.trim()));
           onNumberBlur(doc);
         }},
-        checkedNumber(doc) || number ? certificateNumberError(doc, number) : '')
-      : fact(label, node('span', {id, tabIndex: -1, translate: 'no'}, number || 'Not assigned'));
+        checkedNumber(doc) || number ? certificateNumberError(doc, number) : '', doc)
+      : fact(label, node('div',{class:'number-editor'}, node('span', {id, tabIndex: -1, translate: 'no'}, number || 'Not assigned'),copyNumber?.(doc,number)));
     const dateFields = dates[doc]?.map(([key, dateLabel]) => field(dateLabel, {
       key, type: 'date', value: record[key] || '', disabled: !writable, 'data-tip': fieldHelp(dateLabel),
       onInput: event => update({[key]: event.target.value})

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {freshWorkspace} from '../../vue/workspace-model.js';
 import {makeSamples} from '../../vue/model.js';
-import {linkSampleExporters,recordContents,pendingExporterDetails,priorityOrder,visibleContent} from '../../vue/interface-model.js';
+import {linkSampleExporters,recordContents,pendingExporterDetails,waitingOrder,visibleContent} from '../../vue/interface-model.js';
 import {reportMatches} from '../../vue/parity-model.js';
 import {useColumnSort} from '../../vue/chamber-sort.js';
 
@@ -23,9 +23,9 @@ test('opening or navigating a draft is distinct from an actual edit',()=>{
  assert.equal(recordContents(r),recordContents({...r,editorStep:'goods',visited:['setup'],updatedAt:'later'}));
  assert.notEqual(recordContents(r),recordContents({...r,signatory:'New signer'}));
 });
-test('priority then oldest is the initial queue order. Column sort persists across remounts',()=>{
- const rows=makeSamples().filter(r=>r.status==='Pending').sort(priorityOrder);
- assert.deepEqual(rows.slice(0,2).map(r=>r.id),['sample-21','sample-0']);
+test('oldest first regardless of legacy priority is the initial queue order. Column sort persists across remounts',()=>{
+ const rows=makeSamples().filter(r=>r.status==='Pending').sort(waitingOrder);
+ assert.deepEqual(rows.slice(0,2).map(r=>r.id),['sample-21','sample-15']);
  const state={value:null};
  useColumnSort(undefined,undefined,state).toggle('document');
  const back=useColumnSort(undefined,undefined,state);

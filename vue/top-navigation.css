@@ -1646,3 +1646,35 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
  html[data-layout=horizontal] body #main .compact-exporter-list .list-options-actions :is(.button-row,button) {width:100%}
  html[data-layout=horizontal] body #main .compact-exporter-list .list-options-active {grid-row:3;grid-column:1 / -1}
 }
+/* Keep references and copy buttons separate from row navigation and print output. */
+.portal-launcher .workspace-identity {display:grid;gap:2px;min-width:0}
+.portal-launcher .workspace-identity small {color:var(--muted);font-size:.8125rem;overflow-wrap:anywhere}
+.reference-value,.number-editor {display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;vertical-align:middle}
+.reference-value>bdi,.reference-value>.reference,.reference-value .reference-full {white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:start}
+#app button.number-copy {
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;box-sizing:border-box;
+ padding:0!important;margin:0!important;min-width:26px;min-height:26px;width:26px;height:26px;
+ border:0;border-radius:4px;box-shadow:none;background:transparent;color:var(--muted);
+}
+#app button.number-copy:focus-visible {outline-offset:-1px}
+#app button.number-copy .icon,#app button.number-copy svg {width:15px;height:15px}
+#app button.number-copy:is(:hover,:focus-visible,.is-copied){color:var(--brand);background:var(--tint)}
+#app #main .exporter-dashboard .work-column .recent-row>span.reference-value {display:inline-flex;grid-column:1;grid-row:1;justify-self:start;font-size:inherit;color:inherit}
+#main .reference-value .reference {padding-inline:0;margin:0;min-width:0}
+#pack-details-panel .number-editor {display:flex;gap:5px;min-width:0;overflow-wrap:anywhere}
+#pack-details-panel .number-editor input {flex:1;min-width:0;width:100%;margin:0}
+#pack-details-panel .number-editor>div {width:100%}
+#pack-details-panel :is(.number-field,.certificate-review-input)>label {display:block;margin:0;font-weight:500;font-size:inherit;line-height:1.4}
+#pack-details-panel .number-field {display:grid;min-width:0;align-content:start;gap:4px}
+#pack-details-panel .number-field>label {display:block}
+.pack-summary-identity .reference-value {vertical-align:baseline}
+@media print { #app .number-copy {display:none!important} }
+
+#main table.application-table td.reference-col .reference-value {gap:2px}
+#main table.application-table td.reference-col .application-reference-link {padding:0!important;min-height:26px!important}
+@media screen and (min-width:601px) and (max-width:1360px) {
+ #app #main .queue-table-container table.application-table td.reference-col .reference-value .application-reference-link bdi {font-size:.8125rem!important;letter-spacing:-.01em}
+}
+
+.search-result-row {display:flex;align-items:center;gap:4px;min-width:0}
+.search-result-row>button:first-child {min-width:0;flex:1;overflow-wrap:anywhere}

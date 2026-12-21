@@ -1,4 +1,4 @@
-import {applicationReference} from './model.js?v=2026-12-17-samples';
+import {applicationReference,draftReference} from './model.js?v=2026-12-17-samples';
 export const SAMPLE_DRAFTS_VERSION = 1;
 const documents = [
   ['coo', 'UK Certificate of Origin', 'Germany'],
@@ -15,14 +15,14 @@ export function sampleDocumentDrafts(account, at = new Date().toISOString(), use
   return documents.map(([code, document, destination]) => ({
     id: 'sample-draft-20261117-' + code, sample: true,
     exporterAccount: account.reference,
-    reference: applicationReference({document,service:'Standard',exporterAccount:account.reference},used),
+    reference: draftReference(),
     yourReference: 'SAMPLE-' + code.toUpperCase() + '-2026',
     accountId: account.id, document, documents: [document], status: 'Draft',
     ...(code === 'ata' ? {goodsType: 'Computer Equipment', exits: '1', avivaContact: 'holder', avivaDuration: '6', avivaBusiness: 'Demonstration equipment'} : {}),
     exporter: account.name, exporterAddress: account.address,
     consignee: 'Sample Exhibition & Trading Co.', consigneeAddress: '10 Exhibition Avenue\n' + destination,
     destination, service: 'Standard', certificate: '', owner: '', signatory: '',
-    submittedAt: null, updatedAt: at, paid: false, priority: false, confirmed: false, ataConfirmed: false,
+    submittedAt: null, updatedAt: at, paid: false, confirmed: false, ataConfirmed: false,
     files: document === 'Uploaded document' ? [{id: 'sample', name: 'stamp-sample.pdf', type: 'application/pdf', stamp: 'none'}] : [],
     origin: 'United Kingdom', originBasis: ['The goods were manufactured by us in the United Kingdom.'],
     manufacturersText: 'Sample Manufacturing Ltd\nBristol, United Kingdom', foreignEvidence: 'Manufacturer declaration',

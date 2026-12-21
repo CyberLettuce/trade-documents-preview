@@ -5,7 +5,6 @@ import {WorkspaceMenu} from './quick-access.js?v=workspace-menu';
 
 export const TopNavigation = {
   props: {items: Array},
-  emits: ['account'],
   components: {WorkspaceMenu},
   setup(){
     const app = useApp(), header = ref(null), menu = ref(null), expanded = ref(false);
@@ -142,7 +141,7 @@ export const TopNavigation = {
             <span aria-hidden="true" class="unread-badge">{{app.unreadCount.value>99?'99+':app.unreadCount.value}}</span>
           </span>
         </button>
-        <WorkspaceMenu @account="$emit('account')"/>
+        <WorkspaceMenu/>
       </div>
     </header>`
 };

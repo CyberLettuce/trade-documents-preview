@@ -41,14 +41,14 @@ export function reportMatches(r, filters = {}) {
   return (!filters.from || date >= filters.from) && (!filters.to || date <= filters.to && !!date) && (!filters.status || (filters.status === 'Approved' ? ['Approved','Auto Accepted'].includes(status) : filters.status==='Manual approvals' ? status==='Approved' : status === filters.status)) && (!filters.document || documentNames(r).includes(filters.document)) && (!filters.user || decisionUser(r) === filters.user) && (!filters.exporter || r.exporter === filters.exporter) && (!filters.service || r.service === filters.service) && (!filters.query || JSON.stringify(r).toLowerCase().includes(filters.query.toLowerCase().trim()));
 }
 export function queueMatches(r, view, officer) {
-  return !view || view === 'all' || (view === 'mine' && r.owner === officer) || (view === 'unassigned' && !r.owner) || (view === 'priority' && r.priority) || (view === 'unpaid' && !r.paid);
+  return !view || view === 'all' || (view === 'mine' && r.owner === officer) || (view === 'unassigned' && !r.owner) || (view === 'unpaid' && !r.paid);
 }
 export const CLAIM_LETTERS = ['A','C','I','G','G2','H1','H2','F'];
 export function claimProgress(c) { const count = CLAIM_LETTERS.filter(k => c.letters?.[k]?.done).length; return {count, label:count === 0 ? 'Not started' : count === CLAIM_LETTERS.length ? 'All letters recorded' : 'In progress'}; }
 export function claimDue(c, today = new Date().toISOString().slice(0,10)) { if (!c.nextDue) return 'none'; const days = Math.round((Date.parse(c.nextDue)-Date.parse(today))/86400000); return days < 0 ? 'overdue' : days <= 7 ? 'soon' : 'later'; }
 export function cleanDraftData(record) {
   const data = JSON.parse(JSON.stringify(record));
-  for (const key of ['certificate','owner','signatory','secondChecker','secondCheckedAt','secondCheckedBy','workflow','decidedAt','decisionBy','approvedAt','rejectedAt','handledMinutes','previousStatus','fees','rejectionReason','submittedAt','paid','editorStep','invoiceDate','eCarnetId','ecarnetId','eCarnetPin','ecarnetPin','eCarnetStatus','carnetReturned','carnetReturnedAt','issueDate','stampDate','eurBox11Date','eurBox12Date','chamberReference','certificateNumbers','applicantSignatory','applicantEmail']) delete data[key];
+  for (const key of ['priority','certificate','owner','signatory','secondChecker','secondCheckedAt','secondCheckedBy','workflow','decidedAt','decisionBy','approvedAt','rejectedAt','handledMinutes','previousStatus','fees','rejectionReason','submittedAt','paid','editorStep','invoiceDate','eCarnetId','ecarnetId','eCarnetPin','ecarnetPin','eCarnetStatus','carnetReturned','carnetReturnedAt','issueDate','stampDate','eurBox11Date','eurBox12Date','chamberReference','certificateNumbers','applicantSignatory','applicantEmail']) delete data[key];
   data.files=(data.files||[]).map(({stampedId,stamps,...file})=>file); data.pdf=null;
   return data;
 }

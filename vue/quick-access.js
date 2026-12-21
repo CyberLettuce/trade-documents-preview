@@ -1,11 +1,10 @@
 import {WorkspaceLinks} from './workspace-actions.js';
 import {siteLanguage,siteLink,portal,portals} from './edition.js';
 import {ref,computed,onMounted,onUnmounted} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
-import {useApp,ws,activeUser} from './workspace.js?v=2026-11-24-dashboard-image-r1';
+import {useApp,ws,activeAccount,activeUser} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 
 export const WorkspaceMenu={
  components:{WorkspaceLinks},
- emits:['account'],
  setup(){
  const app=useApp(),overflow=ref(null);
  const outside=event=>{if(overflow.value&&!overflow.value.contains(event.target))overflow.value.open=false};
@@ -16,7 +15,7 @@ export const WorkspaceMenu={
  const sitesOpen=ref(false);
  function closeLauncher(){sitesOpen.value=false;if(overflow.value){overflow.value.open=false;overflow.value.querySelector('summary')?.focus()}}
  function leaveLauncher(event){if(event.relatedTarget&&!overflow.value?.contains(event.relatedTarget))overflow.value.open=false}
- return {person,initials,sitesOpen,siteLink,currentSite:portal,portals,showPortals:siteLanguage!=='en',closeLauncher,leaveLauncher,app,overflow};
+ return {activeAccount,person,initials,sitesOpen,siteLink,currentSite:portal,portals,showPortals:siteLanguage!=='en',closeLauncher,leaveLauncher,app,overflow};
  },
  template:`<details ref="overflow" class="portal-launcher" @toggle="!$event.target.open&&(sitesOpen=false)" @keydown.esc.stop.prevent="closeLauncher" @focusout="leaveLauncher">
     <summary class="portal-account" aria-label="My Workspace">
@@ -25,8 +24,8 @@ export const WorkspaceMenu={
     </summary>
     <div class="portal-shortcut-list">
       <div class="portal-who">
-        <strong translate="no">{{person}}</strong>
-        <button type="button" @click="closeLauncher();$emit('account')">Workspace settings <Icon name="next"/></button>
+        <div class="workspace-identity"><strong translate="no">{{person}}</strong><small v-if="!app.chamber.value" translate="no">{{activeAccount.name}}</small></div>
+        <button type="button" @click="closeLauncher();app.go('settings')">Workspace settings <Icon name="next"/></button>
       </div>
       <template v-if="showPortals"><button type="button" class="site-change" :aria-expanded="sitesOpen" aria-controls="language-sites" @click="sitesOpen=!sitesOpen">
         <img :src="'./assets/flag-'+currentSite.flag+'.svg'" alt=""><span>Portal</span><span class="site-name" translate="no">{{currentSite.name}}</span><Icon name="chevron"/>

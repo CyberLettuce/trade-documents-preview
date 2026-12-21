@@ -2,7 +2,7 @@ import {addDocumentDrafts} from '../../vue/sample-drafts.js';
 import {linkSampleExporters} from '../../vue/interface-model.js';
 import {freshWorkspace} from '../../vue/workspace-model.js';
 import test from'node:test';import assert from'node:assert/strict';
-import{makeSamples,clearLegacySampleNumber,number10,submitRecord,decisionErrors,OFFICERS,DOCS}from'../../vue/model.js';
+import{makeSamples,clearLegacySampleNumber,draftReference,prepareDraft,referenceLabel,number10,submitRecord,decisionErrors,OFFICERS,DOCS}from'../../vue/model.js';
 import {certificateForPrint,certificateNumberError,certificateNumberErrors,ensureCertificateNumber} from '../../assets/certificate-numbering2.js';
 import {certificateDateDefaults} from '../../assets/chamber-certificate-review.js';
 test('sample queue covers multiple users, ownership and automatic acceptance',()=>{const rows=makeSamples();assert.equal(new Set(rows.map(r=>r.id)).size,24);for(const state of ['Pending','In Progress','Draft','Approved','Rejected','Auto Accepted'])assert(rows.some(r=>r.status===state));assert(rows.some(r=>r.status==='In Progress'&&r.owner==='Taylor Smith'));for(const user of OFFICERS)assert(rows.some(r=>r.owner===user&&r.status==='Approved'));});
@@ -64,21 +64,24 @@ test('certificate dates default in local time without replacing existing dates',
   assert.deepEqual(certificateDateDefaults(record,now),{stampDate:'2026-11-20',eurBox12Date:'2026-11-20'});
   assert.deepEqual(certificateDateDefaults({docs:['arab']},now),{});
 });
-test('all 33 demo applications use the real submission format, including the 12 sample drafts',()=>{
+test('only submitted demo records have an application reference',()=>{
  const {accounts}=freshWorkspace();
  const saved=addDocumentDrafts({records:makeSamples()},accounts[0]);
  const rows=linkSampleExporters(saved.records,accounts);
  assert.equal(rows.length,33);
- assert.equal(new Set(rows.map(r=>r.reference)).size,33);
+ assert.equal(new Set(rows.filter(r=>r.status!=="Draft").map(r=>r.reference)).size,21);
  assert.equal(rows.filter(r=>r.status==='Draft').length,12);
  for(const row of rows){
   const issuer=accounts.find(account=>account.name===row.exporter);
-  const [account,digits,code]=row.reference.split('/');
+  const issued=row.status==='Draft'?submitRecord(row,rows):row;
+  const [account,digits,code]=issued.reference.split('/');
   assert.equal(account,issuer.reference);
   assert.match(digits,row.service==='eXpress'?/^[0-9]{9}X$/:/^[0-9]{9}$/);
   assert.equal(code,DOCS[row.document]);
   if(row.status==='Draft'){
    assert.equal(row.submittedAt,null);
+   assert.equal(row.reference,'');
+   assert.equal(referenceLabel(row),row.yourReference);
    assert.equal(row.certificate,'');
    assert.notEqual(submitRecord(row,rows).reference,row.reference);
   }
@@ -93,11 +96,29 @@ test('repair old sample IDs without changing user drafts, submitted numbers or p
  const submitted={...sample,id:'sample-0',reference:'DEM0053205/012345678X/E',exporter:'Harbour Engineering Ltd',exporterAccount:'DEM0053205',status:'Approved',certificate:'ABC',service:'eXpress'};
  const changed={...sample,reference:'DEM0053204/123456789/A',service:'eXpress'};
  const [draft,copy,approved]=linkSampleExporters([legacy,other,submitted],accounts);
- assert.match(draft.reference,/^DEM0053204\/[0-9]{9}\/E$/);
+ assert.equal(draft.reference,'');
  assert.equal(draft.yourReference,'Order 312');
  assert.equal(draft.notes,legacy.notes);
- assert.equal(copy,other);
+ assert.equal(copy.reference,'');assert.equal(copy.yourReference,other.yourReference);
  assert.equal(approved.certificate,'ABC');
  assert.equal(approved.reference,submitted.reference);
- assert.equal(linkSampleExporters([changed],accounts)[0].reference,'DEM0053204/123456789X/E');
+ assert.equal(linkSampleExporters([changed],accounts)[0].reference,'');
+});
+test('temporary numbering belongs to NL only and a DEM reference requires submission',()=>{
+ for(const country of ['en','ie','mt','ca','et','nl']){
+  const provisional=draftReference(country);
+  if(country==='nl')assert.match(provisional,/^DRAFT-[a-z0-9]{10}$/);
+  else assert.equal(provisional,'');
+  for(const status of ['Draft','Archive']){
+   const old={id:'copied',status,previousStatus:'Draft',reference:'DEM0053204/001234567X/E',yourReference:'PO-54',document:'UK Certificate of Origin',service:'eXpress'};
+   const cleaned=prepareDraft(old,country);
+   assert.equal(cleaned.yourReference,'PO-54');
+   if(country==='nl')assert.match(cleaned.reference,/^DRAFT-[a-z0-9]{10}$/);
+   else assert.equal(cleaned.reference,'');
+   assert.equal(prepareDraft(cleaned,country),cleaned);
+   const submitted=submitRecord({...cleaned,status:'Draft'},[],country);
+   assert.match(submitted.reference,/^DEM0053204\/[0-9]{9}X\/E$/);
+   assert.equal(prepareDraft(submitted,country),submitted);
+  }
+ }
 });

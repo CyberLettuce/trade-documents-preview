@@ -60,7 +60,7 @@ export const fields={
  iic:[f('endUse','End use of goods','textarea',true),f('importValue','Import value','number',true,{min:0}),f('currency','Currency','select',true,{options:['GBP','EUR','USD']}),f('purchaseOrder','Purchase order number'),f('supplier','Supplier name','text',true),f('supplierAddress','Supplier address','textarea'),f('sterling','Sterling equivalent (GBP)','number',true,{min:0}),f('importLicence','Import licence reference'),f('endUser','End user name and address','textarea')],
  intendedUse:[f('goodsType','Goods Type','select',true,{options:CARNET_GOODS_TYPES})],
  security:[f('security','Security Arrangement','select',true,{options:Object.values(SECURITY_TYPES)})],
- delivery:[f('service','Certification service','select',true,{options:['Standard','eXpress']}),f('deliveryId','Return method','select',true),f('priority','Priority','checkbox')],
+ delivery:[f('service','Certification service','select',true,{options:['Standard','eXpress']}),f('deliveryId','Return method','select',true)],
  payment:[f('payment','Payment method','select',true),f('purchaseOrder','Purchase order number'),f('message','Message to chamber','textarea'),f('emailNotifications','Receive email notifications','checkbox'),f('confirmed','I have reviewed the details and document previews for this sample application.','checkbox',true)]
 };
 export const newItem=()=>({id:uid(),description:'',pieces:1,unit:'Kilogram',weight:0,value:0,origin:'United Kingdom',marks:'',packages:'',commodity:'',price:0,heading:false});

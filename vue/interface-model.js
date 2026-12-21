@@ -1,4 +1,4 @@
-import {applicationReference, DOCS} from './model.js?v=2026-12-17-samples';
+import {applicationReference, isDraft, prepareDraft, DOCS} from './model.js?v=2026-12-17-samples';
 import {schemas} from './workspace-model.js?v=2026-11-20-acceptance-r1';
 
 export function visibleContent(blocks,locale,now=new Date()) {
@@ -25,6 +25,7 @@ function sampleIdentity(record,accounts) {
 }
 
 export function linkSampleExporters(records,accounts) {
+  records=records.map(record=>prepareDraft(record));
   const issuers=records.map(record=>sampleIdentity(record,accounts));
   const used=new Set(records.filter((_,i)=>!issuers[i]).map(r=>r.reference));
   return records.map((record,i)=>{
@@ -32,7 +33,7 @@ export function linkSampleExporters(records,accounts) {
     if(!account?.reference||!Object.hasOwn(DOCS,record.document))return record;
     // Reuse the existing digits, even if only the service or document has changed.
     const digits=record.reference?.match(/\/(\d{9})X?\//i)?.[1];
-    const reference=applicationReference({...record,exporterAccount:account.reference},used,digits);
+    const reference=isDraft(record)?record.reference:applicationReference({...record,exporterAccount:account.reference},used,digits);
     if(record.reference===reference&&record.sampleExporterId===account.id&&record.exporterAccount===account.reference)return record;
     return {...record,sampleExporterId:account.id,exporterAccount:account.reference,reference};
   });
@@ -42,8 +43,8 @@ export function recordContents({updatedAt,editorStep,visited,...fields}) {
   return JSON.stringify(fields);
 }
 
-export function priorityOrder(a,b) {
-  return Number(!!b.priority)-Number(!!a.priority) || Date.parse(a.submittedAt||a.updatedAt)-Date.parse(b.submittedAt||b.updatedAt);
+export function waitingOrder(a,b) {
+  return Date.parse(a.submittedAt||a.updatedAt)-Date.parse(b.submittedAt||b.updatedAt);
 }
 
 // Shared by the notification drawer and its badge so read/dismiss preferences agree.

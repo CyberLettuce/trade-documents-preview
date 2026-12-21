@@ -128,6 +128,7 @@ export const Notifications={
          <span v-else class="notice-event"><Icon :name="item.target.startsWith('claims/')?'claims':'report-clock'"/><span>{{item.title}}</span></span>
        </button>
        <div class="notice-actions">
+         <CopyValue v-if="records.has(item.target)" :value="item.detail"/>
          <button type="button" class="icon-button notice-read" :aria-label="isUnread(item.id)?'Mark as read':'Mark as unread'" :data-tip="isUnread(item.id)?'Mark as read':'Mark as unread'" :aria-describedby="'notice-ref-'+index" @click="toggleRead(item,index)">
            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
              <path v-if="isUnread(item.id)" d="M2 8L10 2l8 6v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z M2 8l8 5 8-5"/>
