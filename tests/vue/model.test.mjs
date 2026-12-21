@@ -5,7 +5,7 @@ import test from'node:test';import assert from'node:assert/strict';
 import{makeSamples,clearLegacySampleNumber,draftReference,prepareDraft,referenceLabel,number10,submitRecord,decisionErrors,OFFICERS,DOCS}from'../../vue/model.js';
 import {certificateForPrint,certificateNumberError,certificateNumberErrors,ensureCertificateNumber} from '../../assets/certificate-numbering2.js';
 import {certificateDateDefaults} from '../../assets/chamber-certificate-review.js';
-test('sample queue covers multiple users, ownership and automatic acceptance',()=>{const rows=makeSamples();assert.equal(new Set(rows.map(r=>r.id)).size,24);for(const state of ['Pending','In Progress','Draft','Approved','Rejected','Auto Accepted'])assert(rows.some(r=>r.status===state));assert(rows.some(r=>r.status==='In Progress'&&r.owner==='Taylor Smith'));for(const user of OFFICERS)assert(rows.some(r=>r.owner===user&&r.status==='Approved'));});
+test('sample queue covers multiple users, ownership and automatic acceptance',()=>{const rows=makeSamples('nl');assert.equal(new Set(rows.map(r=>r.id)).size,24);for(const state of ['Pending','In Progress','Draft','Approved','Rejected','Auto Accepted'])assert(rows.some(r=>r.status===state));assert(rows.some(r=>r.status==='In Progress'&&r.owner==='Taylor Smith'));for(const user of OFFICERS)assert(rows.some(r=>r.owner===user&&r.status==='Approved'));});
 test('certificate numbers contain both lowercase letters and digits, without punctuation',()=>{for(let i=0;i<1000;i++)assert.match(number10(),/^(?=[a-z0-9]{10}$)(?=.*[a-z])(?=.*[0-9])/);});
 test('every portal generates the exporter reference, nine digits, eXpress marker and document code',()=>{
  const codes={'UK Certificate of Origin':'E','Arab Certificate of Origin':'A',EUR1:'U','EUR-MED':'M','ATA Carnet':'N','Import certificate':'G','Commercial invoice':'I','Uploaded document':'E'};
@@ -121,4 +121,53 @@ test('temporary numbering belongs to NL only and a DEM reference requires submis
    assert.equal(prepareDraft(submitted,country),submitted);
   }
  }
+});
+
+import {applicationErrors,normaliseApplication} from '../../vue/form-model.js';
+
+test('all portal examples meet current document rules without accepting draft declarations',()=>{
+ const ws=freshWorkspace(), at=new Date('2027-03-12T11:00:00Z');
+ for(const country of ['en','ca','ie','mt','et','nl']){
+  const saved=addDocumentDrafts({records:makeSamples(country,at)},ws.accounts[0],country,at);
+  assert.equal(saved.records.length,33);
+  assert.equal(saved.records.some(r=>r.status==='Auto Accepted'),country==='nl');
+  assert.equal(new Set(saved.records.filter(r=>r.status==='Draft').map(r=>r.document)).size,8);
+  for(const row of saved.records){
+   const r=normaliseApplication(row,ws),draft=r.status==='Draft';
+   const expected=draft?(r.document==='ATA Carnet'?['confirmed','ataConfirmed']:['confirmed']):[];
+   assert.deepEqual(applicationErrors(r,ws).map(e=>e.field),expected,country+' '+r.id);
+   assert.ok(!Object.hasOwn(r,'priority'));
+   assert.ok(Date.parse(r.updatedAt)<=at.getTime()&&Date.parse(r.updatedAt)>at.getTime()-48*3600000);
+   if(draft){
+    assert.equal(Boolean(r.reference),country==='nl');
+    assert.equal(r.certificate,'');
+    assert.equal(r.submittedAt,null);
+   }else{
+    assert.ok(r.reference.startsWith(r.exporterAccount+'/'));
+    assert.ok(r.reference.endsWith('/'+DOCS[r.document]));
+    if(['Pending','In Progress'].includes(r.status))assert.equal(Boolean(r.certificate),country==='nl');
+    if(['Approved','Auto Accepted'].includes(r.status))assert.ok(r.certificate&&r.signatory);
+    if(r.certificate)assert.deepEqual(certificateNumberErrors(r),[]);
+   }
+  }
+ }
+});
+
+test('upgrade refreshes pristine examples only once and keeps submitted references and user work',()=>{
+ const ws=freshWorkspace(),at=new Date('2026-12-21T12:00:00Z');
+ const original={...makeSamples()[0],yourReference:'EXP-2026-1047',updatedAt:'2026-11-16T12:00:00.000Z',
+    history:[{title:'Submitted to chamber',at:'2026-11-16T08:00:00.000Z'}],originBasis:[],evidence:''};
+ const draft=addDocumentDrafts({},ws.accounts[0],'en',at).records[0];
+ const edited={...draft,exporter:'',visited:['setup'],updatedAt:'2026-12-21T12:10:00.000Z'};
+ const submitted={...draft,id:'sample-draft-20261117-invoice',document:'Commercial invoice',status:'Pending'};
+ const manual={...original,id:'copy-1',sample:true,notes:'Keep these notes'};
+ const saved={sampleDraftsVersion:1,records:[original,edited,submitted,manual]};
+ const upgraded=addDocumentDrafts(saved,ws.accounts[0],'en',at);
+ const [renewed,...rest]=upgraded.records;
+ assert.equal(renewed.reference,original.reference);
+ assert.equal(renewed.evidence,'post');
+ assert.ok(renewed.originBasis.length);
+ assert.equal(rest.length,3);
+ rest.forEach((r,i)=>assert.equal(r,saved.records[i+1]));
+ assert.equal(addDocumentDrafts(upgraded,ws.accounts[0]),upgraded);
 });

@@ -1,3 +1,4 @@
+import {sampleFields} from './sample-fields.js';
 import {portal,siteKey} from './edition.js';
 import {certificateTypes,ensureCertificateNumber} from '../assets/certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
 export const STORAGE=siteKey('trade-documents-vue-comparison-v1');
@@ -36,15 +37,35 @@ export function clearLegacySampleNumber(record){
   if(!seed||Number(seed[1])>=24||record.certificate!==sampleCertificate(Number(seed[1]),record.document))return record;
   return {...record,certificate:''};
 }
-export function makeSamples(){
-  const companies=['Harbour Engineering Ltd','Northshore Exports','Green Fields Trading','Summit Manufacturing'],destinations=['Germany','France','Saudi Arabia','Canada','United Arab Emirates','Switzerland'],types=Object.keys(DOCS),statuses=['Pending','Approved','Rejected','Pending','Auto Accepted','Draft'];
-  const used=new Set();
+export function makeSamples(country=portal.id,asOf=new Date()){
+  const companies=['Harbour Engineering Ltd','Northshore Exports','Green Fields Trading','Summit Manufacturing'];
+  const types=Object.keys(DOCS),automatic=usesAutomaticNumbers(country),used=new Set();
+  const statuses=['Pending','Approved','Rejected','Pending',automatic?'Auto Accepted':'Approved','Draft'];
+  const ago=minutes=>new Date(asOf.getTime()-minutes*60000).toISOString();
   return Array.from({length:24},(_,i)=>{
     const document=types[i%types.length],service=i%3===0?'eXpress':'Standard';
-    const exporterAccount='DEM005320'+(5+i%4);
-    const reference=statuses[i%6]==='Draft'?draftReference():applicationReference({document,service,exporterAccount},used);
-    return {id:'sample-'+i,reference,exporterAccount,yourReference:'EXP-2026-'+(1047+i),document,...(types[i%types.length]==='ATA Carnet'?{exporterSignatory:'signatory-1',goodsType:'Machinery (non electrical)'}:['UK Certificate of Origin','Arab Certificate of Origin','EUR1'].includes(types[i%types.length])?{exporterSignatory:'signatory-1'}:{}),exporter:companies[i%4],consignee:['Sample Trading Co.','Alpine Imports AG','Sample Gulf Trading LLC'][i%3],destination:destinations[i%6],service,status:i===18?'In Progress':statuses[i%6],paid:i%5!==0,owner:i===18?'Taylor Smith':i===3?'Casey Williams':statuses[i%6]==='Pending'?'':OFFICERS[Math.floor(i/3)%3],submittedAt:statuses[i%6]==='Draft'?null:new Date(Date.UTC(2026,10,16,8,0)-i*1350000).toISOString(),updatedAt:new Date(Date.UTC(2026,10,16,12)-i*1200000).toISOString(),certificate:statuses[i%6]==='Draft'||(!usesAutomaticNumbers()&&statuses[i%6]==='Pending')?'':sampleCertificate(i,types[i%types.length]),signatory:statuses[i%6]==='Approved'?OFFICERS[i%3]:'',checks:[false,false,false],goods:'Precision machine components for industrial use',packages:'12 cartons',weight:'120 KG',origin:'United Kingdom',pdf:null,files:statuses[i%6]==='Draft'?[]:[{id:'sample',name:'stamp-sample.pdf',type:'application/pdf',stamp:'none'}],history:[{title:statuses[i%6]==='Draft'?'Draft prepared':'Submitted to chamber',at:new Date(Date.UTC(2026,10,16,8)-i*1350000).toISOString()}],handledMinutes:['Approved','Rejected','Auto Accepted'].includes(statuses[i%6])?38+(i%5)*41:null};
-  }).map(r=>r.handledMinutes===null?r:{...r,decidedAt:new Date(Date.parse(r.submittedAt)+r.handledMinutes*60000).toISOString(),decisionBy:r.status==='Auto Accepted'?'Automatic':r.owner});}
+    const exporterAccount='DEM005320'+(5+i%4),status=i===18?'In Progress':statuses[i%6];
+    const draft=status==='Draft',approved=['Approved','Auto Accepted'].includes(status);
+    const decided=approved||status==='Rejected',officer=OFFICERS[Math.floor(i/3)%3];
+    const owner=draft?'':i===18?'Taylor Smith':i===3?'Casey Williams':status==='Pending'?'':officer;
+    const handledMinutes=decided?38+(i%5)*41:null;
+    const minutes=15+i*85+(handledMinutes||0),created=ago(minutes),updatedAt=ago(minutes-(handledMinutes||0));
+    const history=[{title:draft?'Draft prepared':'Submitted to chamber',at:created}];
+    const decisionBy=status==='Auto Accepted'?'Automatic':owner;
+    if(decided)history.push({title:status+' · '+decisionBy,at:updatedAt});
+    const reference=draft?draftReference(country):applicationReference({document,service,exporterAccount},used);
+    return {...sampleFields(document,String(1047+i),created,!draft),
+      id:'sample-'+i,reference,exporterAccount,yourReference:'EXP-'+created.slice(0,4)+'-'+(1047+i),
+      exporter:companies[i%4],consignee:['Sample Trading Co.','Alpine Imports AG','Sample Gulf Trading LLC'][i%3],
+      service,status,paid:!draft&&(approved||i%5!==0),owner,submittedAt:draft?null:created,updatedAt,
+      certificate:approved||(!draft&&automatic)?sampleCertificate(i,document):'',
+      signatory:approved?officer:'',checks:[false,false,false],pdf:null,history,handledMinutes,
+      ...(decided?{decidedAt:updatedAt,decisionBy}:{}),
+      ...(status==='Rejected'?{rejectionReason:'Please check the consignee details against the order and resubmit.'}:{}),
+      ...(approved&&document==='ATA Carnet'?{eCarnetId:'DEMO-ATA-'+created.slice(0,4)+'-'+(100+i),eCarnetPin:'482619',eCarnetStatus:'Issued'}:{})
+    };
+  });
+}
 export function number10(random=crypto.getRandomValues.bind(crypto)){const alpha='abcdefghijklmnopqrstuvwxyz',digit='0123456789',all=alpha+digit,draw=alphabet=>{let bytes=new Uint8Array(1);do{random(bytes);}while(bytes[0]>=256-256%alphabet.length);return alphabet[bytes[0]%alphabet.length];},out=[draw(alpha),draw(digit)];while(out.length<10)out.push(draw(all));for(let i=out.length-1;i>0;i--){let bytes=new Uint8Array(1);do{random(bytes);}while(bytes[0]>=256-256%(i+1));const j=bytes[0]%(i+1);[out[i],out[j]]=[out[j],out[i]];}return out.join('');}
 // Sample applications and submitted records use the same account, service and document rules.
 export function applicationReference({document,service,exporterAccount},used=new Set(),digits=''){
