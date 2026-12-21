@@ -3,10 +3,19 @@ import {freshWorkspace} from '../../vue/workspace-model.js';
 import {sampleDocumentDrafts} from '../../vue/sample-drafts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {notificationItems,dashboardQueue,chamberQueueAction,pendingExporterDetails} from '../../vue/interface-model.js';
+import {accountsNeedingAttention,notificationItems,dashboardQueue,chamberQueueAction,pendingExporterDetails} from '../../vue/interface-model.js';
 import {interfaceLocale,formatDate} from '../../vue/workspace.js';
 test('date formatting changes immediately when the interface language changes',()=>{
   for(const language of ['pt','ar','nl','et','sv','en']){interfaceLocale.value=language;assert.equal(formatDate('2026-11-17'),new Intl.DateTimeFormat(language==='en'?'en-GB':language,{day:'2-digit',month:'short',year:'numeric'}).format(new Date('2026-11-17')))}
+});
+test('Needs attention selects pending, suspended and active accounts with overdue or imminent renewals',()=>{
+  const accounts=[
+    {status:'Pending'}, {status:'Suspended'}, {status:'Active',renewal:'2026-11-16'},
+    {status:'Active',renewal:'2026-12-16'}, {status:'Active',renewal:'2026-12-17'},
+    {status:'Active',renewal:''}, {status:'Archived',renewal:'2026-11-16'}
+  ];
+  assert.deepEqual(accountsNeedingAttention(accounts,'2026-11-17'),accounts.slice(0,4));
+  assert.deepEqual(accountsNeedingAttention(accounts.slice(4),'2026-11-17'),[]);
 });
 test('dashboard shortcuts clear stale conditions and preserve the requested queue',()=>{
   const ui={query:'no match',owner:'Taylor',document:'ATA Carnet',service:'Standard',conditions:[{field:'destination',value:'France'}],pageIndex:3,columns:{destination:false}};

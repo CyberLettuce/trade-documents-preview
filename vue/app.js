@@ -14,7 +14,7 @@ import {ListOptions} from "./list-options.js?v=2026-11-20-chamber-tables-r1";
 import {addDocumentDrafts,SAMPLE_DRAFTS_VERSION} from './sample-drafts.js?v=2026-12-17-samples';
 import {StatusIcon,StatusLabel} from './status-icons.js?v=2026-12-17-priority';
 import {installTooltips} from './tooltips.js?v=2026-11-20-vertical-review-r2';
-import {visibleContent,linkSampleExporters,recordContents,waitingOrder,notificationItems,dashboardQueue,chamberQueueAction} from './interface-model.js?v=2026-12-17-samples';
+import {visibleContent,linkSampleExporters,recordContents,waitingOrder,notificationItems,dashboardQueue,chamberQueueAction,accountsNeedingAttention} from './interface-model.js?v=2026-12-17-samples';
 import {ChamberSwitcher,LiveChat,inChamber} from './workspace-tools.js?v=2026-11-24-dashboard-image-r1';
 import {eligiblePrintActions,changePrintAccess,printActions,canCreateClaim} from './approved-actions.js?v=2026-11-20-certificate-review-r1';
 import {documentNames,decisionUser,isDecision,decisionDate,performanceSummary,duration,queueMatches} from './parity-model.js?v=2026-12-15-portal3';
@@ -79,7 +79,7 @@ const dashboardStatuses=computed(()=>chamber.value
 const dashboardLabel=siteLanguage==='nl'?'het dashboard':'Dashboard';
 const myQueueCount=computed(()=>pendingQueue.value.filter(record=>queueMatches(record,'mine',ws.officer)).length);
 function waitingLabel(record){const days=daysWaiting(record.submittedAt);return days===null?'Submission date unavailable':days===0?'Submitted today':days===1?'Waiting 1 day':'Waiting '+days+' days';}
-const unassignedQueueCount=computed(()=>pendingQueue.value.filter(record=>!record.owner).length);
+const unassignedQueueCount=computed(()=>pendingQueue.value.filter(record=>queueMatches(record,'unassigned',ws.officer)).length);
 const draftTasks=computed(()=>new Map(drafts.value.map(record=>[record.id,draftNextTask(record,ws)])));
 function openDraftTask(record){ui.returnRow=null;record.editorStep=draftTasks.value.get(record.id).section;go('applications/'+record.id+'?focus=step');}
 const performanceUser=ref('All users'),performanceRange=ref('month'),performanceUsers=computed(()=>[...new Set([...ws.staff.map(u=>u.name),...records.value.filter(isDecision).map(decisionUser)])].sort()),performance=computed(()=>{const month=new Date().toISOString().slice(0,7);return performanceSummary(visibleRecords.value.filter(r=>isDecision(r)&&(performanceRange.value!=='month'||String(decisionDate(r)||'').startsWith(month))&&(performanceUser.value==='All users'||decisionUser(r)===(performanceUser.value==='My performance'?ws.officer:performanceUser.value))))});
@@ -123,8 +123,9 @@ function switchWorkspace(value){location.hash='#/'+value+'/dashboard';}
 const notifications=computed(()=>notificationItems(visibleRecords.value,chamber.value?ws.claims.filter(c=>inChamber(c)):[],chamber.value?ws.accounts.filter(a=>inChamber(a)):[],ws.preferences,ws.dismissedNotifications));const unreadCount=computed(()=>notifications.value.filter(i=>!ws.readNotifications.includes(i.id)).length);const openClaims=computed(()=>ws.claims.filter(c=>inChamber(c)&&c.status==='Open').length);
 function openPerformance(){ui.performanceReport={user:performanceUser.value==='All users'?'':performanceUser.value==='My performance'?ws.officer:performanceUser.value,month:performanceRange.value==='month'};go('reports/users')}
 function openQueue(tab,view='all'){Object.assign(ui,dashboardQueue(tab,view),{returnRow:null,columnOrder:null,sort:chamber.value?'oldest':'newest'});go('applications')}
-const attentionAccounts=computed(()=>ws.accounts.filter(a=>inChamber(a)&&(['Pending','Suspended'].includes(a.status)||a.status==='Active'&&a.renewal&&a.renewal<new Date(Date.now()+30*86400000).toISOString().slice(0,10))).length);
-const hasAttention=computed(()=>!!(unassignedQueueCount.value||openClaims.value||attentionAccounts.value));
+const chamberAccounts=computed(()=>ws.accounts.filter(a=>inChamber(a)));
+const attentionAccounts=computed(()=>accountsNeedingAttention(chamberAccounts.value));
+const hasAttention=computed(()=>!!(unassignedQueueCount.value||openClaims.value||attentionAccounts.value.length));
 function count(tab){return visibleRecords.value.filter(r=>tabMatches(r,tab)).length;}
 function label(r){return r.status==='Auto Accepted'?'Auto Accepted':chamber.value?r.status:effective(r).replace('Drafts','Draft');}
 function notify(message){toast.value=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.value='',5000);}
@@ -202,7 +203,7 @@ onUnmounted(()=>{flushRecords();window.removeEventListener('pagehide',flushRecor
 watch(()=>ui.theme,v=>document.documentElement.dataset.theme=v,{immediate:true});document.documentElement.dataset.layout='horizontal';onMounted(()=>{syncRoute();window.addEventListener('hashchange',syncRoute)});onUnmounted(()=>{window.removeEventListener('hashchange',syncRoute);clearTimeout(toastTimer)});
 
 const featuredImages=computed(()=>chamber.value?[]:dashboardImages(visibleContent(ws.content.published,ui.language)));
-const api={referenceLabel,useTabTitle,autoAcceptance,clientsEnabled,portal,portalQueue,featuredImages,helpTab,chamberSwitch,chatOpen,notificationsOpen,openPerformance,notifications,unreadCount,openClaims,openQueue,inChamber,attentionAccounts,approvedItems,approvedAction,records,visibleRecords,ui,chamber,page,current,edit,route,selected,filtered,pendingQueue,queue,recent,drafts,tabs,tabMatches,count,label,go,focusMain,switchWorkspace,notify,toast,mobileNav,activeFile,rightTab,showPreview,errors,canReview,canUpload,locked,approve,saveEdit,markDraftSection,captureDefaults,dialog,dialogType,showDialog,closeDialog,backdrop:dialogBackdrop(closeDialog),reject,rejectReason,dialogError,searchQuery,searchResults,newRecord,draftExporters,createDraft,submit,archive,restore,bulkArchive,date,csv,reset,upload,fileInput,uploadBusy,performanceUser,performanceRange,performanceUsers,performance,duration,OFFICERS,DOCS};provide('app',api);let languageRuntime,removeTooltips;onMounted(()=>{removeTooltips=installTooltips();languageRuntime=installLanguage(()=>ui.language);window.addEventListener('vue-save-error',e=>notify(e.detail))});watch(()=>ui.language,()=>nextTick(()=>languageRuntime?.update()));onUnmounted(()=>{languageRuntime?.destroy();removeTooltips?.()});const nav=computed(()=>chamber.value?[['dashboard',dashboardLabel,'chamber-dashboard'],['applications','Applications','chamber-applications'],['reports','Reports'],['claims','Claims'],['setup','Chamber Setup'],['settings','Settings']]:[['dashboard',dashboardLabel],['applications','Applications'],['stored','Stored Data'],['reports','Reports'],['settings','Settings']]);
+const api={referenceLabel,useTabTitle,autoAcceptance,clientsEnabled,portal,portalQueue,featuredImages,helpTab,chamberSwitch,chatOpen,notificationsOpen,openPerformance,notifications,unreadCount,openClaims,openQueue,inChamber,chamberAccounts,attentionAccounts,approvedItems,approvedAction,records,visibleRecords,ui,chamber,page,current,edit,route,selected,filtered,pendingQueue,queue,recent,drafts,tabs,tabMatches,count,label,go,focusMain,switchWorkspace,notify,toast,mobileNav,activeFile,rightTab,showPreview,errors,canReview,canUpload,locked,approve,saveEdit,markDraftSection,captureDefaults,dialog,dialogType,showDialog,closeDialog,backdrop:dialogBackdrop(closeDialog),reject,rejectReason,dialogError,searchQuery,searchResults,newRecord,draftExporters,createDraft,submit,archive,restore,bulkArchive,date,csv,reset,upload,fileInput,uploadBusy,performanceUser,performanceRange,performanceUsers,performance,duration,OFFICERS,DOCS};provide('app',api);let languageRuntime,removeTooltips;onMounted(()=>{removeTooltips=installTooltips();languageRuntime=installLanguage(()=>ui.language);window.addEventListener('vue-save-error',e=>notify(e.detail))});watch(()=>ui.language,()=>nextTick(()=>languageRuntime?.update()));onUnmounted(()=>{languageRuntime?.destroy();removeTooltips?.()});const nav=computed(()=>chamber.value?[['dashboard',dashboardLabel,'chamber-dashboard'],['applications','Applications','chamber-applications'],['reports','Reports'],['claims','Claims'],['setup','Chamber Setup'],['settings','Settings']]:[['dashboard',dashboardLabel],['applications','Applications'],['stored','Stored Data'],['reports','Reports'],['settings','Settings']]);
 const activeTab=computed(()=>{
   if(page.value==='applications')return current.value?'':ui.tab;
   if(page.value==='setup')return [pageTabs['setup/exporters'],pageTabs.setup];
@@ -238,8 +239,8 @@ async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='op
       <a v-if="openClaims" class="attention" href="#/chamber/claims">
         <span>Open claims</span><strong>{{openClaims}}</strong><Icon name="next"/>
       </a>
-      <a v-if="attentionAccounts" class="attention" href="#/chamber/setup/exporters">
-        <span>Exporter accounts</span><strong>{{attentionAccounts}}</strong><Icon name="next"/>
+      <a v-if="attentionAccounts.length" class="attention" href="#/chamber/setup/exporters?filter=attention">
+        <span>Exporter accounts</span><strong>{{attentionAccounts.length}}</strong><Icon name="next"/>
       </a>
     </div>
   </template>

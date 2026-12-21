@@ -51,7 +51,7 @@ export const ChamberHelp={
 export const WorkspacePages={components:{RecordManager,ReportsPage,SettingsPage,ContentManager,ExportersPage,ClaimsPage},setup(){const app=useApp(),stored=ref('buyers'),sections={content:'Chamber Content',exporters:'Exporters',...SETUP_TYPES};
 app.useTabTitle('stored',()=>STORED_TYPES[stored.value]);
 const setup=computed({
-  get(){const key=app.route.value.split('/')[3];return Object.hasOwn(sections,key)?key:'content'},
+  get(){const key=app.route.value.split('?')[0].split('/')[3];return Object.hasOwn(sections,key)?key:'content'},
   set(key){app.go('setup/'+key)}
 });
 app.useTabTitle('setup',()=>sections[setup.value]);

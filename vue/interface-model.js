@@ -62,6 +62,13 @@ export function chamberQueueAction(record, officer) {
   return ['Pending','In Progress'].includes(record.status) && (!record.owner || record.owner===officer) ? 'Review' : 'View';
 }
 
+// The dashboard count and its destination must always use the same accounts.
+export function accountsNeedingAttention(accounts, today = new Date().toISOString().slice(0,10)) {
+  const cutoff = new Date(Date.parse(today) + 30 * 86400000).toISOString().slice(0,10);
+  return accounts.filter(a => a.status === 'Pending' || a.status === 'Suspended' ||
+    (a.status === 'Active' && a.renewal && a.renewal < cutoff));
+}
+
 // Dashboard totals describe the entire queue, independent of earlier list filters.
 export function dashboardQueue(tab, queueView = 'all') {
   return {tab,queueView,query:'',document:'All',service:'All',owner:'All',conditions:[],pageIndex:1,queueScroll:0};

@@ -1057,6 +1057,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 #main .pending-options .queue-shortcuts button[aria-pressed=true],#main .pending-options .queue-shortcuts button:hover,#main .pending-options .chosen-queue {background:var(--tint);color:var(--brand);border-color:var(--brand);font-weight:600}
 #main .pending-options .queue-shortcuts button[aria-pressed=true] strong,#main .pending-options .chosen-queue strong {background:var(--surface)}
 #main .pending-options .chosen-queue {font-size:.855rem;gap:8px;min-width:0;max-width:100%;display:flex;align-items:center;padding:4px 10px}
+#main .attention-accounts .chosen-queue {align-self:flex-end;min-height:44px}
 #main .pending-options .chosen-queue:hover {background:var(--action);color:var(--action-ink)}
 #main .pending-options .chosen-queue:hover strong {background:transparent}
 #main .pending-options .chosen-queue .icon {width:15px;height:15px}
@@ -1073,6 +1074,10 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
  #main .pending-options .list-options-toggle {order:1}
  #main .pending-options .list-options-search {flex-basis:calc(100% - 165px)!important}
  #main .pending-options .list-options-active {order:3}
+ #main .attention-accounts .list-options-search {flex-basis:100%!important}
+ #main .attention-accounts .list-options-actions {order:1;width:auto}
+ #main .attention-accounts :is(.list-options-toggle,.list-options-actions button) {min-height:44px;padding-inline:7px;gap:5px}
+ #main .attention-accounts .list-options-toggle {margin-inline-end:auto!important}
 
  #main .pending-options .list-options-panel {padding:12px}
  #main .application-options .quick-settings,#main .pending-options .quick-views {gap:8px}
