@@ -1242,14 +1242,9 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #app #main table:is(.drill-table,.account-applications) tr > :last-child {grid-area:1/3/4/4}
   #app #main table.drill-table tr > :nth-child(3) {grid-column:1/2}
   #app #main table.drill-table tr > :nth-child(4) {grid-column:2/3}
-  #app #main .report-metrics {grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr))}
-  #app #main .report-metrics .card {min-width:0;padding:12px}
-  #app #main .report-metric-label {flex-wrap:wrap;gap:4px}
   #app #main #pack-details-panel .detail-tabs button {flex:1 0 100px;max-width:100%}
 }
 @media screen and (max-width:540px) {
-  #app #main .report-metrics .card {gap:5px}
-  #app #main .report-metrics .results-jump {gap:6px}
   #app #main .exporter-dashboard .work-column .card-heading > div:first-child {flex:1 0 100%}
   #app #main .exporter-dashboard .work-column .card-heading {flex-wrap:wrap}
   #app #main #report-results .report-table tr {grid-template-columns:minmax(0,1fr) max(115px,38%) 43px}
@@ -1264,9 +1259,6 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   }
   #app #main table:is(.drill-table,.volume-table,.delivery-table) th[data-table-align=end] .column-sort-button > .icon {order:1}
   #app #main table.delivery-table th:first-child {width:34%}
-}
-@media screen and (min-width:344px) and (max-width:410px) {
-  #app #main .report-metrics .report-metric-label .icon {display:none}
 }
 
 /* Use the available space for the record name and its contact information. */

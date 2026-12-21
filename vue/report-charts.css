@@ -66,7 +66,172 @@
 .vue-donut-swatch { width: 9px; height: 9px; border-radius: 2px; }
 .vue-donut-note { display: block; margin-top: 12px; }
 
-@media (max-width: 1050px) {
+/* Keep report totals compact and leave room for translated labels. */
+@media screen {
+  #app #main .report-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-block: 12px;
+  }
+
+  #app #main .report-metrics .card {
+    min-width: 0;
+    margin: 0;
+    padding: 9px 14px;
+    gap: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  #app #main .report-metrics strong {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #app #main .report-metrics .results-jump {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    min-height: 30px;
+  }
+
+  #app #main .results-jump strong { flex: none; align-self: flex-start; }
+  #app #main .results-jump span { min-width: 0; }
+
+  #app #main .reports-grid.vue-report-donuts {
+    gap: 12px;
+    margin-block: 12px;
+  }
+
+  #app #main .vue-report-donut {
+    padding: 14px 16px;
+    margin: 0;
+  }
+  .vue-report-donut > h2 { margin-block: 0 2px; }
+  .vue-report-donut > p { min-height: 0; margin-block: 0 10px; }
+  .vue-report-donut > .vue-donut-note { margin-top: 8px; }
+  /* Centre the chart and key as a group. Keep short labels close to their figures. */
+  .vue-donut-body {
+    grid-template-columns: 185px minmax(0, max-content);
+    justify-content: center;
+    align-items: center;
+    gap: 8px clamp(14px, 6vw - 46px, 48px);
+  }
+  .vue-donut-ring { justify-self: center; }
+  .vue-donut-legend { min-width: 0; gap: 1px; justify-self: center; }
+  .vue-donut-legend :is(button, .vue-donut-legend-row) {
+    grid-template-columns: 9px minmax(0, 1fr) minmax(3ch, auto) minmax(5ch, auto) 14px;
+    min-height: 28px;
+    padding-block: 3px;
+  }
+  .vue-donut-legend :is(strong, small) { text-align: end; }
+
+  /* Size columns to the longest label and values in this legend, including translations. */
+  @supports (grid-template-columns: subgrid) {
+    .vue-donut-legend {
+      grid-template-columns: 9px minmax(0, max-content) max-content max-content 14px;
+      column-gap: 10px;
+      max-width: 100%;
+    }
+    .vue-donut-legend > li,
+    .vue-donut-legend :is(button, .vue-donut-legend-row) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      min-width: 0;
+    }
+    .vue-donut-legend :is(button, .vue-donut-legend-row) { width: auto; justify-self: stretch; }
+    .vue-donut-legend strong { padding-inline-start: 12px; }
+  }
+
+  /* Share baselines even when a card needs a second line. */
+  @supports (grid-template-rows: subgrid) {
+    .report-chart.vue-report-donut {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .vue-report-overview .vue-report-donut { grid-row: span 3; }
+    .report-metrics .card {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+    }
+    .report-metrics:has(small) .card { grid-row: span 3; }
+    .report-metric-label { align-self: start; }
+  }
+}
+
+@media screen and (max-width: 950px) {
+  #app #main .report-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #app #main .reports-grid.vue-report-donuts { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media screen and (max-width: 540px) {
+  #app #main .report-metrics { gap: 8px; }
+  #app #main .report-metrics .card { padding: 8px 10px; }
+  #app #main .report-metrics strong { font-size: 1.375rem; }
+  .report-metric-label .icon { display: none; }
+  #app #main .vue-report-donut { padding: 12px; }
+  .vue-donut-body { grid-template-columns: minmax(0, 1fr); }
+  /* Longer compound unit names need the full inner circle. */
+  .vue-donut-ring:lang(en) { max-width: 150px; }
+}
+
+@media screen and (max-width: 410px) {
+  .report-metrics .results-jump .icon { display: none; }
+}
+
+@media screen and (max-width: 299px) {
+  #app #main .report-metrics { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media screen and (pointer: coarse), screen and (max-width: 540px) {
+  .vue-report-donut .vue-donut-legend button { min-height: 36px; }
+}
+
+/* Overview keeps each complete legend directly below its donut. */
+.vue-overview-note { grid-column: 1 / -1; }
+@media screen {
+  #app #main .vue-report-donuts.vue-report-overview {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .vue-report-overview .vue-report-donut > h2 { align-self: start; }
+  .vue-report-overview .vue-report-donut > p { margin-bottom: 8px; }
+  .vue-report-overview .vue-donut-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 9px;
+    min-width: 0;
+  }
+  .vue-report-overview .vue-donut-ring:lang(en) { max-width: 164px; }
+  .vue-report-overview .vue-donut-body::before {
+    content: "";
+    order: 1;
+    align-self: stretch;
+    border-top: 1px solid var(--line);
+  }
+  .vue-report-overview .vue-donut-body > :not(.vue-donut-ring) { order: 2; }
+  .vue-report-overview .vue-donut-legend :is(button, .vue-donut-legend-row) { font-size: 13px; }
+  .vue-report-overview .vue-donut-legend strong { padding-inline-start: 9px; }
+  .vue-report-overview .vue-donut-legend small { font-size: 12px; }
+  .vue-overview-note { font-size: 13px; }
+}
+
+@media screen and (min-width: 1240px) and (max-width: 1370px) {
+  #app #main .vue-report-overview .vue-report-donut { padding-inline: 12px; }
+  .vue-report-overview .vue-donut-legend :is(button, .vue-donut-legend-row) { font-size: 12px; }
+}
+@media screen and (max-width: 1239px) {
+  #app #main .vue-report-donuts.vue-report-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 679px) {
+  #app #main .vue-report-donuts.vue-report-overview { grid-template-columns: minmax(0, 1fr); }
+  .vue-report-overview .vue-donut-ring:lang(en) { max-width: 150px; }
+}
+
+@media print and (max-width: 1050px) {
   .vue-donut-body { grid-template-columns: minmax(0, 1fr); }
   .vue-donut-ring { justify-self: center; }
 }
