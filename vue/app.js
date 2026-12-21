@@ -240,13 +240,10 @@ async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='op
 <aside class="chamber-column">
   <DashboardActions/>
   <section class="card dashboard-totals" aria-labelledby="dashboard-applications-title">
-    <h2 id="dashboard-applications-title">Applications</h2>
+    <h2 id="dashboard-applications-title" class="visually-hidden">Applications</h2>
     <button v-for="status in dashboardStatuses" :key="status" type="button" @click="openQueue(status)">
-      <Icon :class="{'metric-icon-danger':status==='Rejected','metric-icon-success':status==='Approved'||status==='Completed'}"
-        :name="({Pending:'inbox','In Progress':'progress',Rejected:'warning',Approved:'approved',Drafts:'draft',Submitted:'send',Completed:'approved'})[status]"/>
+      <strong :class="{'total-rejected':status==='Rejected','total-success':status==='Approved'||status==='Completed'}">{{count(status)}}</strong>
       <span>{{status}}</span>
-      <strong>{{count(status)}}</strong>
-      <Icon name="next"/>
     </button>
   </section>
   <ChamberContent :featured-images="featuredImages" :compact="chamber"/>
