@@ -7,25 +7,25 @@ export const DashboardActions={
   const app=useApp();
   const canManage=computed(()=>app.chamber.value||admin.value);
   const dark=computed(()=>app.ui.theme==='dark');
-  function accounts(create){
+  function createUser(){
     if(!canManage.value)return;
-    if(create)app.ui.quickCreate={kind:app.chamber.value?'staff':'users',nonce:Date.now()};
+    app.ui.quickCreate={kind:app.chamber.value?'staff':'users',nonce:Date.now()};
     app.go(app.chamber.value?'setup/staff':'settings/users');
   }
-  return {app,canManage,dark,accounts};
+  return {app,canManage,dark,createUser};
  },
  template:String.raw`<section class="card dashboard-quick" aria-labelledby="quick-actions-title">
    <h2 id="quick-actions-title">Quick Actions</h2>
    <div class="dashboard-tools" :class="{'basic-tools':!canManage}">
      <button v-if="app.chamber.value" type="button" @click="app.go('setup/exporters')"><Icon name="exporters"/><span>Exporters</span></button>
      <button v-else type="button" @click="app.showDialog('new')"><Icon name="new"/><span>New Application</span></button>
-     <button type="button" v-if="canManage" @click="accounts(true)"><Icon name="user-plus"/><span>New User / Signatory</span></button>
+     <button type="button" v-if="canManage" @click="createUser"><Icon name="user-plus"/><span>New User / Signatory</span></button>
      <button type="button" @click="app.showDialog('search')"><Icon name="search"/><span>Search</span></button>
      <button type="button" @click="app.ui.theme=dark?'light':'dark'">
        <svg v-if="dark" class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
        <Icon v-else name="theme"/><span>{{dark?'Light Mode':'Dark Mode'}}</span>
      </button>
-     <button type="button" v-if="canManage" @click="accounts(false)"><Icon name="account"/><span>Account Management</span></button>
+     <button type="button" v-if="canManage" @click="app.go(app.chamber.value?'setup/content':'settings/users')"><Icon name="account"/><span>{{app.chamber.value?'Chamber Setup':'Account Management'}}</span></button>
      <button type="button" @click="app.go('reports')"><Icon name="reports"/><span>Reports</span></button>
    </div>
  </section>`
