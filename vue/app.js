@@ -220,11 +220,6 @@ async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='op
 <ChamberHelp v-if="helpTab" :initial="helpTab" @close="helpTab=''"/>
 <main id="main" tabindex="-1" :inert="mobileNav||undefined" :class="{'application-editor-page':!chamber&&current&&edit?.status==='Draft'}"><h1 v-if="page!=='dashboard'&&!current" class="visually-hidden">{{({applications:'Applications',stored:'Stored Data',reports:'Reports',claims:'Claims',settings:'Settings',setup:'Chamber setup',account:'My Workspace'})[page]}}</h1>
 <template v-if="page==='dashboard'"><h1 class="visually-hidden">{{chamber?'Chamber':'Exporter'}} dashboard</h1>
-<section class="metrics dashboard-totals" aria-label="Application totals">
-  <button v-for="status in dashboardStatuses" :key="status" @click="openQueue(status)">
-    <Icon :class="{'metric-icon-danger':status==='Rejected','metric-icon-success':status==='Approved'||status==='Completed'}" :name="({Pending:'inbox','In Progress':'progress',Rejected:'warning',Approved:'approved',Drafts:'draft',Submitted:'send',Completed:'approved'})[status]"/><span>{{status}}</span><strong>{{count(status)}}</strong>
-  </button>
-</section>
 <FeaturedDashboardImage v-for="image in featuredImages" :key="image.id" :block="image"/>
 <div class="dashboard-grid" :class="chamber?'chamber-dashboard':'exporter-dashboard'"><div class="dashboard-work"><div class="work-column"><section class="card"><div class="card-heading"><button v-if="!chamber" class="primary new-record" @click="showDialog('new')"><Icon name="new"/>New application</button><div><h2>{{chamber?'Applications to review':'Your next steps'}}</h2><small>{{chamber?pendingQueue.length+' pending · waiting longest first':'Follow up or continue a draft'}}</small></div><div v-if="chamber" class="button-row chamber-dashboard-actions"><button v-if="myQueueCount" class="primary" @click="openQueue('Pending','mine')">Open my queue <span class="ch-dashboard-count">{{myQueueCount}}</span> <Icon name="next"/></button><button v-else-if="unassignedQueueCount" class="primary" @click="openQueue('Pending','unassigned')">Review unassigned <span class="ch-dashboard-count">{{unassignedQueueCount}}</span> <Icon name="next"/></button><button v-else class="primary" @click="openQueue('Pending')">View pending queue <Icon name="next"/></button><button v-if="myQueueCount||unassignedQueueCount" class="text-button" @click="openQueue('Pending')">View all pending <Icon name="next"/></button></div></div><div v-if="!chamber&&count('Rejected')" class="rejection-followup"><div><strong>{{count('Rejected')}} {{count('Rejected')===1?'rejected application':'rejected applications'}}</strong><small>Read the Chamber’s reasons before making corrections.</small></div><button @click="openQueue('Rejected')">View rejected</button></div><div v-for="record in (chamber?queue:drafts)" class="work-row" :class="chamber?'chamber-work-item':'exporter-work-item'" @contextmenu.prevent="dashboardMenu={x:$event.clientX,y:$event.clientY,row:record}"><div><ReferenceValue :record="record" @open="go('applications/'+record.id)"/><small v-if="chamber" class="queue-company"><span translate="no">{{record.exporter}}</span> · {{record.document}}</small><small v-else>{{record.document}}</small><small v-if="chamber"><strong class="queue-wait">{{waitingLabel(record)}}</strong> · {{record.service}}</small><template v-else><small>Updated {{date(record.updatedAt)}}</small></template></div><template v-if="!chamber"><button class="text-button dashboard-draft-action" :aria-label="draftTasks.get(record.id).label+' for '+referenceLabel(record)" @click="openDraftTask(record)">{{draftTasks.get(record.id).label}}</button></template><div v-else class="status-stack"><StatusLabel :status="label(record)"/></div><button v-if="chamber" class="text-button queue-action" :aria-label="chamberQueueAction(record,ws.officer)+' application '+record.reference" @click="go('applications/'+record.id)">{{chamberQueueAction(record,ws.officer)}}</button></div><p v-if="chamber&&queue.length" class="dashboard-queue-summary">Showing {{queue.length}} of {{pendingQueue.length}} pending applications</p><p v-if="!(chamber?queue:drafts).length" class="empty">{{chamber?'No applications are waiting for review.':'No drafts to continue.'}}</p></section>
 </div><div class="work-column"><section class="card" :class="{'attention-panel':chamber}">
@@ -241,7 +236,22 @@ async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='op
     </a>
   </template>
   <div v-else v-for="record in recent" class="recent-row" @contextmenu.prevent="dashboardMenu={x:$event.clientX,y:$event.clientY,row:record}"><ReferenceValue :record="record" @open="go('applications/'+record.id)"/><span>{{record.document}}</span><StatusLabel :status="label(record)"/><button class="icon-button" :aria-label="(record.status==='Draft'?'Edit':'View')+' '+referenceLabel(record)" :data-tip="record.status==='Draft'?'Edit':'View application'" @click="go('applications/'+record.id)"><Icon :name="record.status==='Draft'?'review':'view'"/></button></div></section></div>
-</div><aside class="chamber-column"><DashboardActions/><ChamberContent :featured-images="featuredImages" :compact="chamber"/></aside></div>
+</div>
+<aside class="chamber-column">
+  <DashboardActions/>
+  <section class="card dashboard-totals" aria-labelledby="dashboard-applications-title">
+    <h2 id="dashboard-applications-title">Applications</h2>
+    <button v-for="status in dashboardStatuses" :key="status" type="button" @click="openQueue(status)">
+      <Icon :class="{'metric-icon-danger':status==='Rejected','metric-icon-success':status==='Approved'||status==='Completed'}"
+        :name="({Pending:'inbox','In Progress':'progress',Rejected:'warning',Approved:'approved',Drafts:'draft',Submitted:'send',Completed:'approved'})[status]"/>
+      <span>{{status}}</span>
+      <strong>{{count(status)}}</strong>
+      <Icon name="next"/>
+    </button>
+  </section>
+  <ChamberContent :featured-images="featuredImages" :compact="chamber"/>
+</aside>
+</div>
 <DashboardPerformance v-if="chamber"/>
 </template>
 <ApplicationList v-else-if="page==='applications'&&!current"/>
