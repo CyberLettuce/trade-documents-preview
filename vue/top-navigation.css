@@ -1689,3 +1689,39 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 
 .search-result-row {display:flex;align-items:center;gap:4px;min-width:0}
 .search-result-row>button:first-child {min-width:0;flex:1;overflow-wrap:anywhere}
+
+/* Chamber staff use the same contact record as Chamber Details in Settings. */
+dialog.wide-dialog:has(.desk-form){width:min(960px,calc(100vw - 16px))}
+.chamber-desk .desk-details,.desk-form .desk-fields{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;
+}
+.desk-details>div{border-inline-start:1px solid var(--line);padding-inline-start:28px}
+.desk-details section+section{margin-block-start:14px}
+.desk-heading,.desk-contact,.desk-actions,.desk-confirm{display:flex;align-items:center;gap:10px}
+.desk-heading{justify-content:space-between;gap:8px}
+.desk-heading h3,.desk-details p{margin:0}
+.desk-heading h3{font-size:1rem;line-height:1.4}
+.desk-details p{line-height:1.55}
+.desk-heading .icon-button{color:var(--brand);min-height:36px;min-width:36px}
+.desk-heading .icon-button:hover,.desk-links button:hover,.desk-answers summary:hover{background:var(--tint);color:var(--brand)}
+.desk-contact{margin-block:10px;flex-wrap:wrap;gap:3px 20px;font-weight:600}
+.desk-contact a{display:inline-flex;align-items:center;min-height:28px;min-width:0}
+.desk-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-block-start:1px solid var(--line);padding-block-start:16px}
+.desk-links button{display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:start;min-width:0;white-space:normal;line-height:1.4;font-weight:600}
+.desk-links .icon{flex:0 0 auto;color:var(--brand)}
+.desk-links .icon:last-child{margin-inline-start:auto;color:var(--muted)}
+.desk-answers details{border:0;border-bottom:1px solid var(--line);background:transparent;margin:0;padding:0;border-radius:0}
+.desk-answers summary{padding:10px 6px;font-weight:600;line-height:1.5}
+.desk-answers details[open] summary{color:var(--brand)}
+.desk-answers details p{margin:0;padding:2px 24px 16px;line-height:1.6;max-width:80ch}
+.desk-form .desk-fields .form-field{min-width:0;margin:0;grid-column:auto}
+.desk-form .desk-fields [data-field=address]{grid-column:1/-1}
+.desk-form .desk-fields textarea{min-height:70px;height:5rem;resize:vertical}
+.desk-actions{justify-content:flex-end;flex-wrap:wrap;padding-top:14px;margin-top:18px;border-top:1px solid var(--line)}
+.desk-confirm{color:var(--text);font-weight:600}
+@media(max-width:720px){
+ .chamber-desk .desk-details,.desk-links,.desk-form .desk-fields{grid-template-columns:minmax(0,1fr)}
+ .desk-details>div{padding:0;border:0}
+ .desk-links{gap:6px}
+ .desk-actions button{min-width:0;white-space:normal}
+}

@@ -17,7 +17,8 @@ export const DashboardActions={
  template:String.raw`<section class="card dashboard-quick" aria-labelledby="quick-actions-title">
    <h2 id="quick-actions-title">Quick Actions</h2>
    <div class="dashboard-tools" :class="{'basic-tools':!canManage}">
-     <button type="button" @click="app.showDialog('new')"><Icon name="new"/><span>New Application</span></button>
+     <button v-if="app.chamber.value" type="button" @click="app.go('setup/exporters')"><Icon name="exporters"/><span>Exporters</span></button>
+     <button v-else type="button" @click="app.showDialog('new')"><Icon name="new"/><span>New Application</span></button>
      <button type="button" v-if="canManage" @click="accounts(true)"><Icon name="user-plus"/><span>New User / Signatory</span></button>
      <button type="button" @click="app.showDialog('search')"><Icon name="search"/><span>Search</span></button>
      <button type="button" @click="app.ui.theme=dark?'light':'dark'">

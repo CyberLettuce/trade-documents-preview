@@ -1,3 +1,4 @@
+import {ChamberDesk} from './chamber-desk.js';
 import {visibleContent} from './interface-model.js?v=2026-12-15-portal3';
 import {Feedback} from './profile.js?v=2026-11-24-dashboard-image-r1';
 import {inChamber} from './workspace-tools.js?v=2026-11-24-dashboard-image-r1';
@@ -13,12 +14,13 @@ const ClaimsPage=defineAsyncComponent(()=>import('./accounts-claims.js?v=2026-12
 const DocumentGuide=defineAsyncComponent(()=>import('./editor.js?v=2026-12-17-outline').then(module=>module.DocumentGuide));
 export const ChamberContent={props:['compact','featuredImages'],setup(props){const app=useApp(),reading=ref(null),blocks=computed(()=>visibleContent(ws.content.published,app.ui.language).filter(block=>!props.featuredImages?.some(image=>image.id===block.id)));return{blocks,reading,safeLink}},template:String.raw`<section v-if="blocks.length||!featuredImages?.length" class="card chamber-content"><div class="card-heading"><h2>From your chamber</h2></div><div class="content-grid" :class="{compact}"><article v-for="block in blocks" :key="block.id" :class="'chamber-block '+block.type"><img v-if="block.image" :src="block.image" :alt="block.alt||block.title" class="content-image"><small v-if="['announcement','notice'].includes(block.type)">{{block.type==='notice'?'Important notice':'Chamber update'}}</small><h3 translate="no">{{block.title}}</h3><p translate="no">{{compact?block.body.slice(0,140):block.body}}</p><button v-if="block.body.length>140&&compact" class="text-button" @click="reading=block">Read announcement <Icon name="next"/></button><a v-if="block.type==='link'&&safeLink(block.url)" :href="safeLink(block.url)" target="_blank" rel="noopener">{{block.linkLabel||'Open link'}} ↗</a></article></div><p v-if="!blocks.length">Your chamber has not published any current updates.</p></section><Modal v-if="reading" :title="reading.title" @close="reading=null"><p class="pre-line" translate="no">{{reading.body}}</p></Modal>`};
 export const ChamberHelp={
-  props:['initial'],emits:['close'],components:{ChamberContent,DocumentGuide,Feedback},
+  props:['initial'],emits:['close'],components:{ChamberDesk,ChamberContent,DocumentGuide,Feedback},
   setup(props){
     const tab=ref(props.initial),guide=ref('');
-    return {ws,tab,guide,documentTypes};
+    return {ws,tab,guide,documentTypes,chamber:useApp().chamber};
   },
-  template:String.raw`<Modal wide title="Your Chamber" @close="$emit('close')">
+  template:String.raw`<ChamberDesk v-if="chamber" :initial="initial" @close="$emit('close')"/>
+  <Modal v-else wide title="Your Chamber" @close="$emit('close')">
     <div class="chamber-help">
       <div class="help-tabs" role="group" aria-label="Your Chamber">
         <button type="button" :aria-pressed="tab==='contact'" @click="tab='contact'"><span class="full-caption">Contact details</span><span class="brief-caption">Contact</span></button>
