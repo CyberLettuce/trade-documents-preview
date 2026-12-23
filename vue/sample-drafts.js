@@ -1,8 +1,8 @@
-import {applicationReference,draftReference,makeSamples} from './model.js?v=2026-12-17-samples';
+import {applicationReference,draftReference,earlierSampleDecision,makeSamples} from './model.js?v=monthly-samples-3';
 import {portal} from './edition.js';
 import {sampleFields} from './sample-fields.js';
 
-export const SAMPLE_DRAFTS_VERSION = 2;
+export const SAMPLE_DRAFTS_VERSION = 3;
 const documents = [
   ['coo', 'UK Certificate of Origin'], ['arab', 'Arab Certificate of Origin'],
   ['eur', 'EUR1'], ['eurmed', 'EUR-MED'], ['ata', 'ATA Carnet'],
@@ -49,6 +49,34 @@ function originalExample(row,example) {
     event.title==='Sample carnet approved'&&row.yourReference==='SAMPLE-COMPLETED-ATA'&&row.certificate==='sampleata1';
 }
 
+// Version 2 spaced examples 85 minutes apart. Recover the original seed
+// date so reopening an older workspace never moves a decision forward.
+function spreadOriginalDecision(row,example){
+  const match=/^sample-(\d+)$/.exec(row.id);
+  if(!match||!row.sample||!example?.decidedAt||row.status!==example.status||
+     row.document!==example.document||row.owner!==example.owner||row.decisionBy!==example.decisionBy||
+     row.handledMinutes!==example.handledMinutes||row.updatedAt!==row.decidedAt||
+     Date.parse(row.updatedAt)-Date.parse(row.submittedAt)!==row.handledMinutes*60000||
+     row.history?.length!==2||row.history[0].at!==row.submittedAt||row.history[1].at!==row.decidedAt||
+     row.history.some((event,i)=>event.title!==example.history[i].title)||
+     row.notes||row.comments?.length||row.pdf||
+     row.files?.some(f=>f.id!=='sample'||f.stampedId||f.stamps?.length))return row;
+
+  const index=Number(match[1]),invoice=row.invoices?.[0];
+  if(row.yourReference!=='EXP-'+row.submittedAt.slice(0,4)+'-'+(1047+index)||
+     row.invoiceDate!==row.submittedAt.slice(0,10)||row.invoices?.length!==1||
+     invoice?.id!==example.invoices[0].id||invoice.number!==example.invoiceNumber||
+     invoice.date!==row.invoiceDate)return row;
+  const seed=new Date(Date.parse(row.updatedAt)+(15+index*85)*60000);
+  const updatedAt=earlierSampleDecision(index,seed);
+  if(!updatedAt)return row;
+  const submittedAt=new Date(Date.parse(updatedAt)-row.handledMinutes*60000).toISOString();
+  const invoiceDate=submittedAt.slice(0,10);
+  return {...row,submittedAt,updatedAt,decidedAt:updatedAt,invoiceDate,
+    invoices:[{...invoice,date:invoiceDate}],
+    history:[{...row.history[0],at:submittedAt},{...row.history[1],at:updatedAt}]};
+}
+
 export function addDocumentDrafts(saved,account,country=portal.id,asOf=new Date()){
   if(saved.sampleDraftsVersion>=SAMPLE_DRAFTS_VERSION)return saved;
   const records=saved.records||[],ids=new Set(records.map(r=>r.id)),used=new Set(records.map(r=>r.reference));
@@ -59,6 +87,7 @@ export function addDocumentDrafts(saved,account,country=portal.id,asOf=new Date(
   const examples=new Map([...makeSamples(country,asOf),...extra].map(r=>[r.id,r]));
   const refreshed=records.map(row=>{
     const example=examples.get(row.id);
+    if(saved.sampleDraftsVersion===2)return spreadOriginalDecision(row,example);
     if(!originalExample(row,example))return row;
     return {...row,...example,reference:row.reference, yourReference:row.yourReference,
       ...(row.status==='Draft'?{editorStep:row.editorStep||'setup',visited:row.visited||[]}:

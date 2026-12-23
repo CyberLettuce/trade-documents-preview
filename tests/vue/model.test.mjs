@@ -1,3 +1,4 @@
+import {reportMatches} from '../../vue/parity-model.js';
 import {addDocumentDrafts} from '../../vue/sample-drafts.js';
 import {linkSampleExporters} from '../../vue/interface-model.js';
 import {freshWorkspace} from '../../vue/workspace-model.js';
@@ -137,7 +138,8 @@ test('all portal examples meet current document rules without accepting draft de
    const expected=draft?(r.document==='ATA Carnet'?['confirmed','ataConfirmed']:['confirmed']):[];
    assert.deepEqual(applicationErrors(r,ws).map(e=>e.field),expected,country+' '+r.id);
    assert.ok(!Object.hasOwn(r,'priority'));
-   assert.ok(Date.parse(r.updatedAt)<=at.getTime()&&Date.parse(r.updatedAt)>at.getTime()-48*3600000);
+   assert.ok(Date.parse(r.updatedAt)<=at.getTime());
+   if(!r.decidedAt)assert.ok(Date.parse(r.updatedAt)>at.getTime()-48*3600000);
    if(draft){
     assert.equal(Boolean(r.reference),country==='nl');
     assert.equal(r.certificate,'');
@@ -170,4 +172,63 @@ test('upgrade refreshes pristine examples only once and keeps submitted referenc
  assert.equal(rest.length,3);
  rest.forEach((r,i)=>assert.equal(r,saved.records[i+1]));
  assert.equal(addDocumentDrafts(upgraded,ws.accounts[0]),upgraded);
+});
+
+test('monthly report examples span four calendar months with consistent event and invoice dates',()=>{
+ const account=freshWorkspace().accounts[0];
+ for(const country of ['en','ca','ie','mt','et','nl']){
+  for(const date of ['2027-01-01T00:01:00Z','2028-02-29T16:30:00Z','2027-03-12T11:00:00Z']){
+   const at=new Date(date);
+   const {records}=addDocumentDrafts({records:makeSamples(country,at)},account,country,at);
+   const reported=records.filter(r=>reportMatches(r));
+   assert.equal(reported.length,21);
+   const counts=[3,2,1,0].map(offset=>{
+    const month=at.getUTCMonth()-offset,year=at.getUTCFullYear();
+    const from=new Date(Date.UTC(year,month,1)).toISOString().slice(0,10);
+    const to=new Date(Date.UTC(year,month+1,0)).toISOString().slice(0,10);
+    return reported.filter(r=>reportMatches(r,{from,to})).length;
+   });
+   assert.equal(counts.reduce((a,b)=>a+b),21);
+   assert.ok(counts.every(n=>n>0));
+   if(date.startsWith('2027-03'))assert.deepEqual(counts,[3,4,3,11]);
+   for(const r of reported.filter(r=>r.decidedAt)){
+    assert.equal(Date.parse(r.decidedAt)-Date.parse(r.submittedAt),r.handledMinutes*60000);
+    assert.equal(r.updatedAt,r.decidedAt);
+    assert.deepEqual(r.history.map(h=>h.at),[r.submittedAt,r.updatedAt]);
+    if(r.id.startsWith('sample-completed-'))continue;
+    assert.equal(r.invoiceDate,r.submittedAt.slice(0,10));
+    assert.equal(r.invoices[0].date,r.invoiceDate);
+   }
+  }
+ }
+});
+
+test('version 2 upgrades only original sample decisions, once, anchored to their original workspace',()=>{
+ const account=freshWorkspace().accounts[0],at=new Date('2027-01-15T12:00:00Z');
+ const samples=makeSamples('nl',at);
+ function previous(i){
+  const r=samples[i],updatedAt=new Date(at.getTime()-(15+i*85)*60000).toISOString();
+  const submittedAt=new Date(Date.parse(updatedAt)-r.handledMinutes*60000).toISOString();
+  const invoiceDate=submittedAt.slice(0,10);
+  return {...r,updatedAt,submittedAt,decidedAt:updatedAt,invoiceDate,
+   yourReference:'EXP-2027-'+(1047+i),invoices:[{...r.invoices[0],date:invoiceDate}],
+   history:[{...r.history[0],at:submittedAt},{...r.history[1],at:updatedAt}]};
+ }
+ const original=previous(4);
+ const keep=[samples[0],samples[5],{...previous(2),notes:'Chamber note'},
+   {...previous(7),updatedAt:at.toISOString()},{...previous(10),id:'copy-1'},
+   {...previous(13),sample:false},{...previous(14),invoiceDate:'2026-12-30'},
+   {...previous(16),files:[{id:'upload-1'}]},{...previous(19),yourReference:'My order'}];
+ const saved={sampleDraftsVersion:2,records:[original,...keep]};
+ const upgraded=addDocumentDrafts(saved,account,'nl',new Date('2027-04-23T11:00:00Z'));
+ const [moved,...rest]=upgraded.records;
+ assert.equal(moved.updatedAt,samples[4].updatedAt);
+ assert.equal(moved.submittedAt,samples[4].submittedAt);
+ assert.equal(moved.invoiceDate,samples[4].invoiceDate);
+ assert.deepEqual(moved.invoices,samples[4].invoices);
+ assert.deepEqual(moved.history,samples[4].history);
+ for(const key of ['reference','yourReference','certificate','status'])assert.equal(moved[key],original[key]);
+ assert.equal(rest.length,keep.length);
+ rest.forEach((row,i)=>assert.equal(row,keep[i]));
+ assert.equal(addDocumentDrafts(upgraded,account,'nl'),upgraded);
 });

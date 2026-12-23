@@ -37,6 +37,25 @@ export function clearLegacySampleNumber(record){
   if(!seed||Number(seed[1])>=24||record.certificate!==sampleCertificate(Number(seed[1]),record.document))return record;
   return {...record,certificate:''};
 }
+// Closed examples supply the three previous calendar months. Keep the live
+// queue, drafts and a mix of recent decisions on their original timeline.
+const earlierDecisions=new Map([
+  // Sample index -> [months ago, day of month, UTC hour]
+  [2,[1,24,15]], [4,[1,16,11]], [7,[1,6,14]],
+  [10,[2,26,16]], [13,[2,19,12]], [14,[2,12,10]], [16,[2,4,15]],
+  [19,[3,22,16]], [20,[3,15,12]], [22,[3,7,11]]
+]);
+export function earlierSampleDecision(index,asOf){
+  const slot=earlierDecisions.get(index);
+  if(!slot)return null;
+  const [months,day,hour]=slot;
+  const date=new Date(Date.UTC(asOf.getUTCFullYear(),asOf.getUTCMonth()-months,day,hour,index*7%60));
+  // Use a weekday, staying safely within the intended month.
+  const weekday=date.getUTCDay();
+  if(weekday===0||weekday===6)date.setUTCDate(day-(weekday===0?2:1));
+  return date.toISOString();
+}
+
 export function makeSamples(country=portal.id,asOf=new Date()){
   const companies=['Harbour Engineering Ltd','Northshore Exports','Green Fields Trading','Summit Manufacturing'];
   const types=Object.keys(DOCS),automatic=usesAutomaticNumbers(country),used=new Set();
@@ -49,7 +68,8 @@ export function makeSamples(country=portal.id,asOf=new Date()){
     const decided=approved||status==='Rejected',officer=OFFICERS[Math.floor(i/3)%3];
     const owner=draft?'':i===18?'Taylor Smith':i===3?'Casey Williams':status==='Pending'?'':officer;
     const handledMinutes=decided?38+(i%5)*41:null;
-    const minutes=15+i*85+(handledMinutes||0),created=ago(minutes),updatedAt=ago(minutes-(handledMinutes||0));
+    const updatedAt=(decided&&earlierSampleDecision(i,asOf))||ago(15+i*85);
+    const created=decided?new Date(Date.parse(updatedAt)-handledMinutes*60000).toISOString():updatedAt;
     const history=[{title:draft?'Draft prepared':'Submitted to chamber',at:created}];
     const decisionBy=status==='Auto Accepted'?'Automatic':owner;
     if(decided)history.push({title:status+' · '+decisionBy,at:updatedAt});

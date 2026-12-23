@@ -11,7 +11,7 @@ import {CopyValue,ReferenceValue} from './reference-values.js';
 import {DashboardActions} from './workspace-actions.js';
 import {DashboardPerformance} from './dashboard-performance.js?v=2026-11-24-dashboard-image-r1';
 import {ListOptions} from "./list-options.js?v=2026-11-20-chamber-tables-r1";
-import {addDocumentDrafts,SAMPLE_DRAFTS_VERSION} from './sample-drafts.js?v=2026-12-17-samples';
+import {addDocumentDrafts,SAMPLE_DRAFTS_VERSION} from './sample-drafts.js?v=monthly-samples-3';
 import {StatusIcon,StatusLabel} from './status-icons.js?v=2026-12-17-priority';
 import {installTooltips} from './tooltips.js?v=2026-11-20-vertical-review-r2';
 import {visibleContent,linkSampleExporters,recordContents,waitingOrder,notificationItems,dashboardQueue,chamberQueueAction,accountsNeedingAttention} from './interface-model.js?v=2026-12-17-samples';
@@ -29,7 +29,7 @@ const ReviewPage=defineAsyncComponent(()=>import('./review.js?v=2026-12-17-numbe
 import {availableSignatories} from './exporter-signatories.js';
 import {installLanguage,ensureLanguage,translate} from './language.js?v=2026-12-17-outline';
 import{createApp,defineAsyncComponent,ref,reactive,computed,watch,nextTick,onMounted,onBeforeUnmount,onUnmounted,provide}from'./assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
-import{STORAGE,DOCS,draftReference,referenceLabel,OFFICERS,makeSamples,clearLegacySampleNumber,submitRecord,decisionErrors,pdfStore}from'./model.js?v=2026-12-17-samples';
+import{STORAGE,DOCS,draftReference,referenceLabel,OFFICERS,makeSamples,clearLegacySampleNumber,submitRecord,decisionErrors,pdfStore}from'./model.js?v=monthly-samples-3';
 
 const clone=value=>JSON.parse(JSON.stringify(value));
 
