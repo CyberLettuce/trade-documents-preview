@@ -682,18 +682,21 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   #main .application-table .chamber-row-tools .icon-button :is(.icon,svg) {width:17px;height:17px;flex:none}
   #main .application-table .actions-col .icon-button:hover {background:var(--tint);color:var(--brand)}
   @container queue (width > 975px) {
-    html body #main .queue-table-container table.application-table tr > th.actions-col {
-      width: calc(var(--action-count) * (var(--action-size) + var(--action-gap)) + 12px) !important;
-    }
-    html body #main .queue-table-container table.application-table tr > :is(th,td):not(.selection,.actions-col) {
-      padding-inline: 6px !important;
+    /* Keep the same column edges across queues, even when a row has fewer actions. */
+    html body #main .queue-table-container table.application-table tr {
+      & > th.reference-col {width:max(232px,18.5cqi)!important}
+      & > th.document-col {width:max(115px,22cqi - 102px)!important}
+      & > th.status-col {width:max(108px,13cqi - 20px)!important}
+      & > th.owner-service-col {width:clamp(96px,9.6cqi,116px)!important}
+      & > th.actions-col {
+        width:calc(max(5,var(--action-count)) * (var(--action-size) + var(--action-gap)) + 6px)!important;
+      }
+      & > th.payment-col {width:max(82px,7cqi)!important}
+      & > :is(th,td):not(.selection,.actions-col) {padding-inline:6px!important}
     }
   }
   @container queue (width > 975px) and (max-width: 1390px) {
-    #main .application-table { --action-size: 26px; }
-    html body #main .queue-table-container table.application-table tr > th.reference-col {width:226px!important}
-    html body #main .queue-table-container table.chamber-application-table tr > th.document-col {width:14%!important}
-    html body #main .queue-table-container table.chamber-application-table tr > th.status-col {width:13%!important}
+    #main .application-table { --action-size: clamp(24px,2.4cqi,26px); }
     /* Allow a certificate number and payment to share the available space. */
     #app #main .chamber-application-table:has(th:nth-child(10)) {
       --action-size: 24px;
@@ -703,12 +706,14 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
       & tr > :is(th,td):not(.selection,.actions-col) {padding-inline:3px!important}
     }
     html body #main .queue-table-container table.application-table tr > :is(th,td):not(.selection,.actions-col) {
-      padding-inline: 4px !important;
+      padding-inline:clamp(3px,1cqi - 7px,4px)!important;
     }
+    #app #main table.application-table th .column-sort-button {gap:2px}
   }
   @container queue (width > 975px) {
-    html body #main .queue-table-container table.application-table td.actions-col :is(.row-actions,.carnet-row-actions) {
+    html body #main .queue-table-container table.application-table td.actions-col :is(.row-actions,.carnet-row-actions,.chamber-row-tools) {
       display:grid !important;
+      grid-template-columns:repeat(var(--action-count),var(--action-size));
     }
   }
   html body #main .queue-table-container table.application-table td.actions-col :is(.row-actions,.carnet-row-actions,.chamber-row-tools) {
