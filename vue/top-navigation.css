@@ -1139,6 +1139,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     justify-content:center!important;
   }
   #app #main table td[data-table-align="start"] .state-label {padding-inline:0!important;margin-inline:0!important}
+  #app #main table.application-table td.payment-col .payment-status {padding-inline:0!important;margin-inline:0!important;gap:4px}
   #app #main .records-table td > .badge.approved {
     background:transparent;
     color:var(--text);
