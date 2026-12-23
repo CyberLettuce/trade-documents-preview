@@ -5,7 +5,7 @@ import {sortableDate} from '../assets/chamber-column-sort.js?v=2026-11-20-chambe
 const DocumentPreview=defineAsyncComponent(()=>import('./documents.js?v=2026-12-15-portal3').then(module=>module.DocumentPreview));
 const CarnetDialog=defineAsyncComponent(()=>import('./carnet-dialog.js?v=2026-11-20-acceptance-r1').then(module=>module.CarnetDialog));
 import {completedCarnet,carnetActions,clearCarnetAccess} from './assets/carnet-actions-model1.js?v=2026-11-20-acceptance-r1';
-import {cleanDraftData,queueMatches} from './parity-model.js?v=2026-12-15-portal3';
+import {cleanDraftData,queueMatches} from './parity-model.js?v=dashboard-work-1';
 import {ref,computed,nextTick,onMounted,watch,toRef,defineAsyncComponent} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {ws,useApp,download,formatDate,audit} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {clone,uid,now,csvText,documentTypes} from './workspace-model.js?v=2026-11-20-acceptance-r1';
@@ -39,8 +39,8 @@ export const ApplicationList={components:{CarnetDialog,DocumentPreview,ExporterD
  function carnetAction(row,id){if(id==='open')open(row);else if(id==='archive')app.archive(row);else if(id==='replacement'){const draft=clearCarnetAccess(copiedDraft(row));draft.replacementOf=row.reference;draft.yourReference='REPLACE-'+(row.yourReference||'CARNET').slice(0,15);draft.history=[{title:'Replacement draft for '+row.reference,at:now()}];records.value.unshift(draft);audit('Replacement carnet draft created',row.reference);app.notify('Replacement draft created.');open(draft)}else carnetDialog.value={row,mode:id};}
  function returnCarnet(){const row=carnetDialog.value?.row;if(!row||!completedCarnet(row)||row.carnetReturned)return;const at=now();row.carnetReturned=true;row.carnetReturnedAt=at;row.eCarnetStatus='Returned';row.updatedAt=at;row.history ||= [];row.history.push({title:'Carnet return recorded (sample)',at});audit('Carnet return recorded',row.reference);app.notify('Carnet return recorded in this sample workspace.');carnetDialog.value=null;}
  function printRow(row){if(chamber.value){printFileId.value='';printRecord.value=row;return}ui.printOnOpen=true;open(row)}
- const queueViews=[['all','All pending'],['mine','Mine'],['unassigned','Unassigned'],['unpaid','Awaiting payment']];
- function queueCount(view){return app.visibleRecords.value.filter(r=>app.tabMatches?app.tabMatches(r,ui.tab):r.status===ui.tab).filter(r=>queueMatches(r,view,ws.officer)).length}
+ const queueViews=[['all','All pending'],['mine','Mine'],['unassigned','Unassigned'],['unpaid','Awaiting payment'],['waiting24','Waiting 24 hours or more']];
+ function queueCount(view){return app.visibleRecords.value.filter(r=>app.tabMatches?app.tabMatches(r,ui.tab):r.status===ui.tab).filter(r=>queueMatches(r,view,ws.officer,app.clock.value)).length}
  function open(row){
    ui.queueScroll=window.scrollY;
    const index=ordered.value.findIndex(r=>r.id===row.id);

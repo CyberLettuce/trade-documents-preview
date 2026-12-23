@@ -1,10 +1,11 @@
+import {dashboardWords} from './dashboard-words.js';
 import {portalWords} from './portal-words.js?v=2026-12-15-portal3';
 import {loadLocale} from '../assets/locale-loader.js?v=2026-11-24-danish-density-r1';
 import {languageLoadFailure,languageLoadSuccess} from '../assets/language-load-status.js?v=2026-11-20-acceptance-r1';
 import {ref,computed,nextTick,onMounted,onUnmounted,watch} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 export const LANGUAGES=[{code:'en',name:'English',flag:'gb'},{code:'nl',name:'Dutch',flag:'nl'},{code:'et',name:'Estonian',flag:'ee'},{code:'pt',name:'Portuguese',flag:'pt'}];
 const dictionaries={},folded={};
-export async function ensureLanguage(language){if(language==='en'||dictionaries[language])return;const words={...await loadLocale(language),...portalWords(language)};dictionaries[language]=words;folded[language]=Object.fromEntries(Object.entries(words).map(([k,v])=>[k.toLowerCase(),v]));}
+export async function ensureLanguage(language){if(language==='en'||dictionaries[language])return;const words={...await loadLocale(language),...portalWords(language),...dashboardWords(language)};dictionaries[language]=words;folded[language]=Object.fromEntries(Object.entries(words).map(([k,v])=>[k.toLowerCase(),v]));}
 const patterns={},escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 export function translate(text,language,depth=0){
  if(language==='en'||!text||depth>3)return text;const dictionary=dictionaries[language]||{},trim=text.trim();

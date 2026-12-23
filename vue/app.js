@@ -1,7 +1,8 @@
 import {siteLanguage,portal} from './edition.js';
 import {TopNavigation} from './top-navigation.js?v=top-navigation';
 import {FeaturedDashboardImage,dashboardImages} from './dashboard-image.js?v=2026-11-24-dashboard-image-size-r1';
-import {daysWaiting} from "../assets/review-site-layout.js?v=2026-11-23-site-review-r1";
+import {DashboardWork} from './dashboard-work.js';
+import {dateKey} from './dashboard-model.js';
 import {certificateNumberErrors} from '../assets/certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
 import {carnetApplicant} from '../assets/chamber-carnet-details.js?v=2026-11-24-danish-density-r1';
 import {SortHeading} from './chamber-sort.js?v=2026-12-15-portal3';
@@ -14,26 +15,26 @@ import {ListOptions} from "./list-options.js?v=2026-11-20-chamber-tables-r1";
 import {addDocumentDrafts,SAMPLE_DRAFTS_VERSION} from './sample-drafts.js?v=monthly-samples-3';
 import {StatusIcon,StatusLabel} from './status-icons.js?v=2026-12-17-priority';
 import {installTooltips} from './tooltips.js?v=2026-11-20-vertical-review-r2';
-import {visibleContent,linkSampleExporters,recordContents,waitingOrder,notificationItems,dashboardQueue,chamberQueueAction,accountsNeedingAttention} from './interface-model.js?v=2026-12-17-samples';
+import {visibleContent,linkSampleExporters,recordContents,notificationItems,dashboardQueue,accountsNeedingAttention} from './interface-model.js?v=2026-12-17-samples';
 import {ChamberSwitcher,LiveChat,inChamber} from './workspace-tools.js?v=2026-11-24-dashboard-image-r1';
 import {eligiblePrintActions,changePrintAccess,printActions,canCreateClaim} from './approved-actions.js?v=2026-11-20-certificate-review-r1';
-import {documentNames,decisionUser,isDecision,decisionDate,performanceSummary,duration,queueMatches} from './parity-model.js?v=2026-12-15-portal3';
+import {documentNames,decisionUser,isDecision,decisionDate,performanceSummary,duration,queueMatches} from './parity-model.js?v=dashboard-work-1';
 import {Icon,Field,Modal,ContextMenu,EmptyState,dialogBackdrop} from './components.js?v=2026-12-15-portal3';
 import {interfaceLocale,ws,activeAccount,activeUser,audit} from './workspace.js?v=2026-11-24-dashboard-image-r1';
-import {normaliseApplication,applicationErrors,draftNextTask} from './form-model.js?v=2026-12-15-workflows';
+import {normaliseApplication,applicationErrors} from './form-model.js?v=2026-12-15-workflows';
 import {WorkspacePages,ChamberContent,ChamberHelp,Notifications} from './pages.js?v=2026-12-17-outline';
-const loadApplications=()=>import('./applications.js?v=2026-12-17-samples');
+const loadApplications=()=>import('./applications.js?v=dashboard-work-1');
 const ApplicationList=defineAsyncComponent(()=>loadApplications().then(module=>module.ApplicationList));
 const ApplicationEditor=defineAsyncComponent(()=>import('./editor.js?v=2026-12-17-outline').then(module=>module.ApplicationEditor));
-const ReviewPage=defineAsyncComponent(()=>import('./review.js?v=2026-12-17-numbering').then(module=>module.ReviewPage));
+const ReviewPage=defineAsyncComponent(()=>import('./review.js?v=dashboard-work-1').then(module=>module.ReviewPage));
 import {availableSignatories} from './exporter-signatories.js';
-import {installLanguage,ensureLanguage,translate} from './language.js?v=2026-12-17-outline';
+import {installLanguage,ensureLanguage,translate} from './language.js?v=dashboard-work-1';
 import{createApp,defineAsyncComponent,ref,reactive,computed,watch,nextTick,onMounted,onBeforeUnmount,onUnmounted,provide}from'./assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import{STORAGE,DOCS,draftReference,referenceLabel,OFFICERS,makeSamples,clearLegacySampleNumber,submitRecord,decisionErrors,pdfStore}from'./model.js?v=monthly-samples-3';
 
 const clone=value=>JSON.parse(JSON.stringify(value));
 
-const vueApp=createApp({components:{DashboardActions,TopNavigation,FeaturedDashboardImage,ChamberHelp,ChamberSwitcher,LiveChat,Icon,PdfViewer,WorkspacePages,ChamberContent,Notifications,ApplicationList,ApplicationEditor,ReviewPage},setup(){
+const vueApp=createApp({components:{DashboardWork,DashboardActions,TopNavigation,FeaturedDashboardImage,ChamberHelp,ChamberSwitcher,LiveChat,Icon,PdfViewer,WorkspacePages,ChamberContent,Notifications,ApplicationList,ApplicationEditor,ReviewPage},setup(){
 let stored;try{stored=JSON.parse(localStorage.getItem(STORAGE));}catch{}
 let savedUi;try{savedUi=JSON.parse(localStorage.getItem(STORAGE+'-ui'))}catch{}
 const autoAcceptance=portal.id==='nl',clientsEnabled=portal.id==='nl';
@@ -71,17 +72,16 @@ const tabs=computed(()=>chamber.value?['Pending','In Progress','Approved',...(au
 function effective(r){if(chamber.value)return r.status;return['Pending','In Progress'].includes(r.status)?'Submitted':['Approved','Auto Accepted'].includes(r.status)?'Completed':r.status==='Draft'?'Drafts':r.status;}
 function tabMatches(r,tab){return tab==='All applications'?r.status!=='Archive':tab==='Approved'?['Approved','Auto Accepted'].includes(r.status):effective(r)===tab;}
 const visibleRecords=computed(()=>chamber.value?records.value.filter(r=>inChamber(r)&&r.status!=='Draft'&&(r.status!=='Archive'||r.previousStatus!=='Draft')):records.value.filter(r=>r.accountId===ws.activeAccount));
-const filtered=computed(()=>{const q=ui.query.toLowerCase().trim();return visibleRecords.value.filter(r=>tabMatches(r,ui.tab)&&(ui.document==='All'||documentNames(r).includes(ui.document))&&(ui.service==='All'||!ui.service||r.service===ui.service)&&(!chamber.value||ui.tab!='Pending'||queueMatches(r,ui.queueView,ws.officer))&&(ui.owner==='All'||(r.owner||'Unassigned')===ui.owner)&&(!q||JSON.stringify(r).toLowerCase().includes(q))).sort((a,b)=>ui.sort==='document'?a.document.localeCompare(b.document):ui.sort==='exporter'?a.exporter.localeCompare(b.exporter):ui.sort==='reference'?referenceLabel(a).localeCompare(referenceLabel(b)):ui.sort==='newest'?new Date(b.updatedAt)-new Date(a.updatedAt):new Date(a.submittedAt||a.updatedAt)-new Date(b.submittedAt||b.updatedAt));});
-const pendingQueue=computed(()=>visibleRecords.value.filter(r=>r.status==='Pending').sort(waitingOrder)),queue=computed(()=>pendingQueue.value.slice(0,3)),recent=computed(()=>visibleRecords.value.filter(r=>r.status!=='Archive').slice(0,4)),drafts=computed(()=>visibleRecords.value.filter(r=>r.status==='Draft').slice(0,2));
+const clock=ref(Date.now());
+let refreshClock;
+function refreshTime(){clock.value=Date.now()}
+onMounted(()=>{refreshClock=setInterval(refreshTime,60000);window.addEventListener('focus',refreshTime)});
+onUnmounted(()=>{clearInterval(refreshClock);window.removeEventListener('focus',refreshTime)});
+const filtered=computed(()=>{const q=ui.query.toLowerCase().trim();return visibleRecords.value.filter(r=>tabMatches(r,ui.tab)&&(ui.document==='All'||documentNames(r).includes(ui.document))&&(ui.service==='All'||!ui.service||r.service===ui.service)&&(!chamber.value||ui.tab!='Pending'||queueMatches(r,ui.queueView,ws.officer,ui.queueView==='waiting24'?clock.value:undefined))&&(ui.owner==='All'||(r.owner||'Unassigned')===ui.owner)&&(!q||JSON.stringify(r).toLowerCase().includes(q))).sort((a,b)=>ui.sort==='document'?a.document.localeCompare(b.document):ui.sort==='exporter'?a.exporter.localeCompare(b.exporter):ui.sort==='reference'?referenceLabel(a).localeCompare(referenceLabel(b)):ui.sort==='newest'?new Date(b.updatedAt)-new Date(a.updatedAt):new Date(a.submittedAt||a.updatedAt)-new Date(b.submittedAt||b.updatedAt));});
 const dashboardStatuses=computed(()=>chamber.value
   ? ['Pending','In Progress','Rejected','Approved']
   : ['Drafts','Submitted','Rejected','Completed']);
 const dashboardLabel=siteLanguage==='nl'?'het dashboard':'Dashboard';
-const myQueueCount=computed(()=>pendingQueue.value.filter(record=>queueMatches(record,'mine',ws.officer)).length);
-function waitingLabel(record){const days=daysWaiting(record.submittedAt);return days===null?'Submission date unavailable':days===0?'Submitted today':days===1?'Waiting 1 day':'Waiting '+days+' days';}
-const unassignedQueueCount=computed(()=>pendingQueue.value.filter(record=>queueMatches(record,'unassigned',ws.officer)).length);
-const draftTasks=computed(()=>new Map(drafts.value.map(record=>[record.id,draftNextTask(record,ws)])));
-function openDraftTask(record){ui.returnRow=null;record.editorStep=draftTasks.value.get(record.id).section;go('applications/'+record.id+'?focus=step');}
 const performanceUser=ref('All users'),performanceRange=ref('month'),performanceUsers=computed(()=>[...new Set([...ws.staff.map(u=>u.name),...records.value.filter(isDecision).map(decisionUser)])].sort()),performance=computed(()=>{const month=new Date().toISOString().slice(0,7);return performanceSummary(visibleRecords.value.filter(r=>isDecision(r)&&(performanceRange.value!=='month'||String(decisionDate(r)||'').startsWith(month))&&(performanceUser.value==='All users'||decisionUser(r)===(performanceUser.value==='My performance'?ws.officer:performanceUser.value))))});
 const searchResults=computed(()=>{const query=searchQuery.value.toLowerCase().trim();return[{title:dashboardLabel,description:'Overview and next work',to:'dashboard'},{title:'Applications',description:'Find and manage applications',to:'applications'},{title:'Settings',description:'Appearance, accounts and preferences',to:'settings'},...[...(!chamber.value?[{title:'Stored Data',description:clientsEnabled?'Buyers, consignees, manufacturers and clients':'Buyers, consignees and manufacturers',to:'stored'}]:[]),{title:'Reports',description:'Reports and User Performance',to:'reports'},{title:'Your Chamber',description:chamber.value?'Contact details and processing guides':'Contact information and document guides',to:'help'},...(chamber.value?[{title:'Exporters',description:clientsEnabled?'Exporter and Agent Accounts':'Exporter accounts',to:'setup/exporters'},{title:'Claims',description:'Carnet claims and evidence',to:'claims'},{title:'Chamber setup',description:'Exporters, users, signatures, pricing and Chamber Content',to:'setup'}]:[])],...visibleRecords.value.filter(r=>r.status!=='Archive').map(r=>({title:referenceLabel(r),copyReference:r.reference||r.yourReference,personal:!r.reference,description:r.exporter+' · '+r.document,to:'applications/'+r.id}))].filter(r=>!query||(r.title+' '+r.description).toLowerCase().includes(query));});
 // Save progress even when the exporter leaves via the portal menu or browser Back.
@@ -124,8 +124,7 @@ const notifications=computed(()=>notificationItems(visibleRecords.value,chamber.
 function openPerformance(){ui.performanceReport={user:performanceUser.value==='All users'?'':performanceUser.value==='My performance'?ws.officer:performanceUser.value,month:performanceRange.value==='month'};go('reports/users')}
 function openQueue(tab,view='all'){Object.assign(ui,dashboardQueue(tab,view),{returnRow:null,columnOrder:null,sort:chamber.value?'oldest':'newest'});go('applications')}
 const chamberAccounts=computed(()=>ws.accounts.filter(a=>inChamber(a)));
-const attentionAccounts=computed(()=>accountsNeedingAttention(chamberAccounts.value));
-const hasAttention=computed(()=>!!(unassignedQueueCount.value||openClaims.value||attentionAccounts.value.length));
+const attentionAccounts=computed(()=>accountsNeedingAttention(chamberAccounts.value,dateKey(clock.value)));
 function count(tab){return visibleRecords.value.filter(r=>tabMatches(r,tab)).length;}
 function label(r){return r.status==='Auto Accepted'?'Auto Accepted':chamber.value?r.status:effective(r).replace('Drafts','Draft');}
 function notify(message){toast.value=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.value='',5000);}
@@ -203,7 +202,7 @@ onUnmounted(()=>{flushRecords();window.removeEventListener('pagehide',flushRecor
 watch(()=>ui.theme,v=>document.documentElement.dataset.theme=v,{immediate:true});document.documentElement.dataset.layout='horizontal';onMounted(()=>{syncRoute();window.addEventListener('hashchange',syncRoute)});onUnmounted(()=>{window.removeEventListener('hashchange',syncRoute);clearTimeout(toastTimer)});
 
 const featuredImages=computed(()=>chamber.value?[]:dashboardImages(visibleContent(ws.content.published,ui.language)));
-const api={referenceLabel,useTabTitle,autoAcceptance,clientsEnabled,portal,portalQueue,featuredImages,helpTab,chamberSwitch,chatOpen,notificationsOpen,openPerformance,notifications,unreadCount,openClaims,openQueue,inChamber,chamberAccounts,attentionAccounts,approvedItems,approvedAction,records,visibleRecords,ui,chamber,page,current,edit,route,selected,filtered,pendingQueue,queue,recent,drafts,tabs,tabMatches,count,label,go,focusMain,switchWorkspace,notify,toast,mobileNav,activeFile,rightTab,showPreview,errors,canReview,canUpload,locked,approve,saveEdit,markDraftSection,captureDefaults,dialog,dialogType,showDialog,closeDialog,backdrop:dialogBackdrop(closeDialog),reject,rejectReason,dialogError,searchQuery,searchResults,newRecord,draftExporters,createDraft,submit,archive,restore,bulkArchive,date,csv,reset,upload,fileInput,uploadBusy,performanceUser,performanceRange,performanceUsers,performance,duration,OFFICERS,DOCS};provide('app',api);let languageRuntime,removeTooltips;onMounted(()=>{removeTooltips=installTooltips();languageRuntime=installLanguage(()=>ui.language);window.addEventListener('vue-save-error',e=>notify(e.detail))});watch(()=>ui.language,()=>nextTick(()=>languageRuntime?.update()));onUnmounted(()=>{languageRuntime?.destroy();removeTooltips?.()});const nav=computed(()=>chamber.value?[['dashboard',dashboardLabel,'chamber-dashboard'],['applications','Applications','chamber-applications'],['reports','Reports'],['claims','Claims'],['setup','Chamber Setup'],['settings','Settings']]:[['dashboard',dashboardLabel],['applications','Applications'],['stored','Stored Data'],['reports','Reports'],['settings','Settings']]);
+const api={referenceLabel,useTabTitle,autoAcceptance,clientsEnabled,portal,portalQueue,featuredImages,helpTab,chamberSwitch,chatOpen,notificationsOpen,openPerformance,notifications,unreadCount,openClaims,openQueue,inChamber,chamberAccounts,attentionAccounts,approvedItems,approvedAction,records,visibleRecords,ui,chamber,page,current,edit,route,selected,filtered,clock,tabs,tabMatches,count,label,go,focusMain,switchWorkspace,notify,toast,mobileNav,activeFile,rightTab,showPreview,errors,canReview,canUpload,locked,approve,saveEdit,markDraftSection,captureDefaults,dialog,dialogType,showDialog,closeDialog,backdrop:dialogBackdrop(closeDialog),reject,rejectReason,dialogError,searchQuery,searchResults,newRecord,draftExporters,createDraft,submit,archive,restore,bulkArchive,date,csv,reset,upload,fileInput,uploadBusy,performanceUser,performanceRange,performanceUsers,performance,duration,OFFICERS,DOCS};provide('app',api);let languageRuntime,removeTooltips;onMounted(()=>{removeTooltips=installTooltips();languageRuntime=installLanguage(()=>ui.language);window.addEventListener('vue-save-error',e=>notify(e.detail))});watch(()=>ui.language,()=>nextTick(()=>languageRuntime?.update()));onUnmounted(()=>{languageRuntime?.destroy();removeTooltips?.()});const nav=computed(()=>chamber.value?[['dashboard',dashboardLabel,'chamber-dashboard'],['applications','Applications','chamber-applications'],['reports','Reports'],['claims','Claims'],['setup','Chamber Setup'],['settings','Settings']]:[['dashboard',dashboardLabel],['applications','Applications'],['stored','Stored Data'],['reports','Reports'],['settings','Settings']]);
 const activeTab=computed(()=>{
   if(page.value==='applications')return current.value?'':ui.tab;
   if(page.value==='setup')return [pageTabs['setup/exporters'],pageTabs.setup];
@@ -219,7 +218,7 @@ watch([pageLabel,activeTab,()=>ui.language],async ([section,tab,language],previo
   const labels=[tab,section].flat().filter(Boolean).map(label=>translate(label,language));
   document.title=labels.join(' · ')+' | Trade Documents · '+portal.name;
 },{immediate:true});
-async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='open')go('applications/'+row.id);if(id==='archive')archive(row);if(id==='copy'){const {copiedDraft}=await loadApplications();records.value.unshift(copiedDraft(row));notify('Copied to Drafts.')}if(id==='print'){ui.printOnOpen=true;go('applications/'+row.id)}}return{...api,myQueueCount,unassignedQueueCount,hasAttention,dashboardStatuses,waitingLabel,draftTasks,openDraftTask,chamberQueueAction,chamberSwitch,chatOpen,ws,activeUser,nav,notificationsOpen,dashboardMenu,dashboardAction};
+async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='open')go('applications/'+row.id);if(id==='archive')archive(row);if(id==='copy'){const {copiedDraft}=await loadApplications();records.value.unshift(copiedDraft(row));notify('Copied to Drafts.')}if(id==='print'){ui.printOnOpen=true;go('applications/'+row.id)}}return{...api,dashboardStatuses,chamberSwitch,chatOpen,ws,activeUser,nav,notificationsOpen,dashboardMenu,dashboardAction};
 },template:String.raw`<section v-if="ui.signedOut" class="card signed-out"><h1>Trade Documents workspace</h1><p>You have signed out of the local preview.</p><button class="primary" @click="ui.signedOut=false;go('dashboard')">Continue as {{chamber?ws.officer:activeUser.name}}</button></section><template v-else>
 <a class="skip" href="#main" @click.prevent="focusMain">Skip to main content</a>
 <TopNavigation :items="nav"/>
@@ -227,25 +226,7 @@ async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='op
 <main id="main" tabindex="-1" :inert="mobileNav||undefined" :class="{'application-editor-page':!chamber&&current&&edit?.status==='Draft'}"><h1 v-if="page!=='dashboard'&&!current" class="visually-hidden">{{({applications:'Applications',stored:'Stored Data',reports:'Reports',claims:'Claims',settings:'Settings',setup:'Chamber setup',account:'My Workspace'})[page]}}</h1>
 <template v-if="page==='dashboard'"><h1 class="visually-hidden">{{chamber?'Chamber':'Exporter'}} dashboard</h1>
 <FeaturedDashboardImage v-for="image in featuredImages" :key="image.id" :block="image"/>
-<div class="dashboard-grid" :class="chamber?'chamber-dashboard':'exporter-dashboard'"><div class="dashboard-work"><div class="work-column"><section class="card"><div class="card-heading"><button v-if="!chamber" class="primary new-record" @click="showDialog('new')"><Icon name="new"/>New application</button><div><h2>{{chamber?'Applications to review':'Your next steps'}}</h2><small>{{chamber?pendingQueue.length+' pending · waiting longest first':'Follow up or continue a draft'}}</small></div><div v-if="chamber" class="button-row chamber-dashboard-actions"><button v-if="myQueueCount" class="primary" @click="openQueue('Pending','mine')">Open my queue <span class="ch-dashboard-count">{{myQueueCount}}</span> <Icon name="next"/></button><button v-else-if="unassignedQueueCount" class="primary" @click="openQueue('Pending','unassigned')">Review unassigned <span class="ch-dashboard-count">{{unassignedQueueCount}}</span> <Icon name="next"/></button><button v-else class="primary" @click="openQueue('Pending')">View pending queue <Icon name="next"/></button><button v-if="myQueueCount||unassignedQueueCount" class="text-button" @click="openQueue('Pending')">View all pending <Icon name="next"/></button></div></div><div v-if="!chamber&&count('Rejected')" class="rejection-followup"><div><strong>{{count('Rejected')}} {{count('Rejected')===1?'rejected application':'rejected applications'}}</strong><small>Read the Chamber’s reasons before making corrections.</small></div><button @click="openQueue('Rejected')">View rejected</button></div><div v-for="record in (chamber?queue:drafts)" class="work-row" :class="chamber?'chamber-work-item':'exporter-work-item'" @contextmenu.prevent="dashboardMenu={x:$event.clientX,y:$event.clientY,row:record}"><div><ReferenceValue :record="record" @open="go('applications/'+record.id)"/><small v-if="chamber" class="queue-company"><span translate="no">{{record.exporter}}</span> · {{record.document}}</small><small v-else>{{record.document}}</small><small v-if="chamber"><strong class="queue-wait">{{waitingLabel(record)}}</strong> · {{record.service}}</small><template v-else><small>Updated {{date(record.updatedAt)}}</small></template></div><template v-if="!chamber"><button class="text-button dashboard-draft-action" :aria-label="draftTasks.get(record.id).label+' for '+referenceLabel(record)" @click="openDraftTask(record)">{{draftTasks.get(record.id).label}}</button></template><div v-else class="status-stack"><StatusLabel :status="label(record)"/></div><button v-if="chamber" class="text-button queue-action" :aria-label="chamberQueueAction(record,ws.officer)+' application '+record.reference" @click="go('applications/'+record.id)">{{chamberQueueAction(record,ws.officer)}}</button></div><p v-if="chamber&&queue.length" class="dashboard-queue-summary">Showing {{queue.length}} of {{pendingQueue.length}} pending applications</p><p v-if="!(chamber?queue:drafts).length" class="empty">{{chamber?'No applications are waiting for review.':'No drafts to continue.'}}</p></section>
-</div><div class="work-column"><section class="card" :class="{'attention-panel':chamber}">
-  <div class="card-heading"><h2>{{chamber?'Needs attention':'Recent applications'}}</h2><button v-if="!chamber||hasAttention" class="text-button" @click="openQueue(chamber?'Pending':'All applications')">View applications <Icon name="next"/></button></div>
-  <template v-if="chamber">
-    <p v-if="!hasAttention" class="attention-clear" role="status"><Icon name="report-approved"/><span>All up to date</span></p>
-    <div v-else class="attention-items">
-      <button v-if="unassignedQueueCount" class="attention" @click="openQueue('Pending','unassigned')">
-        <span>Unassigned applications</span><strong>{{unassignedQueueCount}}</strong><Icon name="next"/>
-      </button>
-      <a v-if="openClaims" class="attention" href="#/chamber/claims">
-        <span>Open claims</span><strong>{{openClaims}}</strong><Icon name="next"/>
-      </a>
-      <a v-if="attentionAccounts.length" class="attention" href="#/chamber/setup/exporters?filter=attention">
-        <span>Exporter accounts</span><strong>{{attentionAccounts.length}}</strong><Icon name="next"/>
-      </a>
-    </div>
-  </template>
-  <div v-else v-for="record in recent" class="recent-row" @contextmenu.prevent="dashboardMenu={x:$event.clientX,y:$event.clientY,row:record}"><ReferenceValue :record="record" @open="go('applications/'+record.id)"/><span>{{record.document}}</span><StatusLabel :status="label(record)"/><button class="icon-button" :aria-label="(record.status==='Draft'?'Edit':'View')+' '+referenceLabel(record)" :data-tip="record.status==='Draft'?'Edit':'View application'" @click="go('applications/'+record.id)"><Icon :name="record.status==='Draft'?'review':'view'"/></button></div></section></div>
-</div>
+<div class="dashboard-grid" :class="chamber?'chamber-dashboard':'exporter-dashboard'"><DashboardWork @menu="dashboardMenu=$event"/>
 <aside class="chamber-column">
   <DashboardActions/>
   <section class="card dashboard-totals" aria-labelledby="dashboard-applications-title">

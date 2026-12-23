@@ -40,7 +40,13 @@ export function reportMatches(r, filters = {}) {
   const date = String(filters.decisionsOnly ? decisionDate(r) || '' : r.updatedAt || '').slice(0,10), status = decisionStatus(r);
   return (!filters.from || date >= filters.from) && (!filters.to || date <= filters.to && !!date) && (!filters.status || (filters.status === 'Approved' ? ['Approved','Auto Accepted'].includes(status) : filters.status==='Manual approvals' ? status==='Approved' : status === filters.status)) && (!filters.document || documentNames(r).includes(filters.document)) && (!filters.user || decisionUser(r) === filters.user) && (!filters.exporter || r.exporter === filters.exporter) && (!filters.service || r.service === filters.service) && (!filters.query || JSON.stringify(r).toLowerCase().includes(filters.query.toLowerCase().trim()));
 }
-export function queueMatches(r, view, officer) {
+export function waitMinutes(record, now=Date.now()) {
+  const start=Date.parse(record.submittedAt);
+  return Number.isFinite(start)?Math.max(0,Math.floor((now-start)/60000)):null;
+}
+
+export function queueMatches(r, view, officer, now=Date.now()) {
+  if(view==='waiting24')return r.status==='Pending' && waitMinutes(r,now)>=1440;
   return !view || view === 'all' || (view === 'mine' && r.owner === officer) || (view === 'unassigned' && !r.owner) || (view === 'unpaid' && !r.paid);
 }
 export const CLAIM_LETTERS = ['A','C','I','G','G2','H1','H2','F'];
