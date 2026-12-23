@@ -1136,12 +1136,12 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     justify-content:center!important;
   }
   #app #main table td[data-table-align="start"] .state-label {padding-inline:0!important;margin-inline:0!important}
-  #app #main table.application-table td:is(.status-col,.payment-col) .state-label {padding-inline:0!important;margin-inline:0!important;gap:4px}
+  #app #main table td[data-table-align="center"] .state-label {padding-inline:0!important;margin-inline:0!important;gap:4px}
   #app #main .records-table td > .badge.approved {
     background:transparent;
     color:var(--text);
     padding-inline:0!important;
-    margin-inline:0 10px;
+    margin-inline:5px;
   }
   #app #main table.application-table tr > .selection {padding-inline:0!important;text-align:center!important}
   #app #main table.application-table tr > .selection input {margin-inline:0!important}
@@ -1152,11 +1152,31 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   }
   #app #main .results-jump {justify-content:flex-start;justify-self:start;align-self:flex-start;text-align:start;margin-inline:0;padding-inline:0;width:fit-content;max-width:100%}
   #app #main .results-jump strong {margin-inline-start:0}
+  #app #main table th[data-table-align="center"] > .column-sort-button {
+    display:inline-flex;
+    align-items:center;
+    flex-wrap:wrap;
+    max-width:100%;
+  }
+  #app #main table th[data-table-align="center"] .column-sort-button > .icon {flex:none}
+  #app #main .templates-table .button-row {justify-content:center}
+  #app #main :is(.report-table,.mobile-rows) .reference-value > bdi {text-wrap:balance}
+  #app #main :is(.report-table,.mobile-rows) td[data-table-align="center"] .state-label {
+    text-align:center;
+    text-wrap:balance;
+  }
+  @media (min-width:1024px) {
+    #app #main :is(.report-table,.decision-table,.account-applications) th:first-child {width:clamp(240px,18vw,350px)}
+  }
   #app #main .report-table tr > :last-child {text-align:center!important}
   #app #main .report-table th:last-child {width:clamp(70px,7vw,100px)}
   @media (min-width:1100px) {
-    #app #main .report-table tr > [data-table-align="end"] + [data-table-align="start"] {padding-inline-start:clamp(14px,2vw,36px)!important}
-    #app #main .report-table th:first-child {width:max(225px,19%)}
+    /* Give surplus space to the record rather than the row of controls. */
+    #app #main .records-table th:last-child {width:156px}
+    #app #main .records-table:is(.workflow-table,.account-table) th:last-child {width:194px}
+    #app #main .performance-table th:last-child {width:90px}
+    #app #main .claims-table th.claim-actions {width:88px}
+    #app #main .activity-table th:is(:first-child,:nth-child(2)) {width:16%}
     #app #main .report-table th:last-child {width:90px}
   }
 }
@@ -1264,18 +1284,22 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #app #main table.delivery-table th:first-child {width:34%}
 }
 
+@media screen and (min-width:481px) and (max-width:1099px) {
+  #app #main table.records-table:not(.account-table) th:last-child {width:122px}
+  #app #main table.records-table.workflow-table th:last-child {width:188px}
+}
 /* Use the available space for the record name and its contact information. */
 @media screen and (max-width:480px) {
-  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table),
-  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) :is(thead,tbody) {display:block;width:100%}
-  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr {
+  #app #main table.records-table:not(.delivery-table),
+  #app #main table.records-table:not(.delivery-table) :is(thead,tbody) {display:block;width:100%}
+  #app #main table.records-table:not(.delivery-table) tr {
     display:grid;
     grid-template-columns:minmax(0,1fr) 94px;
     align-items:center;
     border-bottom:1px solid var(--line);
     padding-block:6px;
   }
-  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr > :is(th,td) {
+  #app #main table.records-table:not(.delivery-table) tr > :is(th,td) {
     min-width:0;
     width:auto!important;
     height:auto;
@@ -1284,10 +1308,19 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     padding:2px 4px!important;
     line-height:1.45;
   }
-  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) tr > :last-child {grid-area:1/2/3/3}
-  #app #main table:is(.users-table,.contact-table,.staff-table,.account-table) th button {min-height:26px;height:auto}
-  #app #main table:is(.users-table,.contact-table,.staff-table) .row-actions {display:flex;flex-direction:row;flex-wrap:nowrap;gap:0!important;justify-content:center}
-  #app #main table:is(.users-table,.contact-table,.staff-table) .row-actions .icon-button {flex:0 0 28px!important;min-inline-size:28px!important;max-inline-size:28px!important;min-height:36px;margin:0;padding:3px!important}
+  #app #main table.records-table:not(.delivery-table) tr > :not(:last-child) {grid-column:1}
+  #app #main table.records-table:not(.delivery-table) tr > :last-child {grid-area:1/2/4/3}
+  #app #main table.records-table.workflow-table tr {grid-template-columns:minmax(0,1fr) 148px}
+  #app #main table.delivery-table th:last-child {width:94px}
+  /* Status belongs with the other lines of the record when it shares their track. */
+  #app #main table.records-table:not(.delivery-table) tr > [data-table-align="center"]:not(:last-child),
+  #app #main table.account-applications tr > :nth-child(3) {
+    --table-cell-align:start;
+    text-align:start!important;
+  }
+  #app #main table.records-table:not(.delivery-table) th button {min-height:26px;height:auto}
+  #app #main table.records-table .row-actions {display:flex;flex-direction:row;flex-wrap:nowrap;gap:0!important;justify-content:center}
+  #app #main table.records-table .row-actions .icon-button {flex:0 0 28px!important;min-inline-size:28px!important;max-inline-size:28px!important;min-height:36px;margin:0;padding:3px!important}
   #app #main .records-table .stacked-contact bdi,
   #app #main .records-table .staff-summary span,
   #app #main .records-table.users-table td:nth-child(2) {overflow-wrap:anywhere}
@@ -1484,7 +1517,6 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #main .users-table td:nth-child(2) {overflow-wrap:anywhere}
 }
 @media screen and (max-width:480px) {
-  #app #main table.users-table tr > :not(:last-child) {grid-column:1}
   #app #main table.users-table th:nth-child(4) {display:none}
   #app #main table.users-table td:nth-child(4) {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
   #app #main table.users-table .signatory-caption {display:inline}

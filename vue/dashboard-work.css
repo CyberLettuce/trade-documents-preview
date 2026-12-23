@@ -26,7 +26,7 @@
 #main .task-row>.icon{color:var(--muted)}
 #main .task-row.good>.icon{color:var(--ready)}
 #main .task-row.due>.icon{color:var(--brand)}
-#main .task-recent{grid-template-columns:minmax(0,1fr) fit-content(36%) 36px;min-height:72px}
+#main .task-recent{grid-template-columns:minmax(0,1fr) min(32%,142px) 36px;min-height:72px}
 #main .task-work{grid-template-columns:minmax(0,1fr) min(30%,150px) auto;min-height:72px}
 #main .task-recent small,#main .task-work small{font-size:12.5px}
 #main .task-pay{text-align:left;font-variant-numeric:tabular-nums;}
@@ -36,7 +36,12 @@
 #main .task-panel .task-action.text-button{margin:0}
 #main .task-attention .task-row{min-height:89px}
 #main .task-recent .icon-button{width:36px;min-width:36px;justify-content:center;padding:0}
-#main .task-recent>.badge{margin-right:2px}
+@container (width > 360px){
+ #main .task-recent>.state-label{justify-self:center;text-align:center}
+}
+@container (width > 465px){
+ #main .task-work .task-pay,#main .task-work .task-pay>.state-label{text-align:center}
+}
 #main .dashboard-work:has(.task-panel){align-items:stretch}
 #main .dashboard-work .task-panel{height:100%}
 #main .task-attention .task-row{align-content:center}

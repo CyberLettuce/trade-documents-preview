@@ -162,7 +162,6 @@ main:not(.application-editor-page){padding:24px}
  .performance small{overflow-wrap:anywhere}
 }
 
-@media(max-width:480px){th.claim-actions>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}}
 
 /* The editor keeps React's four stages while preserving the side-by-side form. */
 .grouped-outline{display:block;min-width:0}

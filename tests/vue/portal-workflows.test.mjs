@@ -4,7 +4,19 @@ import {freshWorkspace} from '../../vue/workspace-model.js';
 import {makeSamples} from '../../vue/model.js';
 import {linkSampleExporters,recordContents,pendingExporterDetails,waitingOrder,visibleContent} from '../../vue/interface-model.js';
 import {reportMatches} from '../../vue/parity-model.js';
-import {useColumnSort} from '../../vue/chamber-sort.js';
+import {columnAlignment,useColumnSort} from '../../vue/chamber-sort.js';
+
+test('table alignment follows the field even when headings are translated or reordered',()=>{
+ for(const field of ['name','reference','document','Documents','nextAction','title','code']){
+  assert.equal(columnAlignment(field),'start',field);
+ }
+ for(const field of ['at','date','deadline','renewal','Updated','owner','Chamber User','user','status','Status','Payment','processing','exporterSignatory']){
+  assert.equal(columnAlignment(field),'center',field);
+ }
+ for(const field of ['documents','time','fee','Net','VAT','Total','Value']){
+  assert.equal(columnAlignment(field),'end',field);
+ }
+});
 
 test('seed references agree with the issuing account without altering custom records',()=>{
  const ws=freshWorkspace(),seeds=makeSamples();

@@ -76,7 +76,9 @@
   @container claims (max-width: 550px) {
     #main .claims-table tr>:is(.claim-processing,.claim-owner) {display:none!important}
     #main .claims-table th.claim-ref {width:46%!important}
-    #main .claims-table th.claim-actions {width:44px!important}
+    #main .claims-table th.claim-actions {width:50px!important}
+    #main .claims-table th.claim-actions .full-caption {display:none}
+    #main .claims-table th.claim-actions .brief-caption {display:inline}
     #main .claims-table td .claim-mobile-progress {display:block!important}
   }
 }
