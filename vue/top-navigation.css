@@ -1129,7 +1129,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #app #main table th[data-table-align="start"] .column-sort-button {align-items:center}
   #app #main table th[data-table-align="start"] .column-sort-button:has(> span) {display:inline-flex;flex-direction:row;flex-wrap:wrap}
   #app #main table td[data-table-align="start"] > button.reference {padding-inline:0!important;margin-inline:0!important}
-  #app #main table.application-table tr > :is(.owner-service-col,.payment-col,.status-col) {
+  #app #main table.application-table tr > :is(.owner-service-col,.status-col) {
     text-align:start!important;
     --table-cell-align:start;
   }
