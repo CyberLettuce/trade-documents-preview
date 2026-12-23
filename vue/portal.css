@@ -27,7 +27,6 @@
 #main table.application-table tr th.status-col {width:14%!important}
 #main table.chamber-application-table tr th.actions-col {width:138px!important}
 #main table.pending-table tr th.actions-col {width:134px!important}
-#main table.pending-table .status-col {text-align:start!important}
 #main table.pending-table .status-stack {align-items:flex-start;justify-content:start}
 #main table.pending-table td.status-col small {display:block}
 #main .application-table .row-actions {flex-wrap:wrap!important}

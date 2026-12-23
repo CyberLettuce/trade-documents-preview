@@ -686,8 +686,9 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
     html body #main .queue-table-container table.application-table tr {
       & > th.reference-col {width:max(232px,18.5cqi)!important}
       & > th.document-col {width:max(115px,22cqi - 102px)!important}
-      & > th.status-col {width:max(108px,13cqi - 20px)!important}
-      & > th.owner-service-col {width:clamp(96px,9.6cqi,116px)!important}
+      /* Equal neighbouring tracks keep Status midway between the date and Owner or Service. */
+      & > :is(th.date-col,th.owner-service-col) {width:clamp(96px,9.6cqi,116px)!important}
+      & > th.status-col {width:max(108px,34cqi - 231px)!important}
       & > th.actions-col {
         width:calc(max(5,var(--action-count)) * (var(--action-size) + var(--action-gap)) + 6px)!important;
       }
@@ -1129,17 +1130,13 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #app #main table th[data-table-align="start"] .column-sort-button {align-items:center}
   #app #main table th[data-table-align="start"] .column-sort-button:has(> span) {display:inline-flex;flex-direction:row;flex-wrap:wrap}
   #app #main table td[data-table-align="start"] > button.reference {padding-inline:0!important;margin-inline:0!important}
-  #app #main table.application-table tr > :is(.owner-service-col,.status-col) {
-    text-align:start!important;
-    --table-cell-align:start;
-  }
   #app #main table.application-table .status-stack {
     flex-direction:column;
-    align-items:flex-start!important;
+    align-items:center!important;
     justify-content:center!important;
   }
   #app #main table td[data-table-align="start"] .state-label {padding-inline:0!important;margin-inline:0!important}
-  #app #main table.application-table td.payment-col .payment-status {padding-inline:0!important;margin-inline:0!important;gap:4px}
+  #app #main table.application-table td:is(.status-col,.payment-col) .state-label {padding-inline:0!important;margin-inline:0!important;gap:4px}
   #app #main .records-table td > .badge.approved {
     background:transparent;
     color:var(--text);
