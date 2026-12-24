@@ -790,18 +790,48 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
       & > :is(th,td):not(.selection,.actions-col) {padding-inline:6px!important}
     }
   }
+  /* Numbered applications share the Documents area. Keep the date and action columns
+     aligned across queues, including ones with no assigned document numbers. */
+  #main .application-table .queue-document-name {display:block}
+  #main .application-table .queue-numbers {
+    display:flex;flex-direction:column;align-items:flex-start;max-width:100%;gap:2px;
+    font-variant-numeric:tabular-nums;line-height:1.25;
+  }
+  #main .application-table .queue-numbers .reference-value {gap:2px}
+  #main .application-table .queue-numbers bdi {overflow-wrap:anywhere}
+  #main .application-table .queue-numbers bdi span {color:var(--muted)}
+  @container queue (min-width:1240px) {
+    #main .application-table .document-col .queue-numbers {display:none}
+    html body #main .queue-table-container table.application-table tr {
+      --meta-width:clamp(103px,12cqi - 46px,174px);
+      --number-width:clamp(166px,11.5cqi,214px);
+      --document-width:clamp(150px,29cqi - 205px,20cqi - 76px);
+      &:lang(et) {--number-width:clamp(184px,11.5cqi,214px)}
+      & > th.reference-col {width:max(216px,16.5cqi)!important}
+      & > th.document-col {width:var(--document-width)!important}
+      & > th.number-col {width:var(--number-width)!important}
+      & > th.payment-col {width:clamp(80px,10cqi - 44px,132px)!important}
+      &:not(:has(.number-col)) > th.document-col {width:calc(var(--document-width) + .5 * var(--number-width))!important}
+    }
+  }
+  @container queue (1240px <= width <= 1390px) {
+    #main .queue-table-container .application-table {--action-size:24px}
+  }
+  @container queue (width < 1240px) {
+    #main .queue-table-container table.application-table tr > .number-col {display:none!important}
+    #main .queue-table-container table.application-table td.document-col:has(.queue-numbers) {
+      padding-block:1px!important;line-height:1.25;
+    }
+    #main .application-table .document-col .queue-numbers {font-size:.75rem}
+    #main .application-table .document-col > small + .queue-numbers {display:inline-flex;vertical-align:middle}
+    #main .queue-table-container table.application-table .document-col > small:has(+ .queue-numbers) {
+      display:inline-block!important;vertical-align:middle;margin-inline-end:8px;
+    }
+  }
   @container queue (width > 975px) and (max-width: 1390px) {
     #main .application-table {
       --action-size:clamp(24px,2.4cqi,26px);
       --action-gap:clamp(0px,4cqi - 40px,2px);
-    }
-    /* Allow a certificate number and payment to share the available space. */
-    #app #main .chamber-application-table:has(th:nth-child(10)) {
-      --action-size: 24px;
-      & th.document-col {width:12%!important}
-      & th.status-col {width:11%!important}
-      & th.reference-col {width:222px!important}
-      & tr > :is(th,td):not(.selection,.actions-col) {padding-inline:3px!important}
     }
     html body #main .queue-table-container table.application-table tr > :is(th,td):not(.selection,.actions-col) {
       padding-inline:clamp(3px,1cqi - 7.8px,4px)!important;
@@ -1852,7 +1882,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 
 #main table.application-table td.reference-col .reference-value {gap:2px}
 #main table.application-table td.reference-col .application-reference-link {padding:0!important;min-height:26px!important}
-@media screen and (min-width:601px) and (max-width:1360px) {
+@media screen and (min-width:601px) and (max-width:1470px) {
  #app #main .queue-table-container table.application-table td.reference-col .reference-value .application-reference-link bdi {font-size:.8125rem!important;letter-spacing:-.01em}
 }
 

@@ -1,6 +1,6 @@
 import {sampleFields} from './sample-fields.js';
 import {portal,siteKey} from './edition.js';
-import {certificateTypes,ensureCertificateNumber} from '../assets/certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
+import {certificateTypes,certificateOnRecord,ensureCertificateNumber} from '../assets/certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
 export const STORAGE=siteKey('trade-documents-vue-comparison-v1');
 export const DOCS={'UK Certificate of Origin':'E','Arab Certificate of Origin':'A',EUR1:'U','EUR-MED':'M','ATA Carnet':'N','Import certificate':'G','Commercial invoice':'I','Uploaded document':'E'};
 export const OFFICERS=['Alex Morgan','Taylor Smith','Casey Williams'];
@@ -9,6 +9,17 @@ export const usesAutomaticNumbers=(country=portal.id)=>country==='nl';
 export const certificatePlaceholder=usesAutomaticNumbers()?'Assigned on submission':'—';
 export function draftReference(country=portal.id){
   return usesAutomaticNumbers(country)?'DRAFT-'+number10():'';
+}
+// Keep the queue and the application details in sync, including multi-document packs.
+export function documentNumbersFor(record){
+  if(isDraft(record))return [];
+  const types=certificateTypes(record);
+  if(types.length){
+    const names={coo:'UK C of O',arab:'Arab C of O',eur:'EUR1'};
+    return types.map(type=>({type,label:types.length>1?names[type]:'',value:certificateOnRecord(record,type).trim()}));
+  }
+  const carnet=(record.documents||[record.document]).includes('ATA Carnet');
+  return [{type:carnet?'ata':'',label:'',value:String(record.certificate??'').trim()}];
 }
 export function isDraft(record){
   return record.status==='Draft'||(record.status==='Archive'&&record.previousStatus==='Draft');

@@ -1,6 +1,7 @@
 // Supplement the shared catalogue without changing React translations.
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
+  ["Certificate / Carnet no.","Certificaat- / carnetnr.","Sertifikaadi / märkmiku nr"],
   ["1 stamp placed","1 stempel geplaatst","1 tempel lisatud"],
   ["stamps placed","stempels geplaatst","templit lisatud"],
   ["Back to results","Terug naar resultaten","Tagasi tulemuste juurde"],

@@ -2,9 +2,28 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {freshWorkspace,parseCSV,csvText,importRecords,preservesAdministrator,canManageUsers} from '../../vue/workspace-model.js';
 import {normaliseApplication,sectionsFor,validateSection,applicationErrors,importItems,quoteDocuments,stampRequired,invoiceTotal} from '../../vue/form-model.js';
 import {copiedDraft,matchesConditions} from '../../vue/applications.js';
+import {documentNumbersFor} from '../../vue/model.js';
 import {performanceRows,reportRecords} from '../../vue/reports.js';
 import {clampPlacement,stampOptions} from '../../vue/stamping.js';
 import {translate,ensureLanguage} from '../../vue/language.js';
+test('the Applications list shows assigned certificate and carnet numbers, never a draft or a Mercury ID',()=>{
+ const carnet={status:'Approved',document:'ATA Carnet',certificate:' GB123 ',mercuryCarnetId:'M-123'};
+ assert.deepEqual(documentNumbersFor(carnet),[{type:'ata',label:'',value:'GB123'}]);
+ assert.equal(documentNumbersFor({...carnet,certificate:''})[0].value,'');
+ assert.deepEqual(documentNumbersFor({...carnet,status:'Draft'}),[]);
+ assert.deepEqual(documentNumbersFor({...carnet,status:'Archive',previousStatus:'Draft'}),[]);
+ assert.equal(documentNumbersFor({...carnet,status:'Archive',previousStatus:'Approved'})[0].value,'GB123');
+});
+test('the Applications number filter also matches additional certificates in a pack',()=>{
+ const record={status:'Pending',documents:['UK Certificate of Origin','EUR1'],certificate:'UK123',certificateNumbers:{eur:'E12345678'}};
+ assert.deepEqual(documentNumbersFor(record),[{type:'coo',label:'UK C of O',value:'UK123'},{type:'eur',label:'EUR1',value:'E12345678'}]);
+ const matches=(operator,value)=>matchesConditions(record,[{field:'certificate',operator,value}]);
+ assert.equal(matches('equals','e12345678'),true);
+ assert.equal(matches('contains','12345'),true);
+ assert.equal(matches('not','E123'),false);
+ assert.equal(matches('equals','uk123'),true);
+ assert.equal(matches('not','xyz'),true);
+});
 test('invoice total matches the printed quantity multiplied by unit price',()=>{assert.equal(invoiceTotal({items:[{pieces:3,price:12.5,value:999},{pieces:2,price:5},{heading:true,pieces:1,price:1000}]}),47.5);});
 test('review checks are absent from new Chamber configuration',()=>{assert.equal(freshWorkspace().settings.requireChecks,undefined);});
 test('delivery uses its own tax rate and charges once for combined documents',()=>{const w=freshWorkspace();w.accounts[0].member=true;w.deliveries[0].price=10;w.deliveries[0].tax=0;const r={document:'UK Certificate of Origin',documents:['UK Certificate of Origin','EUR1'],service:'Standard',deliveryId:w.deliveries[0].id};const a=quoteDocuments(r,w),b=quoteDocuments({...r,deliveryId:''},w);assert.equal(a.net-b.net,10);assert.equal(a.tax,b.tax);});
