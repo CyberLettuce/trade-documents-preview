@@ -69,8 +69,8 @@ test('only submitted demo records have an application reference',()=>{
  const {accounts}=freshWorkspace();
  const saved=addDocumentDrafts({records:makeSamples()},accounts[0]);
  const rows=linkSampleExporters(saved.records,accounts);
- assert.equal(rows.length,33);
- assert.equal(new Set(rows.filter(r=>r.status!=="Draft").map(r=>r.reference)).size,21);
+ assert.equal(rows.length,34);
+ assert.equal(new Set(rows.filter(r=>r.status!=="Draft").map(r=>r.reference)).size,22);
  assert.equal(rows.filter(r=>r.status==='Draft').length,12);
  for(const row of rows){
   const issuer=accounts.find(account=>account.name===row.exporter);
@@ -130,7 +130,7 @@ test('all portal examples meet current document rules without accepting draft de
  const ws=freshWorkspace(), at=new Date('2027-03-12T11:00:00Z');
  for(const country of ['en','ca','ie','mt','et','nl']){
   const saved=addDocumentDrafts({records:makeSamples(country,at)},ws.accounts[0],country,at);
-  assert.equal(saved.records.length,33);
+  assert.equal(saved.records.length,34);
   assert.equal(saved.records.some(r=>r.status==='Auto Accepted'),country==='nl');
   assert.equal(new Set(saved.records.filter(r=>r.status==='Draft').map(r=>r.document)).size,8);
   for(const row of saved.records){
@@ -155,6 +155,33 @@ test('all portal examples meet current document rules without accepting draft de
  }
 });
 
+test('pending carnet is added once without reopening a processed record or replacing user work',()=>{
+ const account=freshWorkspace().accounts[0],at=new Date('2027-03-12T11:00:00Z');
+ for(const country of ['en','ca','ie','mt','et','nl']){
+   const old=makeSamples(country,at).find(r=>r.document==='ATA Carnet'&&r.status==='Pending');
+   old.status='Approved';
+   old.notes='Keep this record';
+   const saved={sampleDraftsVersion:3,records:[old]};
+   const updated=addDocumentDrafts(saved,account,country,at);
+   assert.equal(updated.records.length,2);
+   assert.equal(updated.records[0],old);
+   const row=updated.records[1];
+   assert.equal(row.document,'ATA Carnet');
+   assert.equal(row.status,'Pending');
+   assert.equal(row.owner,'');
+   assert.equal(row.accountId,account.id);
+   assert.equal(row.yourReference,'SAMPLE-PENDING-ATA');
+   assert.ok(row.reference.endsWith('/N')&&row.reference!==old.reference);
+   assert.equal(row.files[0].type,'application/pdf');
+   assert.equal(Boolean(row.certificate),country==='nl');
+   row.status='Rejected';
+   assert.equal(addDocumentDrafts(updated,account,country,at),updated);
+   assert.equal(addDocumentDrafts({...updated,sampleDraftsVersion:3},account,country,at).records.length,2);
+   updated.records.pop();
+   assert.equal(addDocumentDrafts(updated,account,country,at).records.length,1);
+ }
+});
+
 test('upgrade refreshes pristine examples only once and keeps submitted references and user work',()=>{
  const ws=freshWorkspace(),at=new Date('2026-12-21T12:00:00Z');
  const original={...makeSamples()[0],yourReference:'EXP-2026-1047',updatedAt:'2026-11-16T12:00:00.000Z',
@@ -165,7 +192,8 @@ test('upgrade refreshes pristine examples only once and keeps submitted referenc
  const manual={...original,id:'copy-1',sample:true,notes:'Keep these notes'};
  const saved={sampleDraftsVersion:1,records:[original,edited,submitted,manual]};
  const upgraded=addDocumentDrafts(saved,ws.accounts[0],'en',at);
- const [renewed,...rest]=upgraded.records;
+ assert.equal(upgraded.records.at(-1).id,'sample-pending-carnet');
+ const [renewed,...rest]=upgraded.records.slice(0,-1);
  assert.equal(renewed.reference,original.reference);
  assert.equal(renewed.evidence,'post');
  assert.ok(renewed.originBasis.length);
@@ -181,16 +209,16 @@ test('monthly report examples span four calendar months with consistent event an
    const at=new Date(date);
    const {records}=addDocumentDrafts({records:makeSamples(country,at)},account,country,at);
    const reported=records.filter(r=>reportMatches(r));
-   assert.equal(reported.length,21);
+   assert.equal(reported.length,22);
    const counts=[3,2,1,0].map(offset=>{
     const month=at.getUTCMonth()-offset,year=at.getUTCFullYear();
     const from=new Date(Date.UTC(year,month,1)).toISOString().slice(0,10);
     const to=new Date(Date.UTC(year,month+1,0)).toISOString().slice(0,10);
     return reported.filter(r=>reportMatches(r,{from,to})).length;
    });
-   assert.equal(counts.reduce((a,b)=>a+b),21);
+   assert.equal(counts.reduce((a,b)=>a+b),22);
    assert.ok(counts.every(n=>n>0));
-   if(date.startsWith('2027-03'))assert.deepEqual(counts,[3,4,3,11]);
+   if(date.startsWith('2027-03'))assert.deepEqual(counts,[3,4,3,12]);
    for(const r of reported.filter(r=>r.decidedAt)){
     assert.equal(Date.parse(r.decidedAt)-Date.parse(r.submittedAt),r.handledMinutes*60000);
     assert.equal(r.updatedAt,r.decidedAt);
@@ -221,7 +249,8 @@ test('version 2 upgrades only original sample decisions, once, anchored to their
    {...previous(16),files:[{id:'upload-1'}]},{...previous(19),yourReference:'My order'}];
  const saved={sampleDraftsVersion:2,records:[original,...keep]};
  const upgraded=addDocumentDrafts(saved,account,'nl',new Date('2027-04-23T11:00:00Z'));
- const [moved,...rest]=upgraded.records;
+ assert.equal(upgraded.records.at(-1).id,'sample-pending-carnet');
+ const [moved,...rest]=upgraded.records.slice(0,-1);
  assert.equal(moved.updatedAt,samples[4].updatedAt);
  assert.equal(moved.submittedAt,samples[4].submittedAt);
  assert.equal(moved.invoiceDate,samples[4].invoiceDate);

@@ -426,6 +426,78 @@ dialog.wide-dialog:has(.chamber-help){width:min(960px,calc(100vw - 16px))}
  #main .chamber-dashboard .chamber-dashboard-actions{justify-content:start;flex-wrap:wrap}
 }
 
+/* Stamp the original PDF inside the Application pack. */
+.pack-summary-bar[inert] button, .site-review-pack > [inert] button {opacity:.55}
+#pack-document-preview .pack-stamping {
+  container:stamping / inline-size;
+  min-width:0;
+  --stamp-height:clamp(380px,calc(100dvh - var(--portal-header,62px) - var(--decision-height,60px) - 258px),900px);
+}
+.pack-stamping :is(.stamp-bar,.stamp-note,.stamp-size,.stamp-pages) {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.pack-stamping .stamp-bar {padding:10px 12px;border-bottom:1px solid var(--line)}
+.pack-stamping .stamp-bar > div:first-child {min-width:0;flex:1 1 160px;overflow-wrap:anywhere}
+.pack-stamping .stamp-bar h2 {display:flex;align-items:center;gap:6px;font-size:.9375rem;margin:0}
+.pack-stamping .stamp-note {padding:8px 12px;color:var(--muted)}
+.pack-stamping > p {margin:6px 12px;overflow-wrap:anywhere}
+#pack-document-preview .pack-stamping :is(button:not(.placed-stamp),select) {
+  font-size:.8125rem;line-height:1.3;min-height:32px;padding:5px 8px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere
+}
+.pack-stamping .stamp-workspace {grid-template-columns:clamp(150px,25cqi,190px) minmax(0,1fr);gap:0}
+.pack-stamping .stamp-tray {
+  display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;
+  border-inline-end:1px solid var(--line);min-width:0;overflow:visible;
+  max-height:none;font-size:.8125rem;line-height:1.35;
+}
+#pack-document-preview .pack-stamping .stamp-tray button {
+  width:100%;font-size:.75rem;gap:3px;padding:4px;
+}
+.pack-stamping .stamp-tray button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--brand)}
+.pack-stamping .stamp-tray button[draggable=true] {cursor:grab}
+.pack-stamping .stamp-tray img {display:block;max-height:clamp(44px,6vh,82px);object-fit:contain}
+.pack-stamping .stamp-document {min-width:0}
+.pack-stamping .stamp-pages {justify-content:center;gap:8px;padding:6px;font-size:.8125rem}
+.pack-stamping :is(.stamp-pages,.stamp-size) label {
+  display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0;margin:0;font-size:.75rem;flex-wrap:wrap;
+}
+.pack-stamping .stamp-pages select {width:auto}
+.pack-stamping .stamp-pages .icon {height:16px;width:16px}
+.pack-stamping .stamp-scroll {
+  height:var(--stamp-height);max-height:none;overflow:auto;padding:8px;box-sizing:border-box;
+  background:var(--sidebar);border-block:1px solid var(--line);
+}
+.pack-stamping .stamp-surface {box-shadow:0 1px 4px #0003;cursor:crosshair}
+.pack-stamping .stamp-surface canvas {width:100%;height:100%;max-width:none}
+#pack-document-preview .pack-stamping .placed-stamp {
+  display:block;min-width:0;min-height:0;padding:0;border:0;touch-action:none;background:transparent;
+}
+.pack-stamping .stamp-size {padding:6px 10px}
+.pack-stamping .stamp-size label {flex:1 1 216px}
+.pack-stamping .stamp-size input {flex:1 1 76px;min-width:55px;max-width:168px;accent-color:var(--brand);padding:0;height:28px;min-height:28px}
+.pack-stamping .stamp-pages button {display:inline-flex;align-items:center;justify-content:center}
+.pack-stamping .stamp-pages .icon svg {width:16px;height:16px}
+.pack-stamping .stamp-options {margin:0;padding:10px 12px;border-block:1px solid var(--line)}
+.pack-stamping .stamp-options summary {cursor:pointer;font-weight:600}
+.pack-stamping .stamp-options .fields-grid {margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+@container stamping (max-width:540px) {
+  .pack-stamping .stamp-workspace {grid-template-columns:minmax(0,1fr)}
+  .pack-stamping .stamp-tray {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:0;border-bottom:1px solid var(--line);
+    gap:5px;max-height:none;overflow:visible;padding:7px;
+  }
+  .pack-stamping .stamp-tray > :is(strong,small,button:last-child) {grid-column:1/-1}
+  .pack-stamping .stamp-tray img {height:40px}
+  .pack-stamping .stamp-tray button[draggable] {grid-column:span 2;justify-content:flex-start;align-items:center;flex-direction:row;text-align:start}
+  .pack-stamping .stamp-tray button[draggable] img {width:30%;flex:none}
+  .pack-stamping .stamp-scroll {height:auto;max-height:clamp(340px,55dvh,580px)}
+  .pack-stamping .stamp-size label {justify-content:space-between}
+}
+@container stamping (max-width:410px) {
+  .pack-stamping .stamp-tray:where(:lang(nl),:lang(et)) button[draggable] {grid-column:1/-1}
+  .pack-stamping .stamp-tray:where(:lang(nl),:lang(et)) button[draggable] img {width:44px;height:32px}
+}
+
 
 /* Account identity and Chamber setup use the available width before wrapping. */
 #main .exporter-identity {display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:14px 0}

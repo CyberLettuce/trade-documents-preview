@@ -1,13 +1,23 @@
-import {applicationReference,draftReference,earlierSampleDecision,makeSamples} from './model.js?v=monthly-samples-3';
+import {applicationReference,draftReference,earlierSampleDecision,makeSamples,number10} from './model.js?v=monthly-samples-3';
 import {portal} from './edition.js';
 import {sampleFields} from './sample-fields.js';
 
-export const SAMPLE_DRAFTS_VERSION = 3;
+export const SAMPLE_DRAFTS_VERSION = 4;
+const pendingCarnetId='sample-pending-carnet';
 const documents = [
   ['coo', 'UK Certificate of Origin'], ['arab', 'Arab Certificate of Origin'],
   ['eur', 'EUR1'], ['eurmed', 'EUR-MED'], ['ata', 'ATA Carnet'],
   ['iic', 'Import certificate'], ['invoice', 'Commercial invoice'], ['upload', 'Uploaded document']
 ];
+
+function pendingCarnet(ata,used,country) {
+  const submittedAt=ata.updatedAt;
+  return {...ata,id:pendingCarnetId,reference:applicationReference(ata,used),
+    yourReference:'SAMPLE-PENDING-ATA',status:'Pending',paid:true,
+    submittedAt,confirmed:true,ataConfirmed:true,certificate:country==='nl'?number10():'',
+    files:[{id:'sample',name:'stamp-sample.pdf',type:'application/pdf',stamp:'none'}],
+    history:[{title:'Submitted to chamber',at:submittedAt}]};
+}
 
 export function sampleDocumentDrafts(account, at=new Date().toISOString(), country=portal.id) {
   return documents.map(([code,document])=>({
@@ -81,7 +91,11 @@ export function addDocumentDrafts(saved,account,country=portal.id,asOf=new Date(
   if(saved.sampleDraftsVersion>=SAMPLE_DRAFTS_VERSION)return saved;
   const records=saved.records||[],ids=new Set(records.map(r=>r.id)),used=new Set(records.map(r=>r.reference));
   const drafts=sampleDocumentDrafts(account,asOf.toISOString(),country);
-  const extra=[...drafts,completedCarnet(drafts.find(r=>r.document==='ATA Carnet'),used)];
+  const ata=drafts.find(r=>r.document==='ATA Carnet');
+  // Append the new example once. A decision or deletion must survive future visits.
+  const pending=ids.has(pendingCarnetId)?[]:[pendingCarnet(ata,used,country)];
+  if(saved.sampleDraftsVersion===3)return {...saved,records:[...records,...pending],sampleDraftsVersion:SAMPLE_DRAFTS_VERSION};
+  const extra=[...drafts,completedCarnet(ata,used)];
   // Version 1 already supplied these records. Never recreate a deleted example.
   const missing=saved.sampleDraftsVersion>=1?[]:extra.filter(r=>!ids.has(r.id));
   const examples=new Map([...makeSamples(country,asOf),...extra].map(r=>[r.id,r]));
@@ -93,5 +107,5 @@ export function addDocumentDrafts(saved,account,country=portal.id,asOf=new Date(
       ...(row.status==='Draft'?{editorStep:row.editorStep||'setup',visited:row.visited||[]}:
         {certificate:row.certificate||example.certificate})};
   });
-  return {...saved,records:[...missing,...refreshed],sampleDraftsVersion:SAMPLE_DRAFTS_VERSION};
+  return {...saved,records:[...missing,...refreshed,...pending],sampleDraftsVersion:SAMPLE_DRAFTS_VERSION};
 }

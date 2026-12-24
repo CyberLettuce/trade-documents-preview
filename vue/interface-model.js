@@ -20,7 +20,7 @@ function sampleIdentity(record,accounts) {
     const id=record.sampleExporterId||accounts.find(a=>a.reference===record.exporterAccount)?.id||'account-'+(2+Number(match[1])%4);
     return accounts.find(a=>a.id===id&&(a.chamber||'demo')===(record.chamber||'demo'))||null;
   }
-  if(!/^sample-(?:draft-20261117-(?:coo|arab|eur|eurmed|ata|iic|invoice|upload)|completed-carnet-20261117)$/.test(record.id))return null;
+  if(!/^sample-(?:draft-20261117-(?:coo|arab|eur|eurmed|ata|iic|invoice|upload)|completed-carnet-20261117|pending-carnet)$/.test(record.id))return null;
   return accounts.find(a=>a.id===record.accountId)||null;
 }
 
