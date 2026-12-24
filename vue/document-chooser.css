@@ -1,138 +1,154 @@
 .vue-document-chooser {
-  --choice-control-size: 28px;
-  --choice-gap: 6px;
-  --choice-marker-size: 18px;
   container-type: inline-size;
-  margin-block: 16px 4px;
   min-inline-size: 0;
+  margin-block: 16px 4px;
 }
 
 .vue-document-chooser > h3 { margin: 0; }
 
 .vue-document-chooser .document-choices {
+  --tile-gap: 8px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin-block-start: 8px;
+  gap: 16px;
+  margin: 16px 0;
 }
 
-.vue-document-card {
-  position: relative;
-  display: flex;
+.document-choice-group {
   min-inline-size: 0;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
+  display: grid;
+  row-gap: 10px;
 }
 
-/* Reserve the same space for help and the tickbox in every selection state. */
-.vue-document-chooser .document-choices .vue-document-select {
+.document-choice-group h4 {
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.35;
+  font-weight: 600;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.document-choice-group.is-blocked h4 { color: var(--muted); }
+
+.document-tile-grid {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) var(--choice-control-size) var(--choice-marker-size);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 106px), 1fr));
+  gap: var(--tile-gap);
+}
+
+.document-choice-group + .document-choice-group {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 14px;
+}
+
+/* Share a row when all eight documents fit. Give each group one track per tile. */
+@container (min-width: 924px) {
+  .vue-document-chooser .document-choices {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 10px var(--tile-gap);
+    max-inline-size: 1280px;
+  }
+  .document-choice-group {
+    grid-column: span var(--tile-count);
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+  .document-choice-group:has(+ .document-choice-group) { padding-inline-end: 8px; }
+  .document-choice-group + .document-choice-group {
+    border-block-start: 0;
+    padding-block-start: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--line);
+  }
+  .document-tile-grid {
+    grid-row: 2;
+    grid-template-columns: repeat(var(--tile-count), minmax(0, 1fr));
+  }
+  .document-choice-group:only-child .document-tile-grid { grid-row: auto; }
+}
+
+.vue-document-card { display: flex; min-inline-size: 0; }
+
+.vue-document-chooser .document-choices .vue-document-select {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  justify-content: stretch;
   align-items: center;
-  gap: var(--choice-gap);
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto 1fr;
+  gap: 6px;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 54px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
+  min-block-size: 132px;
+  padding: 14px 6px 10px;
   color: var(--text);
-  text-align: start;
+  background: color-mix(in srgb, var(--surface) 50%, var(--sidebar));
+  border: 1px solid color-mix(in srgb, var(--line) 85%, var(--muted));
+  border-radius: 8px;
+  text-align: center;
   white-space: normal;
 }
 
-.document-choice-copy { display: grid; gap: 2px; min-inline-size: 0; }
-.document-choice-copy strong { font-size: .8125rem; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
-.document-choice-unavailable { display: block; color: var(--muted); font-size: .75rem; line-height: 1.35; overflow-wrap: anywhere; }
-
-.vue-document-chooser .document-choice-thumbnail {
+.vue-document-chooser .document-choice-thumbnail,
+.vue-document-chooser .document-choice-upload {
   display: block;
-  inline-size: 26px;
-  block-size: 38px;
+  inline-size: 38px;
+  block-size: 56px;
+  margin: 0;
 }
 
 .document-choice-upload {
-  display: grid;
-  place-items: center;
-  inline-size: 26px;
-  min-block-size: 38px;
-  color: var(--muted);
+  background: var(--muted);
+  mask: url('./assets/document-upload.svg') center / 36px 36px no-repeat;
 }
 
-.document-choice-upload::before {
-  content: '';
-  inline-size: 24px;
-  block-size: 24px;
-  background: currentColor;
-  mask: url('./assets/document-upload.svg') center / contain no-repeat;
+.document-choice-copy {
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  text-wrap: balance;
 }
 
 .document-choice-marker {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-end: 5px;
   display: grid;
   place-items: center;
-  grid-column: 4;
-  place-self: center end;
-  inline-size: var(--choice-marker-size);
-  block-size: var(--choice-marker-size);
-  border: 1px solid var(--muted);
-  border-radius: 3px;
+}
+.document-choice-marker .icon, .document-choice-marker svg { width: 22px; height: 22px; margin: 0; }
+.document-choice-marker svg { stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.vue-document-chooser .document-choices .vue-document-select:enabled:hover {
+  border-color: var(--brand);
+}
+.vue-document-chooser .vue-document-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.vue-document-chooser .document-choices .vue-document-select[aria-pressed=true] {
+  --selection: var(--brand);
+  background: var(--tint);
+  border-color: var(--selection);
+  color: var(--selection);
+  box-shadow: inset 0 -4px var(--selection);
+}
+.vue-document-chooser .is-unavailable .vue-document-select[aria-pressed=true] {
+  --selection: var(--danger);
   background: var(--surface);
 }
-
-.document-choice-marker .icon { inline-size: 16px; block-size: 16px; margin: 0; }
-
-.document-choice-actions {
-  position: absolute;
-  inset-inline-end: calc(10px + var(--choice-gap) + var(--choice-marker-size));
-  inset-block: 0;
-  margin-block: auto;
-  block-size: max-content;
-}
-
-.vue-document-chooser .document-choices .document-choice-actions .icon-button {
-  display: grid;
-  place-items: center;
-  inline-size: var(--choice-control-size);
-  min-inline-size: var(--choice-control-size);
-  block-size: var(--choice-control-size);
-  min-block-size: var(--choice-control-size);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
+.vue-document-chooser .document-choices .vue-document-select:disabled {
+  background: var(--sidebar);
   color: var(--muted);
+  border-color: var(--line);
+  opacity: 1;
+  pointer-events: none;
 }
-
-.vue-document-chooser .document-choice-actions .icon-button:hover { background: var(--sidebar); color: var(--text); }
-.vue-document-chooser .document-choice-actions .icon-button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
-
-.document-choice-help-symbol {
-  display: grid;
-  place-items: center;
-  inline-size: 16px;
-  block-size: 16px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.vue-document-card:hover { border-color: var(--muted); }
-.vue-document-card:focus-within { outline: 2px solid var(--text); outline-offset: 3px; }
-.vue-document-select:focus-visible { outline: none; }
-.vue-document-card.is-selected { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); background: var(--tint); }
-.vue-document-card.is-selected .document-choice-marker { background: var(--brand); border-color: var(--brand); color: var(--surface); }
-.vue-document-card.is-unavailable:not(.is-selected) { background: var(--sidebar); }
-.vue-document-chooser .vue-document-select:disabled { opacity: 1; }
-.vue-document-card.is-unavailable:not(.is-selected) .document-choice-copy { color: #bdbdbd; }
-.vue-document-card.is-unavailable:not(.is-selected) .document-choice-marker { border-color: var(--line); }
-.vue-document-card.is-unavailable:not(.is-selected) .document-choice-thumbnail { opacity: .65; filter: grayscale(1); }
-.vue-document-card.is-unavailable.is-selected { border-color: var(--danger, #a4262c); }
-
+.vue-document-select:disabled .document-choice-thumbnail { opacity: .58; filter: grayscale(1); }
 .document-choice-locked {
   margin: 12px 0;
   padding: 10px 14px;
@@ -143,35 +159,8 @@
   font-weight: 500;
 }
 
-@container (min-width: 500px) {
-  .vue-document-chooser .document-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@container (min-width: 948px) {
-  .vue-document-chooser .document-choices {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 12px;
-  }
-}
-
-@media (pointer: coarse), (max-width: 480px) {
-  .vue-document-chooser { --choice-control-size: 44px; }
-}
-
-/* Leave room for longer names next to the larger touch controls. */
-@media (pointer: coarse) {
-  @container (width < 1180px) {
-    .vue-document-chooser .document-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @container (width < 580px) {
-    .vue-document-chooser .document-choices { grid-template-columns: minmax(0, 1fr); }
-  }
-}
-
 @media (forced-colors: active) {
-  .vue-document-card { border-color: ButtonText; }
-  .vue-document-card.is-selected { outline: 2px solid Highlight; }
-  .document-choice-marker { border-color: ButtonText; }
-  .vue-document-card.is-selected .document-choice-marker { background: Highlight; color: HighlightText; }
+  .vue-document-chooser .vue-document-select[aria-pressed=true] { outline: 2px solid Highlight; }
+  .vue-document-chooser .vue-document-select:focus-visible { outline: 2px dashed ButtonText; }
   .document-choice-thumbnail { forced-color-adjust: none; }
 }

@@ -4,35 +4,81 @@ const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript'
 const server=http.createServer((req,res)=>{let name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\//,'');if(!name||name.endsWith('/'))name+='index.html';const file=path.resolve(root,name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end();res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res)});
 const results=[],axe=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');let browser;
 async function ready(page){await page.waitForFunction(()=>document.querySelector('main')?.innerText.length>200);await page.evaluate(()=>document.fonts.ready)}
-async function preferences(page,framework,language='en',theme='light'){await page.evaluate(({framework,language,theme})=>{if(framework==='react'){localStorage.setItem('trade-documents-language-v1',language);localStorage.setItem('trade-documents-shell-layout-v1','sidebar');localStorage.setItem('ecert-appearance-v1',theme)}else{const key='trade-documents-vue-comparison-v1',s=JSON.parse(localStorage.getItem(key));s.ui={...s.ui,...JSON.parse(localStorage.getItem(key+'-ui')||'{}'),language,theme,layout:'sidebar'};localStorage.setItem(key+'-ui',JSON.stringify(s.ui));localStorage.setItem(key,JSON.stringify(s))}},{framework,language,theme});await page.reload();await ready(page);await page.waitForFunction(language=>document.documentElement.lang===language,language)}
+async function openSetup(page,portal){
+  await page.goto('http://127.0.0.1:5204/vue/'+portal+'.html#/exporter/applications/sample-draft-20261117-ata');
+  await page.locator('.vue-document-chooser').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+}
 async function capture(page,name,locator){const file=path.join(out,'screenshots',name+'.png');await (locator||page).screenshot({path:file});return file}
 async function scan(page,selector){await page.addScriptTag({content:axe});const issues=await page.evaluate(async selector=>(await axe.run(document.querySelector(selector),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),selector);assert.deepEqual(issues,[])}
-async function bounds(page){const data=await page.evaluate(()=>{const cards=[...document.querySelectorAll('.vue-document-select')];return{width:innerWidth,scroll:document.documentElement.scrollWidth,cards:cards.map(e=>{const c=e.querySelector('.document-choice-copy').getBoundingClientRect(),mark=e.querySelector('.document-choice-marker').getBoundingClientRect(),rtl=getComputedStyle(e).direction==='rtl';return{copyWidth:c.width,overlap:rtl?mark.right>c.left:c.right>mark.left}})}});assert(data.scroll<=data.width+2,'No horizontal page overflow');assert(data.cards.every(c=>c.copyWidth>60&&!c.overlap),'Descriptions and selection markers must not overlap');return data}
+async function bounds(page){
+  const data=await page.evaluate(()=>{
+    const tiles=[...document.querySelectorAll('.vue-document-select')];
+    return {
+      overflow:document.documentElement.scrollWidth>innerWidth+1,
+      clipped:tiles.filter(tile=>{
+        const text=tile.querySelector('.document-choice-copy');
+        const art=tile.querySelector('.document-choice-thumbnail,.document-choice-upload').getBoundingClientRect();
+        const check=tile.querySelector('.document-choice-marker')?.getBoundingClientRect();
+        const box=tile.getBoundingClientRect();
+        return text.scrollWidth>text.clientWidth+1 || text.getBoundingClientRect().bottom>box.bottom ||
+          !!check!==(tile.getAttribute('aria-pressed')==='true') ||
+          (check && (check.left<art.right || check.right>box.right || check.top<box.top));
+      }).map(t=>t.dataset.document)
+    };
+  });
+  assert.deepEqual(data,{overflow:false,clipped:[]});
+}
 (async()=>{await new Promise(r=>server.listen(5204,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
  const context=await browser.newContext({viewport:{width:1906,height:1000}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(12000);
  try{
-  await page.goto('http://127.0.0.1:5204/#new');await ready(page);await preferences(page,'react');await page.getByLabel('Destination country',{exact:false}).first().selectOption('Germany');await page.locator('.document-choice-card').filter({has:page.getByText('UK Certificate of Origin',{exact:true})}).getByRole('checkbox').check();await capture(page,'react-setup',null);await capture(page,'react-document-cards',page.locator('.document-choice-grid'));await capture(page,'react-first-card',page.locator('.document-choice-card').first());
-  await page.goto('http://127.0.0.1:5204/vue/#/exporter/applications/sample-draft-20261117-coo');await ready(page);await preferences(page,'vue');await page.locator('.vue-document-chooser').waitFor();
+  await openSetup(page,'en');
   assert.equal(await page.locator('.editor-preview,button:has(.preview-wide-label)').count(),0,'Setup uses the full form width');assert.equal(await page.locator('.vue-document-select').count(),8);assert.equal(await page.locator('.document-choice-thumbnail').count(),7);assert.equal(await page.locator('.document-choice-upload').count(),1);await bounds(page);await scan(page,'.vue-document-chooser');await capture(page,'vue-setup');await capture(page,'vue-document-cards',page.locator('.document-choices'));await capture(page,'vue-first-card',page.locator('.vue-document-card').first());
   await page.waitForFunction(()=>{
     const illustrations=[...document.querySelectorAll('.vue-document-card .document-choice-thumbnail use')];
     return illustrations.length===7 && illustrations.every(icon=>icon.getBBox().width>0);
   });
-  const selected=page.locator('.vue-document-select[data-document="UK Certificate of Origin"]');
-  assert.equal(await selected.getAttribute('aria-pressed'),'true');
-  assert.equal(await page.locator('.vue-document-card .document-choice-eye').count(),0);
-  await selected.focus();
+  const chooser=page.locator('.vue-document-chooser');
+  const groups=()=>chooser.locator('.document-choice-group').evaluateAll(gs=>
+    gs.map(g=>[...g.querySelectorAll('strong')].map(label=>label.innerText)));
+  const destination=page.locator('.editor-setup-basics select').first();
+  const order=['UK C of O','EUR1','ATA Carnet','Arab C of O','EUR-MED','International Import Certificate','Commercial Invoice','Upload a Document'];
+  await destination.selectOption('');
+  assert.equal(await chooser.locator('button:disabled').count(),7);
+  assert.deepEqual(await groups(),[order]);
+  await destination.selectOption('Morocco');
+  assert.equal(await chooser.locator('button:disabled').count(),0);
+  assert.deepEqual(await groups(),[order]);
+  await destination.selectOption('Germany');
+  assert.deepEqual(await groups(),[[order[0],order[2],...order.slice(5)],[order[1],order[3],order[4]]]);
+  assert.equal(await chooser.locator('button:disabled').count(),3);
+  assert.equal(await chooser.locator('.document-choice-eye').count(),0);
+  await chooser.getByRole('button',{name:'UK C of O'}).focus();
   await page.keyboard.press('Tab');
-  assert(await page.getByRole('button',{name:'Help: UK Certificate of Origin',exact:true}).evaluate(e=>e===document.activeElement));
-  const aligned=await page.locator('.vue-document-card').evaluateAll(cards=>cards.every(card=>{
-    const box=card.getBoundingClientRect(),mark=card.querySelector('.document-choice-marker').getBoundingClientRect();
-    return Math.abs((box.top+box.bottom-mark.top-mark.bottom)/2)<1 && Math.abs(box.right-mark.right-11)<1;
-  }));
-  assert(aligned,'All selection boxes should be centred vertically with a common right inset');
-  const destination=page.getByLabel('Destination country',{exact:false}).first();await destination.selectOption('');assert.equal(await page.locator('.vue-document-select:disabled').count(),7);await capture(page,'vue-destination-required');await destination.selectOption('Germany');await page.locator('.vue-document-select[data-document="ATA Carnet"]').click();await page.locator('.vue-document-select[data-document="Uploaded document"]').click();assert.deepEqual(await page.locator('.vue-document-select[aria-pressed=true]').evaluateAll(es=>es.map(e=>e.dataset.document)),['ATA Carnet','Uploaded document']);await page.reload();await ready(page);assert.equal(await page.locator('.vue-document-select[aria-pressed=true]').count(),2);results.push({name:'selection-help-keyboard-persistence',pass:true});
-  for(const language of ['en','nl','et','ar','sv','pt'])for(const theme of ['light','dark']){await preferences(page,'vue',language,theme);await page.setViewportSize({width:1366,height:900});await bounds(page);await scan(page,'.vue-document-chooser');if(language!=='en'){assert(!(await page.locator('.document-choice-preview').first().getAttribute('aria-label')).startsWith('Preview: '),'Preview label must be translated');assert(!(await page.locator('.document-choice-unavailable').first().innerText()).includes('Not available'),'Unavailable label must be translated');assert(!(await page.locator('.vue-document-chooser').innerText()).includes('Certify the origin of your goods'),'Descriptions must be translated')}results.push({name:language+'-'+theme,pass:true});if(language==='ar'&&theme==='dark'){await capture(page,'vue-arabic-dark');await capture(page,'vue-arabic-dark-cards',page.locator('.vue-document-chooser'));}}
-  await preferences(page,'vue');for(const width of [768,390,320]){await page.setViewportSize({width,height:900});await bounds(page);await scan(page,'.vue-document-chooser');await capture(page,'vue-setup-'+width);await capture(page,'vue-cards-'+width,page.locator('.vue-document-chooser'));results.push({name:'width-'+width,pass:true});}
-  assert.deepEqual(errors,[]);const comparison=await browser.newPage({viewport:{width:1700,height:1000}});const imgs=['react-document-cards','vue-document-cards'];await comparison.setContent('<body style="margin:16px;background:#fafafa;font:16px system-ui">'+imgs.map(n=>'<h2>'+n+'</h2><img style="display:block;max-width:100%;height:auto" src="data:image/png;base64,'+fs.readFileSync(path.join(out,'screenshots',n+'.png')).toString('base64')+'">').join(''));await capture(comparison,'comparison');await comparison.setContent('<body style="margin:16px;background:#fafafa;font:16px system-ui"><div style="display:flex;gap:24px">'+['react-first-card','vue-first-card'].map(n=>'<div><h2>'+n+'</h2><img src="data:image/png;base64,'+fs.readFileSync(path.join(out,'screenshots',n+'.png')).toString('base64')+'"></div>').join('')+'</div>');await capture(comparison,'comparison-detail');await comparison.close();
+  const carnet=chooser.getByRole('button',{name:'ATA Carnet'});
+  assert(await carnet.evaluate(e=>e===document.activeElement));
+  assert.equal(await page.locator('#workspace-tooltip').innerText(),'For temporary export of goods');
+  await page.keyboard.press('Escape');
+  await chooser.getByRole('button',{name:'Upload a Document'}).click();
+  const selected=()=>chooser.locator('[aria-pressed=true]').evaluateAll(es=>es.map(e=>e.dataset.document));
+  assert.deepEqual(await selected(),['ATA Carnet','Uploaded document']);
+  await page.reload();await chooser.waitFor();
+  assert.deepEqual(await selected(),['ATA Carnet','Uploaded document']);
+  results.push({name:'order-selection-help-keyboard-persistence',pass:true});
+  for(const portal of ['en','ca','ie','mt','nl','et','et-en']){
+    await openSetup(page,portal);
+    if(portal==='et'||portal==='nl')await page.locator('.document-choice-group h4').first().filter({hasText:portal==='et'?'Saksamaa':'Duitsland'}).waitFor();
+    for(const theme of ['light','dark']){
+      await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+      for(const width of [1536,768,390,320]){
+        await page.setViewportSize({width,height:width<768?1400:900});await bounds(page);
+        if(width===1536||width===390)await scan(page,'.vue-document-chooser');
+        if(portal==='en')await capture(page,'vue-cards-'+theme+'-'+width,chooser);
+        results.push({name:portal+'-'+theme+'-'+width,pass:true});
+      }
+    }
+  }
+  assert.deepEqual(errors,[]);
  }catch(e){results.push({name:'document-selection',pass:false,error:e.stack,body:(await page.locator('body').innerText()).slice(0,12000),errors});await capture(page,'failed').catch(()=>{});console.log('FAIL',e.message)}finally{await context.close();await browser.close();server.close()}
  fs.writeFileSync(path.join(out,'document-chooser-results.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));process.exitCode=results.some(r=>!r.pass)?1:0;
 })().catch(e=>{console.error(e);process.exit(1)});

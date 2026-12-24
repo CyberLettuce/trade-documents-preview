@@ -29,9 +29,11 @@ function cellText(node,language,output){
    if(language==='et')output=output.replace('Menetluses','Menet\u00adluses');
    return output.replace(/automaticamente/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/automaatselt/ig,word=>word.slice(0,8)+'\u00ad'+word.slice(8)).replace(/geaccepteerd/g,'geaccep\u00adteerd').replace(/Goedgekeurd/g,'Goed\u00adgekeurd').replace(/aktsepteeritud/g,'aktsep\u00adteeritud');
  }
- if(!['et','nl'].includes(language)||!node.parentElement?.closest('td.document-col, .overview-grid td:nth-child(2)'))return output;
+ if(!['et','nl'].includes(language)||!node.parentElement?.closest('td.document-col, .overview-grid td:nth-child(2), .document-choice-copy'))return output;
  return output.replace(/Invoercertificaat/g,'Invoer\u00adcertificaat').replace(/Importcertificaat/g,'Import\u00adcertificaat').replace(/Importsertifikaat/g,'Import\u00adsertifikaat')
-   .replace(/Ühendkuningriigi/g,'Ühend\u00adkuningriigi').replace(/päritolusertifikaat/g,'päritolu\u00adsertifikaat');
+   .replace(/Ühendkuningriigi/g,'Ühend\u00adkuningriigi').replace(/päritolusertifikaat/g,'päritolu\u00adsertifikaat')
+   .replace(/invoercertificaat/g,'invoer\u00adcertificaat').replace(/impordisertifikaat/g,'impordi\u00adsertifikaat')
+   .replace(/Rahvusvaheline/g,'Rahvus\u00advaheline').replace(/Kaubandusarve/g,'Kaubandus\u00adarve');
 }
 export function installLanguage(getLanguage,root=document.body){let observer,scheduled=false,generation=0,destroyed=false;const source=new WeakMap(),attributes=new WeakMap();const excluded=node=>node.closest?.('[translate="no"],script,style,svg,canvas,.certificate-sheet,.signature-thumb');
  async function run(){scheduled=false;const ticket=++generation,language=getLanguage()||'en';try{await ensureLanguage(language)}catch{if(destroyed||ticket!==generation||language!==(getLanguage()||'en'))return;observer?.disconnect();languageLoadFailure(run);return}if(destroyed||ticket!==generation||language!==(getLanguage()||'en'))return;languageLoadSuccess();observer?.disconnect();document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(excluded(node.parentElement)||!node.nodeValue.trim())continue;const old=source.get(node),original=old&&node.nodeValue===old.output?old.input:node.nodeValue;if(node.parentElement?.tagName==='OPTION'&&!node.parentElement.hasAttribute('value'))node.parentElement.value=original;const output=cellText(node,language,translate(original,language));source.set(node,{input:original,output});if(node.nodeValue!==output)node.nodeValue=output;}
