@@ -2,6 +2,19 @@
 @media(max-width:520px){.preview-wide-label{display:none}.preview-short-label{display:inline}}
 /* The work area determines when a queue needs fewer columns. */
 #main .queue-table-container {container: queue / inline-size; min-width:0}
+/* Keep the two Claims actions together and allow the search field to flex first. */
+#main .new-first-options.claims-options .list-options-search {flex:1 1 150px}
+#main .claims-options .list-options-actions {width:auto;align-self:center}
+#main .claims-options .list-options-actions button {min-height:44px}
+#main .claims-options :is(.list-options-count,.list-options-active) {order:1}
+@media (max-width:700px) {
+  #main .new-first-options.claims-options .list-options-search {flex-basis:calc(100% - 126px)}
+  #main .new-first-options.claims-options .list-options-toggle {margin-inline-end:0!important}
+}
+@media (max-width:380px) {
+  #main .claims-options :is(.list-options-toggle,.list-options-actions button) {padding-inline:5px;gap:4px}
+  #main .claims-options .list-options-count {font-size:12px}
+}
 #main .claims-card {container: claims / inline-size}
 #main .queue-shortcuts {display:flex;gap:8px;flex-wrap:wrap;margin-block:0 14px}
 #main .queue-shortcuts button {display:flex;gap:8px;align-items:center;padding:6px 10px;min-height:36px;font-size:.8125rem}
