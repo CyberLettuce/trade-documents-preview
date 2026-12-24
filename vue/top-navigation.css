@@ -101,7 +101,7 @@ html[data-layout=horizontal] body #main :is(.status-tabs,.section-tabs)>button:i
   html[data-layout=horizontal] body #main .application-options .list-options-bar {gap:10px;align-items:center}
   html[data-layout=horizontal] body #main .application-options .list-options-search {flex:1 1 240px;min-width:0}
   html[data-layout=horizontal] body #main .application-options .list-options-actions {align-self:center;flex:0 1 auto;margin-inline-start:auto}
-  html[data-layout=horizontal] body #main .application-options :is(.list-options-toggle,.list-options-actions button) {min-height:40px;line-height:1.3;align-self:center}
+  html[data-layout=horizontal] body #main .application-options :is(.list-options-tools button,.list-options-actions button) {min-height:40px;line-height:1.3;align-self:stretch}
   [data-layout=horizontal] #main .application-options .list-options-active {line-height:1.4;align-self:center}
   [data-layout=horizontal] #main .queue-shortcuts {margin:0;gap:6px}
   [data-layout=horizontal] #main .queue-shortcuts button {font-size:.8125rem;padding:6px 10px}
@@ -1237,7 +1237,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 #main .application-options .quick-settings .further[aria-expanded=true] {border-color:var(--brand);color:var(--brand)}
 @media(max-width:740px){
  #main .pending-options .chosen-queue {order:2}
- #main .pending-options .list-options-toggle {order:1}
+ #main .pending-options .list-options-tools {order:1}
  #main .pending-options .list-options-search {flex-basis:calc(100% - 165px)!important}
  #main .pending-options .list-options-active {order:3}
  #main .attention-accounts .list-options-toggle {min-height:44px;padding-inline:7px;gap:5px}
@@ -1257,15 +1257,12 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 #main .pending-options .advanced-filters .record-toolbar{margin-bottom:10px}
 #main .application-options .quick-settings .further[aria-expanded=false] {border-color:var(--control-stroke)}
 
-#main .application-options .queue-export {margin-inline-start:auto}
 @media (min-width:1250px) {
   #main .pending-options .list-options-content {flex-direction:row;flex-wrap:wrap;align-items:center}
   #main .pending-options .quick-settings {flex:auto;justify-content:flex-end;border:0;padding:0}
   #main .pending-options .advanced-filters {flex:1 0 100%;min-width:0}
-  #main .pending-options .queue-export {margin-inline-start:0}
 }
 @media (max-width:740px) {
-  #main .application-options .quick-settings .queue-export {flex:1 0 auto;justify-content:center;white-space:nowrap}
   #main .application-options .advanced-filters .record-toolbar {margin-bottom:12px}
   #main .application-options .quick-settings .sort-field {flex:1 0 min(100%,240px)}
 }
@@ -1637,7 +1634,6 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
 }
 @media screen and (max-width:535px) {
   #main .new-first-options .list-options-search {flex-basis:calc(100% - 126px)}
-  #main .new-first-options .list-options-toggle {margin-inline-end:auto!important}
   #main .attention-accounts .chosen-queue {white-space:normal;line-height:1.3;gap:5px;padding-inline:6px}
 }
 
@@ -1825,13 +1821,21 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
  }
  html[data-layout=horizontal] body #main .compact-exporter-list .list-options-search {min-inline-size:0}
  html[data-layout=horizontal] body #main .compact-exporter-list .list-options-search .search-input {min-height:44px}
- html[data-layout=horizontal] body #main .compact-exporter-list .list-options-bar>:is(.new-record,.list-options-toggle,.list-options-search),
+ html[data-layout=horizontal] body #main .compact-exporter-list .list-options-bar>:is(.new-record,.list-options-search),
+ html[data-layout=horizontal] body #main .compact-exporter-list .list-options-tools button,
  html[data-layout=horizontal] body #main .compact-exporter-list .list-options-bar .list-options-actions button {
    min-height:44px;margin:0!important;justify-content:center;
  }
- html[data-layout=horizontal] body #main .compact-exporter-list .list-options-actions {grid-column:2;grid-row:2;justify-self:stretch}
- html[data-layout=horizontal] body #main .compact-exporter-list .list-options-actions :is(.button-row,button) {width:100%}
+ html[data-layout=horizontal] body #main .compact-exporter-list .list-options-tools {display:contents}
+ html[data-layout=horizontal] body #main .compact-exporter-list .list-options-search {grid-column:2 / 4}
+ html[data-layout=horizontal] body #main .compact-exporter-list .list-options-bar {grid-template-columns:auto minmax(0,1fr) auto}
+ html[data-layout=horizontal] body #main .compact-exporter-list .list-options-actions {grid-column:3;grid-row:2}
  html[data-layout=horizontal] body #main .compact-exporter-list .list-options-active {grid-row:3;grid-column:1 / -1}
+}
+@media screen and (max-width:420px) {
+ #main .compact-exporter-list .list-options-bar :is(.list-options-tools,.list-options-actions) button {padding-inline:4px;gap:2px}
+ #main .compact-exporter-list :is(.list-options-export,.list-options-actions button) .icon,
+ #main .compact-exporter-list .list-options-toggle .icon:first-child {display:none}
 }
 /* Keep references and copy buttons separate from row navigation and print output. */
 .portal-launcher .workspace-identity {display:grid;gap:2px;min-width:0}

@@ -2,19 +2,39 @@
 @media(max-width:520px){.preview-wide-label{display:none}.preview-short-label{display:inline}}
 /* The work area determines when a queue needs fewer columns. */
 #main .queue-table-container {container: queue / inline-size; min-width:0}
-/* Keep the two Claims actions together and allow the search field to flex first. */
-#main .new-first-options.claims-options .list-options-search {flex:1 1 150px}
-#main .claims-options .list-options-actions {width:auto;align-self:center}
-#main .claims-options .list-options-actions button {min-height:44px}
-#main .claims-options :is(.list-options-count,.list-options-active) {order:1}
+/* Tab labels already identify these panels. Keep a heading for readers and print. */
+@media screen {
+  #main h2.tab-panel-title {
+    position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;
+    clip-path:inset(50%);white-space:nowrap;overflow:hidden;
+  }
+}
+/* Keep Options and the filtered export together, including on narrow toolbars. */
+#main .list-options-tools {
+  display:flex;align-items:stretch;align-self:flex-end;gap:8px;max-width:100%;
+}
+#main .list-options-tools :is(.list-options-toggle,.list-options-export) {
+  display:inline-flex;align-items:center;justify-content:center;align-self:stretch;
+  margin:0!important;min-height:44px;gap:6px;min-width:0;flex:0 1 auto;
+}
+#main :is(.application-options,.new-first-options) .list-options-tools {align-self:center}
+#main .new-first-options .list-options-search {flex:1 1 150px}
 @media (max-width:700px) {
-  #main .new-first-options.claims-options .list-options-search {flex-basis:calc(100% - 126px)}
-  #main .new-first-options.claims-options .list-options-toggle {margin-inline-end:0!important}
+  #main .new-first-options .list-options-search {flex-basis:calc(100% - 126px)}
 }
-@media (max-width:380px) {
-  #main .claims-options :is(.list-options-toggle,.list-options-actions button) {padding-inline:5px;gap:4px}
-  #main .claims-options .list-options-count {font-size:12px}
+@media (max-width:420px) {
+  #main .list-options-tools :is(.list-options-toggle,.list-options-export) {padding-inline:5px;gap:4px}
+  #main .list-options-count {font-size:12px}
 }
+#main .claims-table .claim-next .claim-due {justify-content:center;align-items:center;flex-wrap:wrap;row-gap:0}
+#main .claims-table .claim-due-label {display:inline-flex;align-items:center;gap:4px}
+#main .claims-table .claim-due time {display:inline-block}
+#main .claims-table .claim-due time::before {content:"· ";white-space:pre}
+@container claims (max-width:550px) {
+  #main .claim-next .claim-due time {flex-basis:100%}
+  #main .claims-table .claim-due time::before {content:none}
+}
+#main .claims-table .claim-next>span {display:block;overflow-wrap:anywhere}
 #main .claims-card {container: claims / inline-size}
 #main .queue-shortcuts {display:flex;gap:8px;flex-wrap:wrap;margin-block:0 14px}
 #main .queue-shortcuts button {display:flex;gap:8px;align-items:center;padding:6px 10px;min-height:36px;font-size:.8125rem}

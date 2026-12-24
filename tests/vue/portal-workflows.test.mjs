@@ -7,10 +7,10 @@ import {reportMatches} from '../../vue/parity-model.js';
 import {columnAlignment,useColumnSort} from '../../vue/chamber-sort.js';
 
 test('table alignment follows the field even when headings are translated or reordered',()=>{
- for(const field of ['name','reference','document','Documents','nextAction','title','code']){
+ for(const field of ['name','reference','document','Documents','title','code']){
   assert.equal(columnAlignment(field),'start',field);
  }
- for(const field of ['at','date','deadline','renewal','Updated','owner','Chamber User','user','status','Status','Payment','processing','exporterSignatory']){
+ for(const field of ['at','date','deadline','renewal','Updated','owner','Chamber User','user','status','Status','Payment','processing','nextAction','exporterSignatory']){
   assert.equal(columnAlignment(field),'center',field);
  }
  for(const field of ['documents','time','fee','Net','VAT','Total','Value']){

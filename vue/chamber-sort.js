@@ -17,7 +17,7 @@ const numericColumns = new Set([
   'standard','express','total','fee','resubmission','tax','price','nonmember','Net','VAT','Total','Value',
 ]);
 const centeredColumns = new Set([
-  'status','payment','processing','owner','user','role','renewal','deadline','at','date','submittedAt',
+  'status','payment','processing','nextAction','owner','user','role','renewal','deadline','at','date','submittedAt',
   'chamberSignature','exporterSignatory','image','acceptance','Status','Payment','Chamber User','Updated',
 ]);
 export function columnAlignment(column) {
