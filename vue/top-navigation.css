@@ -924,7 +924,7 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   .notification-count {color:var(--action-ink)}
   :is(.selection,.checkbox-row) input {accent-color:var(--brand)}
 
-  /* Both Estonian language options use the same blue for New and Applications. */
+  /* Both Estonian language options use the same blue for New and table headings. */
   html[data-portal="et"] {
     --ee-accent:#00a3da;
     --ee-action:#007ea8;
@@ -939,23 +939,73 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   html[data-portal="et"][data-theme="dark"] #app button.primary.new-record:enabled {border-color:var(--ee-accent)}
   html[data-portal="et"] #app button.primary.new-record:enabled:is(:hover,:focus-visible) {background:#006888}
 
-  /* Clip at the card's curved edges without creating a scroll container. */
-  html:is([data-portal="en"],[data-portal="mt"],[data-portal="ie"],[data-portal="ca"],[data-portal="nl"],[data-portal="et"]) {
+  /* Share the Applications heading across portal tables, including dialogs.
+     The page title and tools sit above the table. Document artwork keeps its own ink. */
+  html[data-portal] {
+    --table-heading:var(--ee-action,var(--action));
+    --table-ink:var(--ee-ink,var(--action-ink));
+    --table-edge:var(--ee-accent,var(--table-heading));
+
     & #main .queue-table-container.table-card:has(> .application-table) {
-      --queue-heading:var(--ee-action,var(--action));
-      --queue-ink:var(--ee-ink,var(--action-ink));
       padding-block-start:0;
       padding-inline:0;
       overflow:clip;
-      border-block-start-color:var(--queue-heading);
+      border-block-start-color:var(--table-heading);
     }
-    & #main .application-table thead {
+    & #main .card:not(.queue-table-container):has(> table > thead, > .table-scroll > table > thead) {
+      padding:0;
+      border:0;
+      background:transparent;
+    }
+    & #main .card:has(> table > thead, > .table-scroll > table > thead) > .card-heading {
+      align-items:center;
+      margin-block-end:10px;
+    }
+    & #main :is(.card, .table-scroll, .modal-body, form) > table:not(.application-table,.paper-goods):has(> thead) {
+      border-collapse:separate;
+      border-spacing:0;
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-block-start-color:var(--table-heading);
+      border-radius:8px;
+      overflow:clip;
+    }
+    & #main table:not(.paper-goods) > thead {
+      position:relative;
+      background:var(--table-heading);
+      color:var(--table-ink);
+      --focus:var(--table-ink);
+    }
+    & #main .card > table > thead,
+    & #main #report-results .table-scroll:not(.performance-wide) > table > thead {
       position:sticky;
       top:var(--portal-header,0px);
       z-index:3;
-      background:var(--queue-heading);
     }
-    & #main .application-table thead th {position:static}
+    & #main #report-results .table-scroll:not(.performance-wide) {overflow:visible}
+    & #main table:not(.paper-goods) > thead :is(tr,th) {
+      background-color:var(--table-heading);
+      color:var(--table-ink);
+      border-block-end-color:var(--table-edge);
+    }
+    & #main table:not(.paper-goods) > thead th {
+      position:static;
+      font-size:12px;
+      line-height:18px;
+      font-weight:600;
+      vertical-align:middle;
+    }
+    & #main table:not(.paper-goods) > thead .column-sort-button {
+      color:inherit;
+      background:transparent;
+      vertical-align:middle;
+      min-height:28px;
+      padding-block:2px;
+    }
+    & #main table > thead .column-sort-button:focus-visible {
+      outline:2px solid var(--table-ink);
+      outline-offset:0;
+    }
     @container queue (max-width:975px) {
       & body #main .queue-table-container table.application-table tr > .reference-col {
         padding-inline-start:10px!important;
@@ -966,22 +1016,12 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
         padding-inline-start:10px!important;
       }
     }
-    & #main .queue-table-container .application-table thead :is(tr, th) {
-      background-color:var(--queue-heading);
-      color:var(--queue-ink);
-      border-block-end-color:var(--ee-accent,var(--queue-heading));
-      --focus:var(--queue-ink);
-    }
-    & #main .application-table thead .column-sort-button {
-      color:inherit;
-      background:transparent;
-    }
     & #main .application-table thead input[type="checkbox"] {
       color-scheme:light;
-      accent-color:var(--queue-ink);
+      accent-color:var(--table-ink);
     }
   }
-  html[data-portal="et"] #main .application-table thead::after {
+  html[data-portal="et"] #main table:not(.paper-goods) > thead::after {
     content:"";position:absolute;inset-inline:0;bottom:0;height:2px;
     background:var(--ee-accent);pointer-events:none;
   }
@@ -1035,21 +1075,14 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   #app #main .queue-table-container table.application-table td.status-col .state-label {padding:0!important}
 }
 
-/* Compact Applications headings. Leave room for translated labels to wrap. */
+/* A single line matches Applications. Longer headings can grow as needed. */
 @media screen and (min-width:761px) {
   #main .queue-table-container.table-card { padding-block-start: 5px; }
-  /* Exporter headings have no sort buttons to establish the row height. */
-  #main .queue-table-container .application-table:not(.chamber-application-table) thead tr {
-    height: 34px;
-  }
+  #main table:not(.paper-goods) > thead > tr {height:34px}
 }
 @media screen {
-  html body #main .queue-table-container table.application-table > thead > tr > th {
-    padding-block: 3px !important;
-  }
-  #main .queue-table-container .application-table thead .column-sort-button {
-    vertical-align: middle;
-  }
+  #main .modal-body > table:is(.compact,.templates-table) thead tr {height:34px}
+  html body #main table:not(.paper-goods) > thead > tr > th {padding-block:3px!important}
 }
 
 /* Applications options */
@@ -1204,10 +1237,10 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
     width:auto!important;
     min-width:0;
     padding:3px!important;
-    font-size:.8125rem;
     height:auto;
     border:0;
   }
+  #app #main table.rates-table td {font-size:.8125rem}
   #app #main table.rates-table tr > :first-child {grid-column:1/-1;font-weight:600}
   #app #main table.rates-table th[data-table-align] > .column-sort-button {
     display:flex;
