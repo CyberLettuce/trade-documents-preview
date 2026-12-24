@@ -144,11 +144,6 @@
   #main .goods-editor .csv-toggle {display:inline-flex!important}
   #main .goods-editor .csv-buttons:not(.csv-open) {display:none!important}
 }
-@media screen and (min-width:1301px) and (max-width:1570px){
-  #main .full-editor:not(.without-preview):has(.editor-fields[data-step=setup]) {
-    grid-template-columns:185px minmax(0,1.5fr) minmax(285px,.85fr)
-  }
-}
 @media screen and (max-width:940px){
   #main .full-editor {display:flex;flex-direction:column;align-items:stretch}
   #main .full-editor>* {width:100%;min-width:0}
@@ -193,13 +188,6 @@ html body #main .queue-table-container table.pending-table td.status-col .status
   #main .queue-table-container table.application-table:not(.pending-table) tr th.status-col {width:80px!important}
   #main .queue-table-container table.application-table tr th.actions-col {width:50px!important}
   html body #main .queue-table-container table.application-table tr > :is(th,td) {padding-inline:2px!important}
-}
-@media screen and (min-width: 941px) and (pointer: fine) {
-  @container (min-width:500px) and (max-width:589px) {
-    #main .vue-document-chooser .document-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    #main .vue-document-card {--choice-control-size:30px}
-    #main .vue-document-chooser .document-choices .vue-document-select {gap:8px;padding-inline:9px 7px}
-  }
 }
 #main .vue-document-card.is-unavailable:not(.is-selected) .document-choice-copy {color:var(--muted)}
 #main .mobile-step-picker {font-size:.875rem!important}

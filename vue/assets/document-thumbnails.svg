@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Blank forms. Each viewBox uses tenths of a pixel at the 26 x 38 chooser size. -->
+  <symbol id="coo" viewBox="0 0 260 380">
+    <rect x="3" y="3" width="254" height="374" fill="#fff8df" stroke="#b4a78a" stroke-width="6"/>
+    <path fill="#fffdf4" stroke="#a99d7e" stroke-width="6" d="M16 20H244V285H16Z M130 20V285 M130 44H244 M16 91H244 M16 124H244 M16 146H244 M16 255H244"/>
+    <path stroke="#655739" stroke-width="10" d="M150 61H224 M140 78H234"/>
+    <path stroke="#958967" stroke-width="6" d="M25 32H74 M25 45H105 M25 56H91 M142 32H173 M25 103H94 M140 103H186 M25 157H105 M140 157H180 M25 266H56 M140 266H186 M69 299H191"/>
+  </symbol>
+  <symbol id="arab" viewBox="0 0 260 380">
+    <rect x="3" y="3" width="254" height="374" fill="#d9f0eb" stroke="#8dafa9" stroke-width="6"/>
+    <path fill="#e7f6f3" stroke="#83a9a3" stroke-width="6" d="M16 18H244V358H16Z M130 18V161 M188 18V53 M130 35H244 M16 53H244 M130 89H244 M16 113H244 M16 161H244 M16 264H244"/>
+    <path stroke="#315e59" stroke-width="9" d="M161 65H223 M141 79H234"/>
+    <path stroke="#64918a" stroke-width="6" d="M25 29H72 M89 29H120 M25 64H67 M91 64H120 M25 124H81 M210 124H235 M25 173H61 M71 173H110 M126 173H174 M195 173H235 M25 276H192 M25 287H119 M142 333H235 M167 344H235"/>
+  </symbol>
+  <symbol id="eur" viewBox="0 0 260 380">
+    <rect x="3" y="3" width="254" height="374" fill="#edf2dc" stroke="#a4ac90" stroke-width="6"/>
+    <path stroke="#464e3a" stroke-width="11" d="M107 18H201 M209 18H244"/>
+    <path fill="#f8faef" stroke="#99a18a" stroke-width="6" d="M16 34H244V348H16Z M130 34V172 M16 70H130 M130 53H244 M130 99H244 M188 99V134 M16 134H244 M16 172H244 M188 172V306 M217 172V306 M16 306H244 M130 306V348"/>
+    <path stroke="#7d8768" stroke-width="6" d="M25 46H83 M142 44H177 M25 81H77 M150 65H224 M163 77H211 M25 145H80 M142 145H207 M25 184H147 M25 318H102 M141 318H214"/>
+  </symbol>
+  <symbol id="eurmed" viewBox="0 0 260 380">
+    <rect x="3" y="3" width="254" height="374" fill="#edf2dc" stroke="#a4ac90" stroke-width="6"/>
+    <path stroke="#464e3a" stroke-width="11" d="M75 18H169 M177 18H244"/>
+    <path fill="#f8faef" stroke="#99a18a" stroke-width="6" d="M16 34H244V338H16Z M130 34V162 M16 70H130 M130 53H244 M130 99H244 M188 99V124 M16 124H244 M16 162H244 M188 162V296 M217 162V296 M16 296H244 M130 296V338"/>
+    <path stroke="#7d8768" stroke-width="6" d="M25 46H83 M142 44H199 M25 81H77 M150 65H224 M163 77H211 M25 135H80 M142 135H207 M142 146H227 M25 174H147 M25 308H102 M141 308H214"/>
+  </symbol>
+  <symbol id="invoice" viewBox="0 0 260 380">
+    <rect x="3" y="3" width="254" height="374" fill="white" stroke="#b2b6bc" stroke-width="6"/>
+    <path stroke="#535a61" stroke-width="11" d="M18 27H145"/>
+    <path fill="#e2e6e9" d="M16 151H244V174H16Z"/>
+    <path fill="none" stroke="#a2a9b0" stroke-width="6" d="M16 54H244V138H16Z M130 54V101 M16 101H244 M16 151H244V246H16Z M16 174H244 M16 210H244 M121 151V246 M156 151V246 M198 151V246 M156 266H244"/>
+    <path stroke="#80878e" stroke-width="6" d="M18 40H64 M185 27H241 M204 40H241 M25 66H94 M141 66H181 M25 113H116 M25 163H92 M175 283H244 M18 320H127 M18 332H77"/>
+  </symbol>
+  <symbol id="ata" viewBox="0 0 260 380">
+    <rect x="3" y="3" width="254" height="374" fill="#d4e5a5" stroke="#98a676" stroke-width="6"/>
+    <path stroke="#424e2d" stroke-width="11" d="M73 25H225"/>
+    <path fill="#d9e8af" stroke="#929f72" stroke-width="6" d="M16 60H244V351H16Z M130 60V166 M16 107H130 M16 139H130 M16 166H244 M16 267H244 M130 267V351 M16 328H244"/>
+    <path stroke="#798957" stroke-width="6" d="M17 26H52 M17 37H58 M85 38H212 M77 49H221 M25 72H81 M142 72H216 M142 87H195 M25 118H103 M25 150H87 M25 178H158 M25 279H116 M141 279H216 M25 339H99"/>
+  </symbol>
+  <symbol id="iic" viewBox="0 0 260 380">
+    <rect x="3" y="3" width="254" height="374" fill="white" stroke="#b1afbc" stroke-width="6"/>
+    <path fill="#ddd" d="M185 15H244V46H185Z"/>
+    <path stroke="#4b4857" stroke-width="11" d="M16 22H159 M16 38H75"/>
+    <path fill="#faf9ff" stroke="#a5a1b3" stroke-width="6" d="M16 62H244V242H16Z M130 62V242 M188 62V242 M16 109H244 M72 109V242 M16 158H244"/>
+    <path fill="none" stroke="#a5a1b3" stroke-width="6" d="M16 242V340H244V242 M16 260H72V242"/>
+    <path stroke="#878393" stroke-width="6" d="M25 74H93 M141 74H175 M197 74H231 M25 121H53 M81 121H120 M141 121H169 M197 121H231 M25 170H61 M81 170H120 M141 170H178 M197 170H220 M16 355H122"/>
+  </symbol>
+</svg>

@@ -151,9 +151,56 @@
   }
 }
 
-@container editor-form (min-width: 650px) {
-  .application-editor-page .editor-fields .editor-setup-basics {
+/* Keep Setup compact without shrinking the later steps or touch controls. */
+@media screen {
+  #main .editor-fields[data-step="setup"] .editor-step-heading h2 {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  #main .editor-fields[data-step="setup"] h3 {
+    font-size: .875rem;
+    line-height: 1.4;
+  }
+  #main .editor-fields[data-step="setup"] :is(.fields-grid label, .text-button) {
+    font-size: .8125rem;
+  }
+  html body #main .editor-fields[data-step="setup"] .fields-grid {
+    gap: 8px 12px;
+    align-items: end;
+  }
+  #main .editor-fields[data-step="setup"] > h3 {
+    margin-block: 0 8px;
+  }
+  #main .editor-fields[data-step="setup"] .vue-document-chooser > h3 { margin: 0; }
+  #main .editor-fields[data-step="setup"] .setup-copies {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #main .editor-fields[data-step="setup"] .fields-grid label { overflow-wrap: anywhere; }
+  #main .editor-fields[data-step="setup"] .setup-copies + .text-button { margin-block-start: 6px; }
+}
+@media screen and (min-width: 801px) and (pointer: fine) {
+  html body #main .editor-fields[data-step="setup"] .fields-grid :is(input, select) {
+    font-size: .8125rem;
+    min-block-size: 34px;
+    padding-block: 4px;
+  }
+}
+@container editor-form (min-width: 470px) {
+  #main .editor-fields .editor-setup-basics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container editor-form (min-width: 580px) {
+  #main .editor-fields .editor-setup-basics:not(:has(.setup-client)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #main .editor-fields[data-step="setup"] .setup-copies {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container editor-form (min-width: 724px) {
+  #main .editor-fields .editor-setup-basics:has(.setup-client) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

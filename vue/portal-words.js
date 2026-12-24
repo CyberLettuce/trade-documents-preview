@@ -2,6 +2,8 @@
 const languages=['en','nl','et','ar','sv','pt','da'];
 const entries=[
   ["Certificate / Carnet no.","Certificaat- / carnetnr.","Sertifikaadi / märkmiku nr"],
+  ["Certificate / Carnet (A–Z)","Certificaat / carnet (A–Z)","Sertifikaat / märkmik (A–Z)"],
+  ["Certificate / Carnet (Z–A)","Certificaat / carnet (Z–A)","Sertifikaat / märkmik (Z–A)"],
   ["1 stamp placed","1 stempel geplaatst","1 tempel lisatud"],
   ["stamps placed","stempels geplaatst","templit lisatud"],
   ["Back to results","Terug naar resultaten","Tagasi tulemuste juurde"],

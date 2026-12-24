@@ -1506,33 +1506,10 @@ dialog.notice-panel .modal-body {display:flex;flex-direction:column;padding:0;ov
   html[lang] .portal-top .portal-tools {gap:1px}
 }
 
-/* Reserve one touch target beside the title on narrow document choices. */
-@container (max-width:310px) {
-  .vue-document-chooser .document-choices .vue-document-select {
-    --choice-art-scale:.68;
-    grid-template-columns:32px minmax(0,1fr) var(--choice-control-size);
-    padding-inline:8px 5px;
-    gap:7px;
-  }
-  #main .vue-document-card .document-choice-marker {position:absolute;inset-inline-end:calc(5px + (var(--choice-control-size) - 20px) / 2);inset-block-start:12px;margin:0}
-  .vue-document-chooser .document-choice-upload {inline-size:32px}
-  .vue-document-chooser .document-choice-actions {
-    grid-template-columns:var(--choice-control-size);
-    inset-inline-end:5px;
-  }
-  .vue-document-chooser .document-choice-help:only-child {grid-column:auto}
-  .vue-document-chooser .vue-document-card:has(.document-choice-eye) .vue-document-select {min-height:128px}
-}
 /* Leave room for translated labels at laptop widths and at browser zoom. */
 @media screen {
   html[lang=nl] #app #main table .state-label > span {hyphens:none}
   html[lang=et] #app #main :is(.application-table .document-col,.report-table td:nth-child(2)) {hyphens:none}
-}
-@media screen and (min-width:1301px) and (max-width:1570px) {
-  html[lang=nl] #app #main .full-editor:not(.without-preview):has(.editor-fields[data-step=setup]),
-  html[lang=et] #app #main .full-editor:not(.without-preview):has(.editor-fields[data-step=setup]) {
-    grid-template-columns:210px minmax(0,1.5fr) minmax(285px,.85fr);
-  }
 }
 @media screen and (min-width:1301px) {
   html[lang=et] #app #main .full-editor:not(.carnet-editor) {--editor-outline-width:246px}
