@@ -679,25 +679,50 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
   }
   #main .queue-table-container .application-table :is(th,td) {vertical-align:middle}
 
+  /* The copy icon shares the reference line. Allow extra lines only when the text needs them. */
+  #main .queue-table-container table.application-table.compact > tbody > tr {
+    & > td {padding-block:2px!important}
+    & > td > small {margin-block:0!important}
+    & > td.status-col .state-label {padding-block:0!important}
+    & .reference-value {display:flex}
+    & .reference-value .application-reference-link {min-height:24px!important}
+    & .reference-value .number-copy {
+      flex-basis:24px;
+      min-width:24px!important;width:24px!important;
+      min-height:24px!important;height:24px!important;
+      padding:0!important;
+    }
+  }
+  @container queue (width > 500px) {
+    /* A table row can grow beyond 44px when a reference or translation wraps. */
+    #main .application-table.compact tbody tr {height:44px}
+    #main .queue-table-container table.application-table.compact tbody td.reference-col {
+      padding-block:1px!important;
+    }
+  }
+
   #main .application-table .chamber-row-tools .icon-button :is(.icon,svg) {width:17px;height:17px;flex:none}
   #main .application-table .actions-col .icon-button:hover {background:var(--tint);color:var(--brand)}
   @container queue (width > 975px) {
     /* Keep the same column edges across queues, even when a row has fewer actions. */
     html body #main .queue-table-container table.application-table tr {
-      & > th.reference-col {width:max(232px,18.5cqi)!important}
-      & > th.document-col {width:max(115px,22cqi - 102px)!important}
-      /* Equal neighbouring tracks keep Status midway between the date and Owner or Service. */
-      & > :is(th.date-col,th.owner-service-col) {width:clamp(96px,9.6cqi,116px)!important}
-      & > th.status-col {width:max(108px,34cqi - 231px)!important}
-      & > th.actions-col {
-        width:calc(max(5,var(--action-count)) * (var(--action-size) + var(--action-gap)) + 6px)!important;
-      }
-      & > th.payment-col {width:max(82px,7cqi)!important}
+      & > th.reference-col {width:max(216px,18.5cqi)!important}
+      /* Reserve room for the Destination heading and sort icon at the full table breakpoint. */
+      & > th.document-col {width:min(100cqi - 872px,clamp(115px,40cqi - 300px,22cqi - 56px))!important}
+      /* Alternate equal widths so Status and Service/Owner sit midway between their neighbours. */
+      --meta-width:clamp(96px,12cqi - 32px,176px);
+      --tools-width:max(10cqi,calc(max(5,var(--action-count)) * (var(--action-size) + var(--action-gap)) + 6px));
+      & > :is(th.date-col,th.owner-service-col) {width:var(--meta-width)!important}
+      & > :is(th.status-col,th.actions-col) {width:var(--tools-width)!important}
+      & > th.payment-col {width:min(var(--meta-width),max(82px,20cqi - 116px))!important}
       & > :is(th,td):not(.selection,.actions-col) {padding-inline:6px!important}
     }
   }
   @container queue (width > 975px) and (max-width: 1390px) {
-    #main .application-table { --action-size: clamp(24px,2.4cqi,26px); }
+    #main .application-table {
+      --action-size:clamp(24px,2.4cqi,26px);
+      --action-gap:clamp(0px,4cqi - 40px,2px);
+    }
     /* Allow a certificate number and payment to share the available space. */
     #app #main .chamber-application-table:has(th:nth-child(10)) {
       --action-size: 24px;
@@ -707,7 +732,7 @@ label.chamber-list-upload:focus-within {outline:2px solid var(--brand);outline-o
       & tr > :is(th,td):not(.selection,.actions-col) {padding-inline:3px!important}
     }
     html body #main .queue-table-container table.application-table tr > :is(th,td):not(.selection,.actions-col) {
-      padding-inline:clamp(3px,1cqi - 7px,4px)!important;
+      padding-inline:clamp(3px,1cqi - 7.8px,4px)!important;
     }
     #app #main table.application-table th .column-sort-button {gap:2px}
   }
