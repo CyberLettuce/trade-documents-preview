@@ -1,3 +1,5 @@
+import {SupportButton,SupportPanel,PageProblem,loadPage} from './portal-feedback.js';
+import {useRecovery} from './portal-recovery.js';
 import {siteLanguage,portal} from './edition.js';
 import {TopNavigation} from './top-navigation.js?v=top-navigation';
 import {FeaturedDashboardImage,dashboardImages} from './dashboard-image.js?v=2026-11-24-dashboard-image-size-r1';
@@ -6,7 +8,7 @@ import {dateKey} from './dashboard-model.js';
 import {certificateNumberErrors} from '../assets/certificate-numbering2.js?v=2026-11-20-certificate-review-r1';
 import {carnetApplicant} from '../assets/chamber-carnet-details.js?v=2026-11-24-danish-density-r1';
 import {SortHeading} from './chamber-sort.js?v=2026-12-15-portal3';
-const PdfViewer=defineAsyncComponent(()=>import('./pdf-viewer.js?v=2026-11-24-icon-parity-r1').then(module=>module.PdfViewer));
+const PdfViewer=loadPage(()=>import('./pdf-viewer.js?v=feedback-1').then(module=>module.PdfViewer));
 import {createDeferredSave} from './persistence.js?v=2026-11-20-acceptance-r1';
 import {CopyValue,ReferenceValue} from './reference-values.js';
 import {DashboardActions} from './workspace-actions.js';
@@ -16,26 +18,26 @@ import {addDocumentDrafts,SAMPLE_DRAFTS_VERSION} from './sample-drafts.js?v=mont
 import {StatusIcon,StatusLabel} from './status-icons.js?v=2026-12-17-priority';
 import {installTooltips} from './tooltips.js?v=2026-11-20-vertical-review-r2';
 import {visibleContent,linkSampleExporters,recordContents,notificationItems,dashboardQueue,accountsNeedingAttention} from './interface-model.js?v=2026-12-17-samples';
-import {ChamberSwitcher,LiveChat,inChamber} from './workspace-tools.js?v=2026-11-24-dashboard-image-r1';
+import {ChamberSwitcher,LiveChat,inChamber,chamberNames} from './workspace-tools.js?v=2026-11-24-dashboard-image-r1';
 import {eligiblePrintActions,changePrintAccess,printActions,canCreateClaim} from './approved-actions.js?v=2026-11-20-certificate-review-r1';
 import {documentNames,decisionUser,isDecision,decisionDate,performanceSummary,duration,queueMatches} from './parity-model.js?v=dashboard-work-1';
 import {Icon,Field,Modal,ContextMenu,EmptyState,dialogBackdrop} from './components.js?v=2026-12-15-portal3';
-import {interfaceLocale,ws,activeAccount,activeUser,audit} from './workspace.js?v=2026-11-24-dashboard-image-r1';
+import {interfaceLocale,ws,saveWorkspace,activeAccount,activeUser,audit} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {normaliseApplication,applicationErrors} from './form-model.js?v=2026-12-15-workflows';
-import {WorkspacePages,ChamberContent,ChamberHelp,Notifications} from './pages.js?v=2026-12-17-outline';
-const loadApplications=()=>import('./applications.js?v=dashboard-work-1');
-const ApplicationList=defineAsyncComponent(()=>loadApplications().then(module=>module.ApplicationList));
-const ApplicationEditor=defineAsyncComponent(()=>import('./editor.js?v=2026-12-17-outline').then(module=>module.ApplicationEditor));
-const ReviewPage=defineAsyncComponent(()=>import('./review.js?v=dashboard-work-1').then(module=>module.ReviewPage));
+import {WorkspacePages,ChamberContent,ChamberHelp,Notifications} from './pages.js?v=feedback-1';
+const loadApplications=()=>import('./applications.js?v=feedback-1');
+const ApplicationList=loadPage(()=>loadApplications().then(module=>module.ApplicationList),true);
+const ApplicationEditor=loadPage(()=>import('./editor.js?v=feedback-1').then(module=>module.ApplicationEditor));
+const ReviewPage=loadPage(()=>import('./review.js?v=feedback-1').then(module=>module.ReviewPage));
 import {availableSignatories} from './exporter-signatories.js';
 import {installLanguage,ensureLanguage,translate} from './language.js?v=dashboard-work-1';
-import{createApp,defineAsyncComponent,ref,reactive,computed,watch,nextTick,onMounted,onBeforeUnmount,onUnmounted,provide}from'./assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
+import{createApp,ref,reactive,computed,watch,nextTick,onMounted,onBeforeUnmount,onUnmounted,provide}from'./assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import{STORAGE,DOCS,draftReference,referenceLabel,OFFICERS,makeSamples,clearLegacySampleNumber,submitRecord,decisionErrors,pdfStore}from'./model.js?v=monthly-samples-3';
 
 const clone=value=>JSON.parse(JSON.stringify(value));
 
 const vueApp=createApp({components:{DashboardWork,DashboardActions,TopNavigation,FeaturedDashboardImage,ChamberHelp,ChamberSwitcher,LiveChat,Icon,PdfViewer,WorkspacePages,ChamberContent,Notifications,ApplicationList,ApplicationEditor,ReviewPage},setup(){
-let stored;try{stored=JSON.parse(localStorage.getItem(STORAGE));}catch{}
+let initial=null,stored;try{initial=localStorage.getItem(STORAGE);stored=JSON.parse(initial);}catch{}
 let savedUi;try{savedUi=JSON.parse(localStorage.getItem(STORAGE+'-ui'))}catch{}
 const autoAcceptance=portal.id==='nl',clientsEnabled=portal.id==='nl';
 // The Netherlands keeps a separate queue. Elsewhere retain completed work,
@@ -66,7 +68,7 @@ const seeded=addDocumentDrafts(stored||{records:makeSamples()},ws.accounts[0]);
 let baseline;
 const records=ref(linkSampleExporters(seeded.records,ws.accounts).map(portalRecord)),ui=reactive({language:'en',workspace:'chamber',theme:'light',tab:'Pending',query:'',sort:'oldest',document:'All',owner:'All',filters:false,service:'All',queueView:'all',queues:{},...stored?.ui,...savedUi,layout:'horizontal',...(siteLanguage?{language:siteLanguage}:{})}),route=ref(location.hash||'#/chamber/dashboard'),selected=ref([]),toast=ref(''),mobileNav=ref(false),activeFile=ref('application'),rightTab=ref('application'),showPreview=ref(true),edit=ref(null),errors=ref({}),rejectReason=ref(''),dialogError=ref(''),dialog=ref(null),dialogType=ref(''),searchQuery=ref(''),fileInput=ref(null),uploadBusy=ref(false),newRecord=reactive({document:'UK Certificate of Origin',destination:'Germany',yourReference:''});
 portalQueue(ui);portalQueue(ui.queues?.chamber);portalQueue(ui.queues?.exporter);
-const chamberSwitch=ref(false),chatOpen=ref(false),notificationsOpen=ref(false),helpTab=ref(''),dashboardMenu=ref(null);let toastTimer;const chamber=computed(()=>ui.workspace==='chamber'),page=computed(()=>route.value.split('/')[2]?.split('?')[0]||'dashboard'),recordId=computed(()=>route.value.split('/')[3]),current=computed(()=>visibleRecords.value.find(r=>r.id===recordId.value?.split('?')[0])),locked=computed(()=>!!edit.value?.owner&&edit.value.owner!==ws.officer&&!['Approved','Rejected','Auto Accepted'].includes(edit.value.status)),canReview=computed(()=>chamber.value&&edit.value&&!locked.value&&['Pending','In Progress'].includes(edit.value.status));
+const chamberSwitch=ref(false),chatOpen=ref(false),notificationsOpen=ref(false),helpTab=ref(''),dashboardMenu=ref(null);let toastTimer;const chamber=computed(()=>ui.workspace==='chamber'),page=computed(()=>route.value.split('/')[2]?.split('?')[0]||'dashboard'),recordId=computed(()=>route.value.split('/')[3]),current=computed(()=>visibleRecords.value.find(r=>r.id===recordId.value?.split('?')[0])),locked=computed(()=>!!edit.value?.owner&&edit.value.owner!==ws.officer&&!['Approved','Rejected','Auto Accepted'].includes(edit.value.status)),canReview=computed(()=>!recovery.decision.value&&recovery.recordError.value!=='conflict'&&chamber.value&&edit.value&&!locked.value&&['Pending','In Progress'].includes(edit.value.status));
 const canUpload=computed(()=>edit.value&&!locked.value&&(chamber.value?['Pending','In Progress']:['Draft']).includes(edit.value.status));
 const tabs=computed(()=>chamber.value?['Pending','In Progress','Approved',...(autoAcceptance?['Auto Accepted']:[]),'Rejected','Archive']:['All applications','Drafts','Submitted','Rejected','Completed','Archive']);
 function effective(r){if(chamber.value)return r.status;return['Pending','In Progress'].includes(r.status)?'Submitted':['Approved','Auto Accepted'].includes(r.status)?'Completed':r.status==='Draft'?'Drafts':r.status;}
@@ -95,6 +97,8 @@ function markDraftSection(reviewConfirmed=false){
 function syncRoute(){
   markDraftSection();
   flushRecords();
+  if(recovery.preventLeaving())return;
+  rejectReason.value='';recovery.checked.value='';recovery.lastSaved.value='';recovery.uploadError.value=false;
   const original=location.hash||'#/chamber/dashboard';
   let path=original.replace(/^#\/chamber\/(settings\/(staff|users)|setup\/signatures)\/?$/,'#/chamber/setup/staff')
     .replace(/^#\/chamber\/exporters(?=\/|$)/,'#/chamber/setup/exporters')
@@ -143,17 +147,17 @@ function saveEdit(message){
     prior.editorStep=draft.editorStep;
     prior.visited=clone(draft.visited||[]);
   }
-  if(message)notify(message);
+  if(message){flushRecords();if(!saveIssue.value)notify(message);}
 }
-function approve(){if(!canReview.value)return;const f=edit.value,requirements=Object.fromEntries(certificateNumberErrors(f).map(({key,message})=>[key,message]));if(ws.settings.mandatoryCertificate&&!f.certificate?.trim())requirements.certificate='Enter a certificate or carnet number.';if(!ws.signatures.some(s=>s.status==='Active'&&s.name===f.signatory))requirements.signatory='Choose an active Chamber signatory.';if((ws.settings.secondCheck||f.service==='eXpress'&&ws.settings.expressDouble||f.service==='Standard'&&ws.settings.standardDouble)&&(!f.secondChecker||f.secondChecker===ws.officer||!ws.staff.some(u=>u.name===f.secondChecker&&u.status==='Active')))requirements.secondChecker='Choose a different second reviewer.';errors.value=requirements;if(Object.keys(errors.value).length){rightTab.value='application';return;}edit.value.status='Approved';edit.value.owner=ws.officer;edit.value.decidedAt=new Date().toISOString();edit.value.decisionBy=ws.officer;const elapsed=(Date.parse(edit.value.decidedAt)-Date.parse(edit.value.submittedAt))/60000;edit.value.handledMinutes=Number.isFinite(elapsed)&&elapsed>=0?elapsed:null;edit.value.history.push({title:'Approved by '+ws.officer,at:new Date().toISOString()});saveEdit('Application approved.');}
+function approve(){if(!canReview.value)return;const f=edit.value,requirements=Object.fromEntries(certificateNumberErrors(f).map(({key,message})=>[key,message]));if(ws.settings.mandatoryCertificate&&!f.certificate?.trim())requirements.certificate='Enter a certificate or carnet number.';if(!ws.signatures.some(s=>s.status==='Active'&&s.name===f.signatory))requirements.signatory='Choose an active Chamber signatory.';if((ws.settings.secondCheck||f.service==='eXpress'&&ws.settings.expressDouble||f.service==='Standard'&&ws.settings.standardDouble)&&(!f.secondChecker||f.secondChecker===ws.officer||!ws.staff.some(u=>u.name===f.secondChecker&&u.status==='Active')))requirements.secondChecker='Choose a different second reviewer.';errors.value=requirements;if(Object.keys(errors.value).length){rightTab.value='application';nextTick(()=>document.querySelector('.review-layout [aria-invalid="true"]')?.focus());return;}commit('approve',()=>{edit.value.status='Approved';edit.value.owner=ws.officer;edit.value.decidedAt=new Date().toISOString();edit.value.decisionBy=ws.officer;const elapsed=(Date.parse(edit.value.decidedAt)-Date.parse(edit.value.submittedAt))/60000;edit.value.handledMinutes=Number.isFinite(elapsed)&&elapsed>=0?elapsed:null;edit.value.history.push({title:'Approved by '+ws.officer,at:new Date().toISOString()});},'Application approved.');}
 async function showDialog(type){
  if(type==='new'){
   const d=ws.defaults;
   Object.assign(newRecord,{accountId:'',document:Object.hasOwn(DOCS,d.document)?d.document:'UK Certificate of Origin',destination:d.destination??'Germany',yourReference:''});
  }
- dialogType.value=type;dialogError.value='';rejectReason.value='';searchQuery.value='';await nextTick();dialog.value.showModal();}
+ dialogType.value=type;dialogError.value='';searchQuery.value='';await nextTick();dialog.value.showModal();}
 function closeDialog(){dialog.value.close();dialogType.value='';}
-function reject(){if(!canReview.value)return;if(!rejectReason.value.trim()){dialogError.value='Enter a rejection reason.';nextTick(()=>document.getElementById('reject-reason')?.focus());return;}edit.value.status='Rejected';edit.value.decidedAt=new Date().toISOString();edit.value.decisionBy=ws.officer;const elapsed=(Date.parse(edit.value.decidedAt)-Date.parse(edit.value.submittedAt))/60000;edit.value.handledMinutes=Number.isFinite(elapsed)&&elapsed>=0?elapsed:null;edit.value.owner=ws.officer;edit.value.history.push({title:'Rejected: '+rejectReason.value.trim(),at:new Date().toISOString()});saveEdit('Application rejected.');closeDialog();}
+function reject(){if(!canReview.value)return;if(!rejectReason.value.trim()){dialogError.value='Enter a rejection reason.';nextTick(()=>document.getElementById('reject-reason')?.focus());return;}if(commit('reject',()=>{edit.value.status='Rejected';edit.value.decidedAt=new Date().toISOString();edit.value.decisionBy=ws.officer;const elapsed=(Date.parse(edit.value.decidedAt)-Date.parse(edit.value.submittedAt))/60000;edit.value.handledMinutes=Number.isFinite(elapsed)&&elapsed>=0?elapsed:null;edit.value.owner=ws.officer;edit.value.history.push({title:'Rejected: '+rejectReason.value.trim(),at:new Date().toISOString()});},'Application rejected.'))rejectReason.value='';closeDialog();}
 function archive(r){const target=records.value.find(v=>v.id===r.id);target.previousStatus=target.status;target.status='Archive';target.history.push({title:'Archived',at:new Date().toISOString()});if(edit.value?.id===r.id)edit.value=clone(target);notify('Application archived. It remains available in Archive.');selected.value=selected.value.filter(id=>id!==r.id);}
 function restore(r){const target=records.value.find(v=>v.id===r.id);if(!target)return;target.status=target.previousStatus||'Draft';if(edit.value?.id===r.id)edit.value=clone(target);notify('Application restored.');}
 function approvedItems(r){return [...eligiblePrintActions(r).map(kind=>({id:'reset-'+kind,icon:'print',label:printActions[kind].reset})),...(canCreateClaim(r)?[{id:'claim',icon:'claims',label:'Create Claim'}]:[])];}
@@ -176,8 +180,8 @@ function createDraft(){
  else go('applications/'+r.id);
  notify('Draft created.');
 }
-function submit(){const missing=applicationErrors(edit.value,ws,true);if(missing.length){notify(missing[0].label+': '+missing[0].message);return;}edit.value=submitRecord({...edit.value,applicantSignatory:carnetApplicant({exporterSignatory:edit.value.exporterSignatory},ws.saved.signatories),exporterAccount:ws.accounts.find(a=>a.id===(edit.value.id.startsWith('sample-')&&edit.value.sampleExporterId||edit.value.accountId))?.reference||activeAccount.value.reference},records.value);edit.value.history.push({title:'Submitted to chamber',at:new Date().toISOString()});saveEdit('Application submitted in this Vue preview.');}
-async function upload(event){if(!canUpload.value)return;const file=event.target.files?.[0];if(!file)return;event.target.value='';if(!/\.pdf$/i.test(file.name)||file.type&&file.type!=='application/pdf'){notify('Choose a PDF file.');return;}if(file.size>10*1024*1024){notify('Choose a PDF smaller than 10 MB.');return;}uploadBusy.value=true;try{const bytes=await file.arrayBuffer();if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-'))throw Error('This file does not contain a PDF header.');const id=crypto.randomUUID();await pdfStore('put',id,bytes);edit.value.pdf={id,name:file.name};saveEdit();activeFile.value='uploaded';notify('PDF saved in this browser.');}catch(e){notify(e.message||'The PDF could not be saved.');}finally{uploadBusy.value=false;}}
+function submit(){const missing=applicationErrors(edit.value,ws,true);if(missing.length){notify(missing[0].label+': '+missing[0].message);return;}commit('submit',()=>{edit.value=submitRecord({...edit.value,applicantSignatory:carnetApplicant({exporterSignatory:edit.value.exporterSignatory},ws.saved.signatories),exporterAccount:ws.accounts.find(a=>a.id===(edit.value.id.startsWith('sample-')&&edit.value.sampleExporterId||edit.value.accountId))?.reference||activeAccount.value.reference},records.value);edit.value.history.push({title:'Submitted to chamber',at:new Date().toISOString()});},'Application submitted in this Vue preview.');}
+async function upload(event){if(!canUpload.value)return;const file=event.target.files?.[0];if(!file)return;event.target.value='';if(!/\.pdf$/i.test(file.name)||file.type&&file.type!=='application/pdf'){notify('Choose a PDF file.');return;}if(file.size>10*1024*1024){notify('Choose a PDF smaller than 10 MB.');return;}recovery.uploadError.value=false;uploadBusy.value=true;try{const bytes=await file.arrayBuffer();if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-'))throw Error('This file does not contain a PDF header.');const id=crypto.randomUUID();await pdfStore('put',id,bytes);edit.value.pdf={id,name:file.name};saveEdit('PDF saved in this browser.');activeFile.value='uploaded';}catch{recovery.uploadError.value=true;}finally{uploadBusy.value=false;}}
 function date(value){return value?new Intl.DateTimeFormat(ui.language==='en'?'en-GB':ui.language,{day:'2-digit',month:'short',year:'numeric'}).format(new Date(value)):'—';}
 function csv(){const headers=['Reference','Document','Exporter','Destination','Status'],rows=filtered.value.map(r=>[r.reference,r.document,r.exporter,r.destination,label(r)]),cell=v=>'"'+String(v).replaceAll('"','""')+'"',url=URL.createObjectURL(new Blob(['\uFEFF'+[headers,...rows].map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='vue-applications.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function reset(){records.value=linkSampleExporters(addDocumentDrafts({records:makeSamples()},ws.accounts[0]).records,ws.accounts).map(portalRecord);ui.query='';ui.owner='All';ui.document='All';ui.tab=chamber.value?'Pending':'All applications';selected.value=[];closeDialog();go('dashboard');notify('Vue sample records restored.');}
@@ -191,18 +195,38 @@ function useTabTitle(key,label){
   pageTabs[key]=computed(label);
   onBeforeUnmount(()=>{delete pageTabs[key]});
 }
-function writeRecords(){try{localStorage.setItem(STORAGE,JSON.stringify({records:records.value,sampleDraftsVersion:SAMPLE_DRAFTS_VERSION}));}catch{notify('This browser could not save changes. Export important records before closing.');}}
-const recordSaver=createDeferredSave(writeRecords);
-watch(records,recordSaver.schedule,{deep:true,flush:'sync'});writeRecords();
-watch(ui,()=>{try{localStorage.setItem(STORAGE+'-ui',JSON.stringify(ui))}catch{notify('This browser could not save display preferences.');}},{deep:true,immediate:true,flush:'sync'});
-function flushRecords(){if(edit.value)saveEdit();recordSaver.flush();}
+const recovery=useRecovery({
+  key:STORAGE,initial,records,edit,route,ui,saveEdit,saveWorkspace,notify,
+  serialise:()=>JSON.stringify({records:records.value,sampleDraftsVersion:SAMPLE_DRAFTS_VERSION}),
+  context(){
+    const record=page.value==='applications'?edit.value:null;
+    const account=record?ws.accounts.find(a=>a.id===(record.sampleExporterId||record.accountId))
+      ||ws.accounts.find(a=>a.reference===record.exporterAccount):chamber.value?null:activeAccount.value;
+    const office=record?.chamber||account?.chamber||(chamber.value?ws.activeChamber:null)||'demo';
+    const user=chamber.value?ws.staff.find(x=>x.name===ws.officer)||{name:ws.officer}:activeUser.value;
+    return {record,user,company:account?.name||record?.exporter,
+      chamber:office==='demo'?ws.settings.name:chamberNames[office],
+      role:chamber.value?'Chamber':'Exporter',country:portal.name,language:ui.language,
+      page:[nav.value.find(([id])=>id===page.value)?.[1]||'Other page',...[activeTab.value].flat(),record?.editorStep].filter(x=>typeof x==='string'&&x).join(' · '),
+      version:document.querySelector('[name="application-version"]').content,agent:navigator.userAgent};
+  }
+});
+const {flushRecords,saveIssue,problem,t}=recovery;
+watch(problem,()=>{recovery.resetReport();if(problem.value)toast.value='';},{flush:'sync'});
+watch(records,recovery.schedule,{deep:true,flush:'sync'});recovery.writeRecords();
+watch(ui,recovery.persistUi,{deep:true,immediate:true,flush:'sync'});
+function commit(kind,change,message){
+  if(recovery.commit(kind,change,message)){captureDefaults();return true}
+  nextTick(()=>document.querySelector('.td-save-warning')?.focus());
+  return false;
+}
 function flushWhenHidden(){if(document.visibilityState==='hidden')flushRecords();}
 onMounted(()=>{window.addEventListener('pagehide',flushRecords);window.addEventListener('beforeunload',flushRecords);document.addEventListener('visibilitychange',flushWhenHidden)});
 onUnmounted(()=>{flushRecords();window.removeEventListener('pagehide',flushRecords);window.removeEventListener('beforeunload',flushRecords);document.removeEventListener('visibilitychange',flushWhenHidden)});
 watch(()=>ui.theme,v=>document.documentElement.dataset.theme=v,{immediate:true});document.documentElement.dataset.layout='horizontal';onMounted(()=>{syncRoute();window.addEventListener('hashchange',syncRoute)});onUnmounted(()=>{window.removeEventListener('hashchange',syncRoute);clearTimeout(toastTimer)});
 
 const featuredImages=computed(()=>chamber.value?[]:dashboardImages(visibleContent(ws.content.published,ui.language)));
-const api={referenceLabel,useTabTitle,autoAcceptance,clientsEnabled,portal,portalQueue,featuredImages,helpTab,chamberSwitch,chatOpen,notificationsOpen,openPerformance,notifications,unreadCount,openClaims,openQueue,inChamber,chamberAccounts,attentionAccounts,approvedItems,approvedAction,records,visibleRecords,ui,chamber,page,current,edit,route,selected,filtered,clock,tabs,tabMatches,count,label,go,focusMain,switchWorkspace,notify,toast,mobileNav,activeFile,rightTab,showPreview,errors,canReview,canUpload,locked,approve,saveEdit,markDraftSection,captureDefaults,dialog,dialogType,showDialog,closeDialog,backdrop:dialogBackdrop(closeDialog),reject,rejectReason,dialogError,searchQuery,searchResults,newRecord,draftExporters,createDraft,submit,archive,restore,bulkArchive,date,csv,reset,upload,fileInput,uploadBusy,performanceUser,performanceRange,performanceUsers,performance,duration,OFFICERS,DOCS};provide('app',api);let languageRuntime,removeTooltips;onMounted(()=>{removeTooltips=installTooltips();languageRuntime=installLanguage(()=>ui.language);window.addEventListener('vue-save-error',e=>notify(e.detail))});watch(()=>ui.language,()=>nextTick(()=>languageRuntime?.update()));onUnmounted(()=>{languageRuntime?.destroy();removeTooltips?.()});const nav=computed(()=>chamber.value?[['dashboard',dashboardLabel,'chamber-dashboard'],['applications','Applications','chamber-applications'],['reports','Reports'],['claims','Claims'],['setup','Chamber Setup'],['settings','Settings']]:[['dashboard',dashboardLabel],['applications','Applications'],['stored','Stored Data'],['reports','Reports'],['settings','Settings']]);
+const api={...recovery,referenceLabel,useTabTitle,autoAcceptance,clientsEnabled,portal,portalQueue,featuredImages,helpTab,chamberSwitch,chatOpen,notificationsOpen,openPerformance,notifications,unreadCount,openClaims,openQueue,inChamber,chamberAccounts,attentionAccounts,approvedItems,approvedAction,records,visibleRecords,ui,chamber,page,current,edit,route,selected,filtered,clock,tabs,tabMatches,count,label,go,focusMain,switchWorkspace,notify,toast,mobileNav,activeFile,rightTab,showPreview,errors,canReview,canUpload,locked,approve,saveEdit,markDraftSection,captureDefaults,dialog,dialogType,showDialog,closeDialog,backdrop:dialogBackdrop(closeDialog),reject,rejectReason,dialogError,searchQuery,searchResults,newRecord,draftExporters,createDraft,submit,archive,restore,bulkArchive,date,csv,reset,upload,fileInput,uploadBusy,performanceUser,performanceRange,performanceUsers,performance,duration,OFFICERS,DOCS};provide('app',api);let languageRuntime,removeTooltips;onMounted(()=>{removeTooltips=installTooltips();languageRuntime=installLanguage(()=>ui.language)});watch(()=>ui.language,()=>nextTick(()=>languageRuntime?.update()));onUnmounted(()=>{languageRuntime?.destroy();removeTooltips?.()});const nav=computed(()=>chamber.value?[['dashboard',dashboardLabel,'chamber-dashboard'],['applications','Applications','chamber-applications'],['reports','Reports'],['claims','Claims'],['setup','Chamber Setup'],['settings','Settings']]:[['dashboard',dashboardLabel],['applications','Applications'],['stored','Stored Data'],['reports','Reports'],['settings','Settings']]);
 const activeTab=computed(()=>{
   if(page.value==='applications')return current.value?'':ui.tab;
   if(page.value==='setup')return [pageTabs['setup/exporters'],pageTabs.setup];
@@ -218,10 +242,45 @@ watch([pageLabel,activeTab,()=>ui.language],async ([section,tab,language],previo
   const labels=[tab,section].flat().filter(Boolean).map(label=>translate(label,language));
   document.title=labels.join(' · ')+' | Trade Documents · '+portal.name;
 },{immediate:true});
-async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='open')go('applications/'+row.id);if(id==='archive')archive(row);if(id==='copy'){const {copiedDraft}=await loadApplications();records.value.unshift(copiedDraft(row));notify('Copied to Drafts.')}if(id==='print'){ui.printOnOpen=true;go('applications/'+row.id)}}return{...api,dashboardStatuses,chamberSwitch,chatOpen,ws,activeUser,nav,notificationsOpen,dashboardMenu,dashboardAction};
+async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='open')go('applications/'+row.id);if(id==='archive')archive(row);if(id==='copy'){const {copiedDraft}=await loadApplications();records.value.unshift(copiedDraft(row));notify('Copied to Drafts.')}if(id==='print'){ui.printOnOpen=true;go('applications/'+row.id)}}return{...api,recordId,dashboardStatuses,chamberSwitch,chatOpen,ws,activeUser,nav,notificationsOpen,dashboardMenu,dashboardAction};
 },template:String.raw`<section v-if="ui.signedOut" class="card signed-out"><h1>Trade Documents workspace</h1><p>You have signed out of the local preview.</p><button class="primary" @click="ui.signedOut=false;go('dashboard')">Continue as {{chamber?ws.officer:activeUser.name}}</button></section><template v-else>
 <a class="skip" href="#main" @click.prevent="focusMain">Skip to main content</a>
 <TopNavigation :items="nav"/>
+<SupportPanel/>
+<section v-if="problem" class="td-save-warning" tabindex="-1" translate="no">
+  <div role="alert">
+    <strong>{{t(problem)}}</strong>
+    <span v-if="problem==='conflict'">{{t('conflictHelp')}}</span>
+    <span v-else-if="decision&&decision!=='submit'">{{t('decisionHelp')}}</span>
+    <span v-else-if="problem!=='upload'">{{t('saveHelp')}}</span>
+    <small v-if="lastSaved&&problem==='draft'">{{t('last')}} {{lastSaved}}</small>
+  </div>
+  <div class="button-row">
+    <button v-if="problem==='conflict'" @click="compare=true">{{t('latest')}}</button>
+    <button v-else-if="decision" @click="checkStatus">{{t('check')}}</button>
+    <button v-else-if="saveIssue" @click="retrySave">{{t('retrySave')}}</button>
+    <button v-else @click="uploadError=false">{{t('close')}}</button>
+    <SupportButton :kind="problem"/>
+  </div>
+</section>
+<div class="td-save-warning" v-if="checked" role="status"><span>{{t('status')}} · {{checked}}</span><button @click="checked=''">{{t('close')}}</button></div>
+<Modal v-if="leaving" :title="t('leave')" @close="leaving=''">
+  <p translate="no">{{t('leaveHelp')}}</p>
+  <template #footer><button type="button" @click="discard">{{t('discard')}}</button><button type="button" class="primary" @click="leaving=''">{{t('stay')}}</button></template>
+</Modal>
+<Modal v-if="compare" :title="t('latest')" @close="compare=false">
+  <p>{{t('conflictHelp')}}</p>
+  <section v-if="latest">
+    <strong>{{latest.reference}} · {{latest.status}} · {{latest.owner}}</strong>
+    <p v-for="entry in latest.history.slice(-3)" translate="no">{{entry.title}}</p>
+  </section>
+  <template #footer><button @click="leaving=route;compare=false">{{t('discard')}}</button><button class="primary" @click="compare=false">{{t('stay')}}</button></template>
+</Modal>
+<Modal v-if="session" :title="t('session')" @close="resolveSession(true)">
+  <p role="alert">{{t(session.failed?'serviceHelp':saveIssue?'saveHelp':'sessionHelp')}}</p>
+  <template #footer><button :disabled="!!saveIssue" @click="resolveSession(false)">{{t('exit')}}</button><button class="primary" @click="resolveSession(true)">{{t('extend')}}</button></template>
+</Modal>
+
 <ChamberHelp v-if="helpTab" :initial="helpTab" @close="helpTab=''"/>
 <main id="main" tabindex="-1" :inert="mobileNav||undefined" :class="{'application-editor-page':!chamber&&current&&edit?.status==='Draft'}"><h1 v-if="page!=='dashboard'&&!current" class="visually-hidden">{{({applications:'Applications',stored:'Stored Data',reports:'Reports',claims:'Claims',settings:'Settings',setup:'Chamber setup',account:'My Workspace'})[page]}}</h1>
 <template v-if="page==='dashboard'"><h1 class="visually-hidden">{{chamber?'Chamber':'Exporter'}} dashboard</h1>
@@ -241,10 +300,11 @@ async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='op
 </div>
 <DashboardPerformance v-if="chamber"/>
 </template>
+<PageProblem v-else-if="page==='applications'&&recordId&&!current" kind="missing"/>
 <ApplicationList v-else-if="page==='applications'&&!current"/>
 <ApplicationEditor v-else-if="page==='applications'&&current&&edit&&!chamber&&edit.status==='Draft'" :key="edit.id" :record="edit"/><ReviewPage v-else-if="page==='applications'&&current&&edit" :key="edit.id" :record="edit"/>
 <WorkspacePages v-else-if="['settings','stored','reports','claims','setup','account'].includes(page)" :key="page"/>
-<template v-else><section class="card"><h1>Page not found</h1><button @click="go('dashboard')">Open dashboard</button></section></template>
+<PageProblem v-else kind="missing"/>
 <footer v-if="!current" class="page-footer">Trade Documents · Vue · Sample data saved in this browser</footer></main>
 <ChamberSwitcher v-if="chamberSwitch" @close="chamberSwitch=false"/><LiveChat v-if="chatOpen" @close="chatOpen=false"/><Notifications v-if="notificationsOpen" @close="notificationsOpen=false"/><ContextMenu v-if="dashboardMenu" :position="dashboardMenu" :items="[{id:'open',label:!chamber&&dashboardMenu.row.status==='Draft'?'Edit':'View',icon:!chamber&&dashboardMenu.row.status==='Draft'?'review':'view'},...(!chamber?[{id:'copy',label:'Copy',icon:'copy'}]:[]),{id:'print',label:'Print',icon:'print'},{id:'archive',label:'Archive',icon:'archive'}]" @close="dashboardMenu=null" @action="dashboardAction"/><div class="toast" v-if="toast" role="status">{{toast}}</div><dialog ref="dialog" aria-labelledby="dialog-title" @close="dialogType=''" @pointerdown.capture="backdrop.start" @pointercancel="backdrop.cancel" @click="backdrop.click"><div class="dialog-heading"><h2 id="dialog-title">{{({reject:'Reject application',new:'New application',search:'Search',reset:'Reset Vue samples',announcement:'Chamber update'})[dialogType]}}</h2><button class="icon-button" aria-label="Close dialog" data-tip="Close" @click="closeDialog"><Icon name="close"/></button></div><form v-if="dialogType==='reject'" @submit.prevent="reject"><p>A reason is required and will appear in the application history.</p><label>Rejection reason<textarea id="reject-reason" v-model="rejectReason" :aria-invalid="!!dialogError" :aria-describedby="dialogError?'dialog-error':undefined" autofocus></textarea></label><p v-if="dialogError" id="dialog-error" class="error" role="alert">{{dialogError}}</p><div class="dialog-actions"><button type="button" @click="closeDialog">Cancel</button><button class="primary" type="submit">Confirm rejection</button></div></form><form v-else-if="dialogType==='new'" @submit.prevent="createDraft">
  <template v-if="chamber">
@@ -256,4 +316,4 @@ async function dashboardAction(id){const row=dashboardMenu.value.row;if(id==='op
   <p v-else class="muted">The draft will open in the selected exporter's workspace.</p>
  </template>
  <label>Document<select v-model="newRecord.document"><option v-for="doc in Object.keys(DOCS)" :value="doc">{{doc}}</option></select></label><label>Your reference<input v-model="newRecord.yourReference" required maxlength="23" autofocus></label><Field :field="{key:'destination',type:'country',label:'Destination country',required:true}" v-model="newRecord.destination"/><p v-if="dialogError" class="error" role="alert">{{dialogError}}</p><div class="dialog-actions"><button type="button" @click="closeDialog">Cancel</button><button class="primary" :disabled="chamber&&!newRecord.accountId">Create draft</button></div></form><template v-else-if="dialogType==='search'"><label>Search<input v-model="searchQuery" type="search" placeholder="Page, reference, company or document" autofocus></label><div class="search-results"><div v-for="result in searchResults" :key="result.to" class="search-result-row"><button @click="closeDialog();go(result.to,{fromMenu:true})"><span><strong>{{result.title}}</strong><small>{{result.description}}</small></span><Icon name="next"/></button><CopyValue v-if="result.copyReference" :value="result.copyReference" :kind="result.personal?'personal':'application'"/></div><p v-if="!searchResults.length">No results found.</p></div></template><template v-else-if="dialogType==='reset'"><p>Restore the Vue sample records? Existing Vue sample edits will be replaced.</p><div class="dialog-actions"><button @click="closeDialog">Cancel</button><button class="primary" @click="reset">Reset Vue samples</button></div></template><template v-else-if="dialogType==='announcement'"><h3>Preparing documents for certification</h3><p>Check exporter and consignee details, destination and the goods description. Include the supporting evidence your Chamber needs, then use the document preview before submission.</p><p>This is sample Chamber content in the Vue comparison.</p></template></dialog>
-</template>`});for(const [name,component]of Object.entries({CopyValue,ReferenceValue,ListOptions,SortHeading,StatusIcon,StatusLabel,Icon,Field,Modal,ContextMenu,EmptyState,PdfViewer}))vueApp.component(name,component);vueApp.mount('#app');
+</template>`});for(const [name,component]of Object.entries({SupportButton,SupportPanel,PageProblem,CopyValue,ReferenceValue,ListOptions,SortHeading,StatusIcon,StatusLabel,Icon,Field,Modal,ContextMenu,EmptyState,PdfViewer}))vueApp.component(name,component);vueApp.mount('#app');

@@ -14,7 +14,7 @@ import {h,ref,computed,watch,nextTick,onMounted,onUnmounted} from './assets/vue.
 import {ws,useApp,audit,formatDate,money,download} from './workspace.js?v=2026-11-24-dashboard-image-r1';
 import {DocumentPreview,PAGES} from './documents.js?v=2026-12-17-numbering';
 import {SupportingFiles} from './form-controls.js?v=2026-12-15-portal3';
-import {StampEditor} from './stamping.js?v=2026-11-24-dashboard-image-r1';
+import {StampEditor} from './stamping.js?v=feedback-1';
 import {quoteDocuments} from './form-model.js?v=2026-12-09-uk-certificate';
 import {Icon} from './components.js?v=2026-12-15-portal3';
 import {parseCSV,uid} from './workspace-model.js?v=2026-11-20-acceptance-r1';
@@ -185,7 +185,7 @@ export const ReviewPage={props:['record'],components:{DocumentPreview,Supporting
    <button v-if="app.chamber.value&&f.status==='Pending'" type="button" aria-haspopup="dialog" @click="exporterDetailsOpen=true">View exporter details</button>
    <button v-if="canHidePreview" type="button" :aria-expanded="preview" aria-controls="pack-document-preview" @click="preview=!preview">{{preview?'Hide document preview':'Show document preview'}}</button>
   </div>
- <div class="pack-summary-save"><span class="autosave-status" title="Review edits are saved for recovery. Decisions remain manual."><Icon name="check"/>Autosave is on <span class="pack-summary-save-hint">Review edits are saved for recovery. Decisions remain manual.</span></span></div>
+ <div class="pack-summary-save"><span v-if="!app.saveIssue.value" class="autosave-status" title="Review edits are saved for recovery. Decisions remain manual."><Icon name="check"/>Autosave is on <span class="pack-summary-save-hint">Review edits are saved for recovery. Decisions remain manual.</span></span></div>
   <div v-if="reviewable" class="processing-decisions" role="group" aria-label="Application actions">
    <button type="button" @click="app.archive(f)"><Icon name="archive"/>Archive</button>
    <button class="reject" :disabled="busy" @click="app.showDialog('reject')">Reject</button><button class="primary" :disabled="busy" @click="tab='application';app.approve()">Approve <Icon name="check"/></button>

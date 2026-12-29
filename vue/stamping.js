@@ -1,3 +1,4 @@
+import {t} from './feedback-text.js';
 import {ref,computed,nextTick,onMounted,onUnmounted,watch} from './assets/vue.esm-browser.prod.js?v=2026-11-20-acceptance-r1';
 import {createReferenceQr} from './assets/qr-stamp1.js?v=2026-11-20-acceptance-r1';
 import {loadPdf} from './signature.js?v=2026-11-20-acceptance-r1';
@@ -14,6 +15,13 @@ export const StampEditor={
  setup(props,{emit}){
  const app=useApp(),heading=ref(null),canvas=ref(null),surface=ref(null),scroll=ref(null);
  const page=ref(props.initialPage||1),pages=ref(0),busy=ref(true),saving=ref(false);
+ const prepared=ref(0),cancelled=ref(false);
+ function cancelCopy(){cancelled.value=true}
+ async function prepare(i){
+   prepared.value=i-1;
+   if(i===1||i%5===0)await new Promise(resolve=>setTimeout(resolve,0));
+   if(cancelled.value||closed)throw Error('cancelled');
+ }
  const progress=ref('Opening PDF…'),error=ref(''),selectedStamp=ref('certifying'),selectedMark=ref(''),width=ref(64);
  const signatory=ref(props.file.stampSignatory||props.record.signatory||ws.officer);
  const date=ref(props.file.stampDate||new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}));
@@ -50,7 +58,7 @@ export const StampEditor={
      await renderTask.promise;
      if(run===generation)progress.value='';
    }catch(e){
-     if(run===generation&&e.name!=='RenderingCancelledException'){error.value=e.message;progress.value=''}
+     if(run===generation&&e.name!=='RenderingCancelledException'){error.value=t('stampFail');progress.value=''}
    }finally{if(run===generation)busy.value=false}
  }
  onMounted(async()=>{
@@ -68,7 +76,7 @@ export const StampEditor={
      if(closed)return;
      observer=new ResizeObserver(render);
      observer.observe(scroll.value);
-   }catch(e){error.value=e.message;busy.value=false;progress.value=''}
+   }catch(e){error.value=t('stampFail');busy.value=false;progress.value=''}
  });
  onUnmounted(()=>{closed=true;generation++;observer?.disconnect();renderTask?.cancel();pdf?.destroy()});
  watch(page,()=>{selectedMark.value='';scroll.value?.scrollTo(0,0)});
@@ -87,10 +95,10 @@ export const StampEditor={
  function move(event){if(!drag||busy.value)return;const p=position(event),i=marks.value.findIndex(m=>m.id===drag.id);if(i<0)return;marks.value[i]=clampPlacement({...marks.value[i],x:drag.x+p.x-drag.start.x,y:drag.y+p.y-drag.start.y})}
  function keys(event,mark){const delta=event.shiftKey?.002:.01,offset={ArrowLeft:[-delta,0],ArrowRight:[delta,0],ArrowUp:[0,-delta],ArrowDown:[0,delta]}[event.key];if(offset){event.preventDefault();Object.assign(mark,clampPlacement({...mark,x:mark.x+offset[0],y:mark.y+offset[1]}))}if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();marks.value=marks.value.filter(m=>m.id!==mark.id)}}
  function resize(event){width.value=Number(event.target.value);if(selected.value&&viewport){Object.assign(selected.value,clampPlacement({...selected.value,...dimensions(stamps.value.find(s=>s.id===selected.value.stamp))}))}}
- async function buildCopy(){const lib=await import('./assets/pdf-lib-1.17.1.esm.js?v=2026-11-20-acceptance-r1'),pngs=Object.fromEntries(await Promise.all(stamps.value.map(async s=>[s.id,await stampPng(s)])));let out;if(!rendered.value){out=await lib.PDFDocument.load(bytes.slice(0));for(const [i,target]of out.getPages().entries()){const sheet=await pdf.getPage(i+1),v=sheet.getViewport({scale:1});for(const mark of marks.value.filter(m=>m.page===i+1)){const x=mark.x*v.width,y=mark.y*v.height,w=mark.w*v.width,h=mark.h*v.height,bl=v.convertToPdfPoint(x,y+h),br=v.convertToPdfPoint(x+w,y+h),tl=v.convertToPdfPoint(x,y),image=await out.embedPng(pngs[mark.stamp]);target.drawImage(image,{x:bl[0],y:bl[1],width:Math.hypot(br[0]-bl[0],br[1]-bl[1]),height:Math.hypot(tl[0]-bl[0],tl[1]-bl[1]),rotate:lib.degrees(Math.atan2(br[1]-bl[1],br[0]-bl[0])*180/Math.PI)});}}return out.save({updateFieldAppearances:false})}
- out=await lib.PDFDocument.create();for(let i=1;i<=pdf.numPages;i++){progress.value='Preparing page '+i+' of '+pdf.numPages;const sheet=await pdf.getPage(i),v=sheet.getViewport({scale:1}),scale=Math.min(2,Math.sqrt(16000000/(v.width*v.height))),view=sheet.getViewport({scale}),c=document.createElement('canvas');c.width=view.width;c.height=view.height;await sheet.render({canvasContext:c.getContext('2d'),viewport:view}).promise;const target=out.addPage([v.width,v.height]),png=await out.embedPng(await(await fetch(c.toDataURL('image/png'))).arrayBuffer());target.drawImage(png,{x:0,y:0,width:v.width,height:v.height});for(const mark of marks.value.filter(m=>m.page===i)){const image=await out.embedPng(pngs[mark.stamp]);target.drawImage(image,{x:mark.x*v.width,y:(1-mark.y-mark.h)*v.height,width:mark.w*v.width,height:mark.h*v.height});}c.width=c.height=1;}return out.save();}
- async function save(action='save'){if(busy.value||!app.canReview.value)return;if(!marks.value.length){error.value='Place a stamp on the document first.';return}busy.value=true;saving.value=true;error.value='';progress.value='Preparing stamped PDF…';try{const output=await buildCopy(),id=uid();await pdfStore('put',id,output.buffer.slice(output.byteOffset,output.byteOffset+output.byteLength));if(closed||!app.canReview.value)return;props.file.stamps=clone(marks.value);props.file.stampedId=id;props.file.stampSignatory=signatory.value;props.file.stampDate=date.value;audit('Document stamped',props.file.name);emit('saved');app.notify('Stamped copy saved. Original PDF retained.');if(action==='save')emit('close',page.value);if(action==='download')download('stamped-'+props.file.name,new Blob([output],{type:'application/pdf'}));if(action==='print'){const url=URL.createObjectURL(new Blob([output],{type:'application/pdf'}));window.open(url,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(url),60000)}}catch(e){error.value=rendered.value?'This PDF could not be exported: '+e.message:'The original PDF could not be edited. Try “Create copy from rendered pages” below. '+e.message}finally{busy.value=false;saving.value=false;progress.value=''}}
- return {ws,heading,canvas,surface,scroll,page,pages,busy,saving,progress,error,selectedStamp,selectedMark,width,signatory,date,marks,rendered,zoom,stamps,currentMarks,selected,svgURL,place,position,drop,choose,selectMark,start,move,keys,resize,save,close,
+ async function buildCopy(){const lib=await import('./assets/pdf-lib-1.17.1.esm.js?v=2026-11-20-acceptance-r1'),pngs=Object.fromEntries(await Promise.all(stamps.value.map(async s=>[s.id,await stampPng(s)])));let out;if(!rendered.value){out=await lib.PDFDocument.load(bytes.slice(0));for(const [i,target]of out.getPages().entries()){await prepare(i+1);const sheet=await pdf.getPage(i+1),v=sheet.getViewport({scale:1});for(const mark of marks.value.filter(m=>m.page===i+1)){const x=mark.x*v.width,y=mark.y*v.height,w=mark.w*v.width,h=mark.h*v.height,bl=v.convertToPdfPoint(x,y+h),br=v.convertToPdfPoint(x+w,y+h),tl=v.convertToPdfPoint(x,y),image=await out.embedPng(pngs[mark.stamp]);target.drawImage(image,{x:bl[0],y:bl[1],width:Math.hypot(br[0]-bl[0],br[1]-bl[1]),height:Math.hypot(tl[0]-bl[0],tl[1]-bl[1]),rotate:lib.degrees(Math.atan2(br[1]-bl[1],br[0]-bl[0])*180/Math.PI)});}}return out.save({updateFieldAppearances:false})}
+ out=await lib.PDFDocument.create();for(let i=1;i<=pdf.numPages;i++){await prepare(i);progress.value='Preparing page '+i+' of '+pdf.numPages;const sheet=await pdf.getPage(i),v=sheet.getViewport({scale:1}),scale=Math.min(2,Math.sqrt(16000000/(v.width*v.height))),view=sheet.getViewport({scale}),c=document.createElement('canvas');c.width=view.width;c.height=view.height;await sheet.render({canvasContext:c.getContext('2d'),viewport:view}).promise;const target=out.addPage([v.width,v.height]),png=await out.embedPng(await(await fetch(c.toDataURL('image/png'))).arrayBuffer());target.drawImage(png,{x:0,y:0,width:v.width,height:v.height});for(const mark of marks.value.filter(m=>m.page===i)){const image=await out.embedPng(pngs[mark.stamp]);target.drawImage(image,{x:mark.x*v.width,y:(1-mark.y-mark.h)*v.height,width:mark.w*v.width,height:mark.h*v.height});}c.width=c.height=1;}return out.save();}
+ async function save(action='save'){if(busy.value||!app.canReview.value)return;if(!marks.value.length){error.value='Place a stamp on the document first.';return}cancelled.value=false;prepared.value=0;busy.value=true;saving.value=true;error.value='';progress.value='Preparing stamped PDF…';try{const output=await buildCopy(),id=uid();if(closed||cancelled.value)return;prepared.value=pages.value;await pdfStore('put',id,output.buffer.slice(output.byteOffset,output.byteOffset+output.byteLength));if(closed||cancelled.value||!app.canReview.value)return;props.file.stamps=clone(marks.value);props.file.stampedId=id;props.file.stampSignatory=signatory.value;props.file.stampDate=date.value;audit('Document stamped',props.file.name);emit('saved');app.flushRecords();if(app.saveIssue.value){error.value=t('saveHelp');return}app.notify('Stamped copy saved. Original PDF retained.');if(action==='save')emit('close',page.value);if(action==='download')download('stamped-'+props.file.name,new Blob([output],{type:'application/pdf'}));if(action==='print'){const url=URL.createObjectURL(new Blob([output],{type:'application/pdf'}));window.open(url,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(url),60000)}}catch(e){if(!cancelled.value)error.value=rendered.value?t('stampFail'):'The original PDF could not be edited. Try “Create copy from rendered pages” below.'}finally{busy.value=false;saving.value=false;progress.value=''}}
+ return {t,cancelCopy,cancelled,prepared,ws,heading,canvas,surface,scroll,page,pages,busy,saving,progress,error,selectedStamp,selectedMark,width,signatory,date,marks,rendered,zoom,stamps,currentMarks,selected,svgURL,place,position,drop,choose,selectMark,start,move,keys,resize,save,close,
    end:()=>drag=null,remove:()=>{marks.value=marks.value.filter(m=>m.id!==selectedMark.value);selectedMark.value=''}};
  },template:String.raw`
 <section class="pack-stamping" aria-labelledby="stamp-title" @keydown.esc.stop.prevent="close">
@@ -100,12 +108,16 @@ export const StampEditor={
    <small translate="no">{{file.name}}</small>
   </div>
   <div class="button-row">
-   <button type="button" :disabled="saving" @click="close">Cancel</button>
+   <button type="button"  :disabled="saving&&cancelled" @click="saving?cancelCopy():close()">Cancel</button>
    <button type="button" class="primary" :disabled="busy||!marks.length" @click="save()">Save stamped document</button>
   </div>
  </div>
- <p v-if="error" class="error" role="alert">{{error}}</p>
- <p v-if="busy&&progress" role="status">{{progress}}</p>
+ <div v-if="error" class="td-problem" role="alert">{{error}} <SupportButton kind="stamp"/></div>
+ <div v-if="saving" class="td-stamp-progress" role="status" translate="no">
+   <strong>{{t('stamp')}}</strong><progress :aria-label="t('stamp')" :value="prepared" :max="pages||1"></progress>
+   <span>{{prepared}} / {{pages}}</span><small>{{t('stampHelp')}}</small>
+ </div>
+ <p v-else-if="busy&&progress" class="td-wait" role="status">{{progress}}</p>
  <div class="stamp-workspace">
   <aside class="stamp-tray">
    <strong>Drag a stamp onto the document</strong>

@@ -133,6 +133,7 @@ export const ChamberDesk={
         </div>
       </template>
       <div v-else :key="tab" class="desk-answers">
+        <SupportButton v-if="tab==='support'"/>
         <details v-for="[title,answer] in (tab==='guides'?guides:questions)" :key="title" name="chamber-topics">
           <summary>{{title}}</summary>
           <p>{{answer}}</p>
